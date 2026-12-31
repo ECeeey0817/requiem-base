@@ -515,7 +515,7 @@
     </div>
   </div>
 
-  <!-- ロゴ装飾エディタモーダル（お絵かき同等機能＋12色） -->
+  <!-- ロゴ装飾エディタモーダル -->
   <div id="logoEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeLogoEditor()">
     <div class="modal-box">
       <h3>
@@ -527,7 +527,7 @@
           <button class="nav-btn keep-in-focus" onclick="closeLogoEditor()">閉じる</button>
         </div>
       </h3>
-      <div class="status-note" style="margin-top:0;">1本指で描画、2本指ドラッグで移動／ピンチで拡大縮小できます。</div>
+      <div class="status-note" style="margin-top:0;">1本指で描画（タップで点々も可）、2本指ドラッグで移動／ピンチで拡大縮小できます。</div>
       <div class="toolbar" style="margin-top:8px;">
         <div class="palette-grid" id="logoPaletteGrid"></div>
         <div class="row">
@@ -631,7 +631,8 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.7β</div>
         <ul>
-          <li>ロゴ装飾エディタを12色パレット化</li>
+          <li>お絵かき・ロゴ装飾で1点打ち（点々）の描画・同期・Undoに対応</li>
+          <li>ロゴ装飾エディタを12色パレット化し、反映時の位置ズレを修正</li>
           <li>Undo・消しゴム・サイズ・2本指操作などお絵かきと同等機能に統一</li>
         </ul>
       </div>
@@ -658,12 +659,55 @@
       <div id="galleryGrid" class="gallery-grid"></div>
     </div>
   </div>
+
+  <!-- 使い方ガイド（SVG図解＋ツール全体の使い方・復元版） -->
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
-      <h3><span>使い方（v1.2.7β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
+      <h3><span>ReQuiEm Base 使い方ガイド（v1.2.7β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
+      <div style="margin:10px 0 14px; border:1px solid var(--border); border-radius:3px; background:#0d0f10; padding:8px;">
+        <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="ReQuiEm Base 使い方図解" style="display:block; height:auto;">
+          <rect x="1" y="1" width="558" height="208" rx="3" fill="#0d0f10" stroke="#2f3538" />
+          <rect x="14" y="16" width="166" height="122" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.2" />
+          <text x="24" y="36" fill="#f2a900" font-size="11" font-weight="800">01 / READY &amp; 通り名</text>
+          <rect x="24" y="46" width="146" height="24" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="32" y="62" fill="#eceff1" font-size="10">名前入力 → READY</text>
+          <rect x="24" y="78" width="94" height="22" rx="2" fill="#1f2326" stroke="#2f3538" />
+          <text x="31" y="93" fill="#f2a900" font-size="9" font-weight="700">通り名ガチャ</text>
+          <rect x="124" y="78" width="46" height="22" rx="2" fill="#1f2326" stroke="#2f3538" />
+          <text x="133" y="93" fill="#cfd8dc" font-size="9">編集</text>
+          <text x="24" y="122" fill="#8c969c" font-size="9">1日1回・当日ロック</text>
+          <path d="M186 77 L200 77" stroke="#f2a900" stroke-width="2" />
+          <polygon points="200,72 209,77 200,82" fill="#f2a900" />
+          <rect x="214" y="16" width="166" height="122" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.2" />
+          <text x="224" y="36" fill="#f2a900" font-size="11" font-weight="800">03-05 / チーム分け</text>
+          <rect x="224" y="46" width="146" height="54" rx="2" fill="#0d0f10" stroke="#455a64" />
+          <line x1="254" y1="53" x2="254" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <line x1="297" y1="53" x2="297" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <line x1="340" y1="53" x2="340" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <path d="M254 66 Q275 60 297 70" fill="none" stroke="#f2a900" stroke-width="2" />
+          <text x="297" y="116" text-anchor="middle" fill="#eceff1" font-size="9">ランダム / あみだ全画面</text>
+          <text x="297" y="129" text-anchor="middle" fill="#8c969c" font-size="8.5">自分のチームを強調表示</text>
+          <path d="M386 77 L400 77" stroke="#f2a900" stroke-width="2" />
+          <polygon points="400,72 409,77 400,82" fill="#f2a900" />
+          <rect x="414" y="16" width="132" height="122" rx="3" fill="#16191b" stroke="#4caf50" stroke-width="1.2" />
+          <text x="424" y="36" fill="#4caf50" font-size="11" font-weight="800">06-08 / 投票・画廊</text>
+          <rect x="424" y="48" width="112" height="22" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="432" y="63" fill="#eceff1" font-size="9">共通プリセット投票</text>
+          <rect x="424" y="76" width="112" height="22" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="432" y="91" fill="#eceff1" font-size="9">Match Shuffle・画廊</text>
+          <text x="424" y="122" fill="#8c969c" font-size="8.5">締切で結果弾幕が流れる</text>
+          <rect x="14" y="150" width="532" height="46" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.5" />
+          <text x="26" y="168" fill="#f2a900" font-size="10" font-weight="800">画面下固定：ガヤ＆フリーコメント弾幕バー</text>
+          <text x="26" y="185" fill="#cfd8dc" font-size="9.5">テンプレ連打（ズーム防止） / フリーコメ波打ち / 「畳む」で最小化</text>
+        </svg>
+      </div>
       <ul>
-        <li>ロゴ装飾とお絵かきはどちらも12色パレット・Undo・消しゴム・2本指操作に対応しています。</li>
-        <li>「書く枠を拡大」中でも右上の「通常枠」「閉じる」から戻せます。</li>
+        <li><strong>01 / プレイヤー名＆通り名ガチャ：</strong> 名前を登録してロビーに参加。通り名ガチャは1日1回で、設定した日は外せません（翌日から外す・回す可）。</li>
+        <li><strong>02 / ロビー：</strong> オンラインメンバーを表示。HOSTはタップでランダム対象から外す／戻すが可能。</li>
+        <li><strong>03-05 / HOST操作＆チーム分け：</strong> ランダム決め・あみだくじ（フリーハンド・Uターン・均等ゴール）に対応し、開始時は全画面で結果を表示。</li>
+        <li><strong>06-07 / 投票＆Match Shuffle：</strong> 共通プリセットを共有。投票は締め切り（分）を指定でき、終了時に結果が弾幕で流れます。</li>
+        <li><strong>08 / お絵かき＆ロゴ装飾：</strong> 12色パレット・消しゴム・Undo・1点打ち・2本指パン/ピンチズームに対応。落書きはヘッダー左右や画廊へ反映可能。</li>
+        <li><strong>下部ガヤ＆弾幕バー：</strong> テンプレ連打でも拡大せず、フリーコメントは大きく波打って流れます。</li>
       </ul>
       <button class="btn-primary" style="width: 100%; margin-top: 14px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
@@ -830,7 +874,7 @@
       canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
     }
 
-    // ===== ロゴ装飾エディタ（12色＋お絵かき同等機能） =====
+    // ===== ロゴ装飾エディタ（描画・保存の座標一致） =====
     const logoGuideCanvas = document.getElementById("logoGuideCanvas"), logoPaintCanvas = document.getElementById("logoPaintCanvas");
     let logoDrawing = false;
     const isLogoMultiTouch = attachTwoFingerPanZoom(logoPaintCanvas, "logo", () => { drawLogoOutlineGuide(); redrawLogoPaint(); });
@@ -845,16 +889,45 @@
     }
     renderLogoPalette();
 
-    function drawLogoOutlineGuide() {
-      const ctx = logoGuideCanvas.getContext("2d"), W = logoGuideCanvas.width, H = logoGuideCanvas.height, scale = W / 520;
+    function renderLogoGuideTo(ctx, W, H, useViewTransform) {
+      const scale = W / 520;
       ctx.clearRect(0, 0, W, H); ctx.save();
-      if (logoExpanded || logoFocusMode || viewTransform.logo.scale > 1) applyViewTransformToCtx(ctx, W, H, viewTransform.logo);
+      if (useViewTransform) applyViewTransformToCtx(ctx, W, H, viewTransform.logo);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.font = `900 ${Math.round(54 * scale)}px sans-serif`; ctx.lineJoin = "round";
-      ctx.strokeStyle = "rgba(236, 239, 241, 0.65)"; ctx.lineWidth = 2.5 * scale;
+      ctx.font = `900 ${54 * scale}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(236, 239, 241, 0.65)"; ctx.lineWidth = 2.5 * scale;
       ctx.strokeText("ReQuiEm Base", W / 2, H / 2 - 6 * scale);
-      ctx.font = `700 ${Math.round(13 * scale)}px sans-serif`; ctx.strokeStyle = "rgba(242, 169, 0, 0.55)"; ctx.lineWidth = 1.2 * scale;
-      ctx.strokeText("TEAM ORGANIZER", W / 2, H / 2 + 36 * scale); ctx.restore();
+      ctx.font = `700 ${13 * scale}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.strokeStyle = "rgba(242, 169, 0, 0.55)"; ctx.lineWidth = 1.2 * scale;
+      ctx.strokeText("TEAM ORGANIZER", W / 2, H / 2 + 36 * scale);
+      ctx.restore();
+    }
+
+    function renderLogoStrokesTo(ctx, W, H, useViewTransform, includeCurrent) {
+      const scale = W / 520;
+      ctx.clearRect(0, 0, W, H); ctx.save();
+      if (useViewTransform) applyViewTransformToCtx(ctx, W, H, viewTransform.logo);
+      const all = includeCurrent && logoCurrentStroke ? [...logoNormStrokes, logoCurrentStroke] : logoNormStrokes;
+      all.forEach((s) => {
+        if (!s.pts || s.pts.length < 1) return;
+        const pts = s.pts.length === 1 ? [s.pts[0], s.pts[0]] : s.pts;
+        ctx.save(); ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
+        const lw = (s.erase ? s.size * 2.2 : s.size) * scale;
+        ctx.strokeStyle = s.erase ? "rgba(0,0,0,1)" : s.color; ctx.lineWidth = lw;
+        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(pts[0].x * W, pts[0].y * H);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x * W, pts[i].y * H);
+        ctx.stroke();
+        if (s.pts.length === 1) { ctx.fillStyle = s.erase ? "rgba(0,0,0,1)" : s.color; ctx.beginPath(); ctx.arc(pts[0].x * W, pts[0].y * H, Math.max(1.5, lw / 2), 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function drawLogoOutlineGuide() {
+      renderLogoGuideTo(logoGuideCanvas.getContext("2d"), logoGuideCanvas.width, logoGuideCanvas.height, logoExpanded || logoFocusMode || viewTransform.logo.scale > 1);
+    }
+    function redrawLogoPaint() {
+      renderLogoStrokesTo(logoPaintCanvas.getContext("2d"), logoPaintCanvas.width, logoPaintCanvas.height, logoExpanded || logoFocusMode || viewTransform.logo.scale > 1, true);
     }
     function syncLogoCanvasSize() {
       const wrap = logoPaintCanvas.parentElement; if (!wrap) return;
@@ -868,21 +941,6 @@
         [logoGuideCanvas, logoPaintCanvas].forEach((c) => { c.style.width = ""; c.style.height = ""; c.style.margin = ""; c.width = w; c.height = h; });
       }
       drawLogoOutlineGuide(); redrawLogoPaint();
-    }
-    function redrawLogoPaint() {
-      const ctx = logoPaintCanvas.getContext("2d"), W = logoPaintCanvas.width, H = logoPaintCanvas.height, scale = W / 520;
-      ctx.clearRect(0, 0, W, H); ctx.save();
-      if (logoExpanded || logoFocusMode || viewTransform.logo.scale > 1) applyViewTransformToCtx(ctx, W, H, viewTransform.logo);
-      const all = logoCurrentStroke ? [...logoNormStrokes, logoCurrentStroke] : logoNormStrokes;
-      all.forEach((s) => {
-        if (!s.pts || s.pts.length < 2) return;
-        ctx.save(); ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
-        ctx.strokeStyle = s.erase ? "rgba(0,0,0,1)" : s.color; ctx.lineWidth = (s.erase ? s.size * 2.2 : s.size) * scale;
-        ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(s.pts[0].x * W, s.pts[0].y * H);
-        for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x * W, s.pts[i].y * H);
-        ctx.stroke(); ctx.restore();
-      });
-      ctx.restore();
     }
     window.openLogoEditor = () => { viewTransform.logo = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels(); openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
     window.closeLogoEditor = () => {
@@ -922,24 +980,23 @@
       const vt = (logoExpanded || logoFocusMode || viewTransform.logo.scale > 1) ? viewTransform.logo : { scale: 1, cx: 0.5, cy: 0.5 };
       logoCurrentStroke.pts.push(screenToViewNorm(logoPaintCanvas, e.clientX, e.clientY, vt)); redrawLogoPaint();
     });
-    const finishLogoDraw = () => { if (!logoDrawing) return; logoDrawing = false; if (logoCurrentStroke && logoCurrentStroke.pts.length > 1) logoNormStrokes.push(logoCurrentStroke); logoCurrentStroke = null; redrawLogoPaint(); };
+    const finishLogoDraw = () => {
+      if (!logoDrawing) return; logoDrawing = false;
+      if (logoCurrentStroke && logoCurrentStroke.pts.length >= 1) {
+        if (logoCurrentStroke.pts.length === 1) logoCurrentStroke.pts.push(logoCurrentStroke.pts[0]);
+        logoNormStrokes.push(logoCurrentStroke);
+      }
+      logoCurrentStroke = null; redrawLogoPaint();
+    };
     logoPaintCanvas.addEventListener("pointerup", finishLogoDraw); logoPaintCanvas.addEventListener("pointercancel", finishLogoDraw);
     window.applyLogoArtToRoom = async () => {
-      const guideTmp = document.createElement("canvas"); guideTmp.width = 520; guideTmp.height = 140;
-      const gctx = guideTmp.getContext("2d"); gctx.textAlign = "center"; gctx.textBaseline = "middle";
-      gctx.font = "900 54px sans-serif"; gctx.strokeStyle = "rgba(236,239,241,0.65)"; gctx.lineWidth = 2.5; gctx.strokeText("ReQuiEm Base", 260, 64);
-      gctx.font = "700 13px sans-serif"; gctx.strokeStyle = "rgba(242,169,0,0.55)"; gctx.lineWidth = 1.2; gctx.strokeText("TEAM ORGANIZER", 260, 106);
-      const paintTmp = document.createElement("canvas"); paintTmp.width = 520; paintTmp.height = 140; const pctx = paintTmp.getContext("2d");
-      logoNormStrokes.forEach((s) => {
-        if (!s.pts || s.pts.length < 2) return;
-        pctx.save(); pctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
-        pctx.strokeStyle = s.erase ? "rgba(0,0,0,1)" : s.color; pctx.lineWidth = s.erase ? s.size * 2.2 : s.size;
-        pctx.lineCap = "round"; pctx.lineJoin = "round"; pctx.beginPath(); pctx.moveTo(s.pts[0].x * 520, s.pts[0].y * 140);
-        for (let i = 1; i < s.pts.length; i++) pctx.lineTo(s.pts[i].x * 520, s.pts[i].y * 140);
-        pctx.stroke(); pctx.restore();
-      });
-      const out = document.createElement("canvas"); out.width = 520; out.height = 140; const octx = out.getContext("2d");
-      octx.drawImage(guideTmp, 0, 0); octx.drawImage(paintTmp, 0, 0);
+      const W = logoGuideCanvas.width || 520, H = logoGuideCanvas.height || 140;
+      const guideTmp = document.createElement("canvas"); guideTmp.width = W; guideTmp.height = H;
+      renderLogoGuideTo(guideTmp.getContext("2d"), W, H, false);
+      const paintTmp = document.createElement("canvas"); paintTmp.width = W; paintTmp.height = H;
+      renderLogoStrokesTo(paintTmp.getContext("2d"), W, H, false, false);
+      const out = document.createElement("canvas"); out.width = W; out.height = H;
+      const octx = out.getContext("2d"); octx.drawImage(guideTmp, 0, 0); octx.drawImage(paintTmp, 0, 0);
       await updateDoc(roomRef, { logoArt: { image: out.toDataURL("image/png"), by: myName || "メンバー", savedAt: Date.now() } });
       closeLogoEditor();
     };
@@ -960,7 +1017,8 @@
     function getActiveStrokeStyle() { return doodleEraserMode ? { color: "#0d0f10", size: brushSize * 2.4 } : { color: brushColor, size: brushSize }; }
     function toNormPts(pts, W, H) { return (pts || []).map(p => ({ x: p.x > 1 ? p.x / W : p.x, y: p.y > 1 ? p.y / H : p.y })); }
     function drawNormPolyline(ctx, pts, color, width) {
-      if (!pts || pts.length < 2) return; const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H);
+      if (!pts || pts.length < 1) return; const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H);
+      if (npts.length === 1) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(npts[0].x * W, npts[0].y * H, Math.max(1.5, width / 2), 0, Math.PI * 2); ctx.fill(); return; }
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.beginPath(); ctx.moveTo(npts[0].x * W, npts[0].y * H); for (let i = 1; i < npts.length; i++) ctx.lineTo(npts[i].x * W, npts[i].y * H); ctx.stroke();
     }
@@ -970,7 +1028,7 @@
       canvas.addEventListener("pointerdown", (e) => {
         if (isExpand && isDoodleMultiTouch()) return; doodleDrawing = true;
         const vt = isExpand ? viewTransform.doodle : { scale: 1, cx: 0.5, cy: 0.5 };
-        doodleCurrentPts = [screenToViewNorm(canvas, e.clientX, e.clientY, vt)]; canvas.setPointerCapture(e.pointerId);
+        doodleCurrentPts = [screenToViewNorm(canvas, e.clientX, e.clientY, vt)]; canvas.setPointerCapture(e.pointerId); renderDoodleAll();
       });
       canvas.addEventListener("pointermove", (e) => {
         if (!doodleDrawing || (isExpand && isDoodleMultiTouch())) return;
@@ -980,7 +1038,10 @@
       });
       const finish = () => {
         if (!doodleDrawing) return; doodleDrawing = false; remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
-        if (doodleCurrentPts.length > 1) { const st = getActiveStrokeStyle(); const newRef = push(doodleStrokesRef, { points: doodleCurrentPts, color: st.color, size: st.size, by: myName || "メンバー", uid: userId }); myDoodleStrokeKeys.push(newRef.key); }
+        if (doodleCurrentPts.length >= 1) {
+          const pts = doodleCurrentPts.length === 1 ? [doodleCurrentPts[0], doodleCurrentPts[0]] : doodleCurrentPts;
+          const st = getActiveStrokeStyle(); const newRef = push(doodleStrokesRef, { points: pts, color: st.color, size: st.size, by: myName || "メンバー", uid: userId }); myDoodleStrokeKeys.push(newRef.key);
+        }
         doodleCurrentPts = []; renderDoodleAll();
       };
       canvas.addEventListener("pointerup", finish); canvas.addEventListener("pointercancel", finish);
@@ -995,7 +1056,7 @@
       if (isExpand) applyViewTransformToCtx(ctx, W, H, viewTransform.doodle);
       Object.values(doodleStrokes).forEach(s => drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4));
       Object.entries(doodleLive).forEach(([uid, s]) => { if (uid !== userId && s.points) { drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4); const npts = toNormPts(s.points, W, H); drawAuthorTag(ctx, { x: npts[npts.length - 1].x * W, y: npts[npts.length - 1].y * H }, s.by); } });
-      if (doodleDrawing && doodleCurrentPts.length > 1) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size); const last = doodleCurrentPts[doodleCurrentPts.length - 1]; drawAuthorTag(ctx, { x: last.x * W, y: last.y * H }, myName || "自分"); }
+      if (doodleDrawing && doodleCurrentPts.length >= 1) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size); const last = doodleCurrentPts[doodleCurrentPts.length - 1]; drawAuthorTag(ctx, { x: last.x * W, y: last.y * H }, myName || "自分"); }
       ctx.restore();
     }
     function renderDoodleAll() { renderDoodleOn(doodleCanvas, false); renderDoodleOn(doodleExpandCanvas, true); const authors = getDoodleAuthors(); doodleAuthorsNote.textContent = authors.length ? `描いた人：${authors.join("、")}` : "描いた人：まだいません"; }
