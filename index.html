@@ -53,12 +53,30 @@
       will-change: transform;
       animation: danmakuMove linear forwards;
     }
+    .danmaku-item.custom {
+      font-size: 30px;
+      padding: 3px 12px;
+      border-left: 4px solid var(--pubg-yellow);
+      background: rgba(12, 14, 15, 0.65);
+      border-radius: 3px;
+      text-shadow:
+        0 0 12px rgba(242, 169, 0, 0.55),
+        2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+      animation-name: danmakuCustomMove;
+    }
     @keyframes danmakuMove {
       from { transform: translateX(0); }
       to { transform: translateX(calc(-100vw - 120%)); }
     }
+    @keyframes danmakuCustomMove {
+      0% { transform: translateX(0) translateY(0); }
+      25% { transform: translateX(calc(-25vw - 20%)) translateY(-9px); }
+      50% { transform: translateX(calc(-50vw - 45%)) translateY(7px); }
+      75% { transform: translateX(calc(-75vw - 75%)) translateY(-6px); }
+      100% { transform: translateX(calc(-100vw - 120%)) translateY(0); }
+    }
 
-    /* 下部固定ガヤ＆コメントバー（全画面結果より前面） */
+    /* 下部固定ガヤ＆コメントバー */
     #gayaDock {
       position: fixed;
       left: 0;
@@ -143,14 +161,13 @@
     }
     .header-art-del:disabled { opacity: 0.35; text-decoration: none; cursor: not-allowed; }
     .brand-center { flex: 1; min-width: 0; padding-top: 4px; }
-    .brand-title {
-      font-size: 26px; font-weight: 900; letter-spacing: 2px;
-      margin: 0; color: #fff;
-    }
+    .brand-title { font-size: 26px; font-weight: 900; letter-spacing: 2px; margin: 0; color: #fff; }
     .brand-title span { color: var(--pubg-yellow); }
-    .brand-sub {
-      font-size: 10px; letter-spacing: 3px; color: var(--text-muted);
-      margin-top: 4px; text-transform: uppercase; font-weight: 700;
+    .brand-sub { font-size: 10px; letter-spacing: 3px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; font-weight: 700; }
+    #customLogoImg {
+      display: block; margin: 0 auto;
+      aspect-ratio: 520 / 140; width: auto; height: auto;
+      max-width: 100%; max-height: 68px; object-fit: contain;
     }
     .badge-host {
       display: inline-block; margin-top: 6px; padding: 2px 9px;
@@ -199,175 +216,72 @@
     button:active { opacity: 0.8; }
 
     .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
-    .btn-shuffle {
-      width: 100%; padding: 13px; font-size: 15px; letter-spacing: 2px;
-      background: var(--pubg-yellow); color: #0a0b0c; margin-top: 10px;
-    }
-    .btn-reset {
-      width: 100%; background: transparent; border: 1px solid var(--danger);
-      color: var(--danger); margin-top: 8px; padding: 8px; font-size: 12px;
-    }
-    .btn-sub {
-      width: 100%; background: transparent; border: 1px solid var(--border);
-      color: var(--text-muted); margin-top: 8px; padding: 8px; font-size: 12px;
-    }
-    .btn-step {
-      background: var(--surface-light); color: var(--text);
-      border: 1px solid var(--border); width: 38px; height: 38px;
-      padding: 0; font-size: 18px;
-    }
+    .btn-shuffle { width: 100%; padding: 13px; font-size: 15px; letter-spacing: 2px; background: var(--pubg-yellow); color: #0a0b0c; margin-top: 10px; }
+    .btn-reset { width: 100%; background: transparent; border: 1px solid var(--danger); color: var(--danger); margin-top: 8px; padding: 8px; font-size: 12px; }
+    .btn-sub { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text-muted); margin-top: 8px; padding: 8px; font-size: 12px; }
+    .btn-step { background: var(--surface-light); color: var(--text); border: 1px solid var(--border); width: 38px; height: 38px; padding: 0; font-size: 18px; }
 
-    .role-tag {
-      font-size: 10px; font-weight: 800; color: #000;
-      background: var(--pubg-yellow); padding: 1px 6px;
-      border-radius: 2px; margin-left: 4px;
-    }
-    .role-box {
-      margin-top: 10px; padding-top: 10px;
-      border-top: 1px dashed rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap;
-    }
-    .role-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #101314; border: 1px solid var(--border);
-      color: #eceff1; padding: 6px 10px; border-radius: 2px;
-      font-size: 12px; font-weight: 700;
-    }
-    .role-chip-del {
-      background: none; border: none; color: var(--danger);
-      font-size: 14px; font-weight: 900; padding: 0 2px; cursor: pointer;
-    }
+    .role-tag { font-size: 10px; font-weight: 800; color: #000; background: var(--pubg-yellow); padding: 1px 6px; border-radius: 2px; margin-left: 4px; }
+    .role-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .role-chip { display: inline-flex; align-items: center; gap: 6px; background: #101314; border: 1px solid var(--border); color: #eceff1; padding: 6px 10px; border-radius: 2px; font-size: 12px; font-weight: 700; }
+    .role-chip-del { background: none; border: none; color: var(--danger); font-size: 14px; font-weight: 900; padding: 0 2px; cursor: pointer; }
 
     .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .preset-chip {
-      background: #101314; border: 1px solid var(--border); color: #cfd8dc;
-      padding: 5px 9px; font-size: 11px; font-weight: 800; border-radius: 2px;
-      text-transform: none; cursor: pointer;
-    }
+    .preset-chip { background: #101314; border: 1px solid var(--border); color: #cfd8dc; padding: 5px 9px; font-size: 11px; font-weight: 800; border-radius: 2px; text-transform: none; cursor: pointer; }
     .preset-chip:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
 
-    .mk-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px; margin: 10px 0;
-    }
-    .mk-tile {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
-      padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 800;
-      color: #cfd8dc; position: relative;
-      transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
-    }
-    .mk-tile.active {
-      border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.22);
-      color: #fff; transform: scale(1.04); box-shadow: 0 0 14px rgba(242, 169, 0, 0.45);
-    }
-    .mk-tile.locked {
-      border-color: var(--online); background: rgba(76, 175, 80, 0.22);
-      color: #fff; transform: scale(1.06); box-shadow: 0 0 22px rgba(76, 175, 80, 0.55);
-    }
-    .mk-tile-del {
-      position: absolute; top: 2px; right: 4px; background: none; border: none;
-      color: var(--text-muted); font-size: 12px; padding: 0 2px; cursor: pointer;
-    }
+    .mk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+    .mk-tile { background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 800; color: #cfd8dc; position: relative; transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease; }
+    .mk-tile.active { border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.22); color: #fff; transform: scale(1.04); box-shadow: 0 0 14px rgba(242, 169, 0, 0.45); }
+    .mk-tile.locked { border-color: var(--online); background: rgba(76, 175, 80, 0.22); color: #fff; transform: scale(1.06); box-shadow: 0 0 22px rgba(76, 175, 80, 0.55); }
+    .mk-tile-del { position: absolute; top: 2px; right: 4px; background: none; border: none; color: var(--text-muted); font-size: 12px; padding: 0 2px; cursor: pointer; }
     .mk-tile-del:hover { color: var(--danger); }
-    .mk-winner-box {
-      text-align: center; padding: 14px; border-radius: 3px;
-      border: 2px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.14);
-      margin-top: 10px;
-    }
+    .mk-winner-box { text-align: center; padding: 14px; border-radius: 3px; border: 2px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.14); margin-top: 10px; }
     .mk-winner-label { font-size: 11px; letter-spacing: 2px; color: var(--pubg-yellow); font-weight: 900; }
     .mk-winner-text { font-size: 22px; font-weight: 900; color: #fff; margin-top: 4px; }
 
-    .poll-option-btn {
-      width: 100%; position: relative; overflow: hidden;
-      background: #0d0f10; border: 1px solid var(--border);
-      color: #fff; text-align: left; padding: 10px 12px;
-      margin-bottom: 8px; border-radius: 2px; text-transform: none;
-    }
+    .poll-meta-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--pubg-yellow); font-weight: 800; }
+    .poll-option-btn { width: 100%; position: relative; overflow: hidden; background: #0d0f10; border: 1px solid var(--border); color: #fff; text-align: left; padding: 10px 12px; margin-bottom: 8px; border-radius: 2px; text-transform: none; }
     .poll-option-btn.voted { border-color: var(--pubg-yellow); }
-    .poll-bar {
-      position: absolute; inset: 0 auto 0 0;
-      background: rgba(242, 169, 0, 0.22); transition: width 0.3s ease; pointer-events: none;
-    }
-    .poll-content {
-      position: relative; z-index: 1; display: flex;
-      justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800;
-    }
+    .poll-bar { position: absolute; inset: 0 auto 0 0; background: rgba(242, 169, 0, 0.22); transition: width 0.3s ease; pointer-events: none; }
+    .poll-content { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
 
     .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .mode-tab {
-      flex: 1; padding: 10px; background: #0d0f10;
-      border: 1px solid var(--border); color: var(--text-muted);
-      font-size: 13px; font-weight: 800; text-align: center; cursor: pointer;
-    }
-    .mode-tab.active {
-      border-color: var(--pubg-yellow); color: var(--pubg-yellow);
-      background: rgba(242, 169, 0, 0.1);
-    }
+    .mode-tab { flex: 1; padding: 10px; background: #0d0f10; border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; font-weight: 800; text-align: center; cursor: pointer; }
+    .mode-tab.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.1); }
 
     .viewer-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .viewer-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #1f2421; border: 1px solid #3a4f3c; color: #e2f1e3;
-      padding: 6px 11px; border-radius: 2px; font-size: 13px; font-weight: 700;
-      cursor: pointer; user-select: none;
-    }
+    .viewer-chip { display: inline-flex; align-items: center; gap: 6px; background: #1f2421; border: 1px solid #3a4f3c; color: #e2f1e3; padding: 6px 11px; border-radius: 2px; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; }
     .viewer-chip.excluded { background: #1a1a1a; border-color: #444; color: #777; text-decoration: line-through; }
     .viewer-chip.manual { background: #232018; border-color: #6b5320; color: #ffe099; }
     .dot { width: 7px; height: 7px; background: var(--online); border-radius: 50%; box-shadow: 0 0 6px var(--online); }
     .chip-x { color: var(--danger); margin-left: 4px; font-weight: 900; }
 
-    .my-team-banner {
-      background: rgba(242, 169, 0, 0.14); border: 2px solid var(--pubg-yellow);
-      color: #fff; padding: 12px 14px; border-radius: 3px;
-      text-align: center; font-size: 16px; font-weight: 900; margin-bottom: 12px;
-    }
+    .my-team-banner { background: rgba(242, 169, 0, 0.14); border: 2px solid var(--pubg-yellow); color: #fff; padding: 12px 14px; border-radius: 3px; text-align: center; font-size: 16px; font-weight: 900; margin-bottom: 12px; }
     .my-team-banner span { color: var(--pubg-yellow); font-size: 20px; }
 
     .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .team-card {
-      background: #101314; border: 1px solid var(--border);
-      border-top: 3px solid var(--team-color, var(--pubg-yellow));
-      border-radius: 2px; padding: 11px;
-    }
-    .team-card.is-mine {
-      border-color: var(--pubg-yellow);
-      box-shadow: 0 0 0 1px var(--pubg-yellow), 0 0 18px rgba(242, 169, 0, 0.25);
-    }
-    .team-header {
-      font-size: 12px; font-weight: 900; letter-spacing: 1px;
-      color: var(--team-color, var(--pubg-yellow)); margin-bottom: 8px;
-      display: flex; justify-content: space-between;
-    }
-    .team-member {
-      background: var(--surface-light); padding: 6px 9px; border-radius: 2px;
-      margin-bottom: 5px; font-size: 13px; font-weight: 700;
-      border-left: 3px solid var(--team-color, var(--pubg-yellow));
-    }
+    .team-card { background: #101314; border: 1px solid var(--border); border-top: 3px solid var(--team-color, var(--pubg-yellow)); border-radius: 2px; padding: 11px; }
+    .team-card.is-mine { border-color: var(--pubg-yellow); box-shadow: 0 0 0 1px var(--pubg-yellow), 0 0 18px rgba(242, 169, 0, 0.25); }
+    .team-header { font-size: 12px; font-weight: 900; letter-spacing: 1px; color: var(--team-color, var(--pubg-yellow)); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .team-member { background: var(--surface-light); padding: 6px 9px; border-radius: 2px; margin-bottom: 5px; font-size: 13px; font-weight: 700; border-left: 3px solid var(--team-color, var(--pubg-yellow)); }
     .team-member.mine { background: rgba(242, 169, 0, 0.22); color: #fff; }
 
-    .shuffling-box {
-      text-align: center; padding: 26px 12px;
-      border: 1px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.06);
-    }
+    .shuffling-box { text-align: center; padding: 26px 12px; border: 1px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.06); }
     .shuffling-label { font-size: 12px; letter-spacing: 3px; color: var(--pubg-yellow); font-weight: 800; margin-bottom: 8px; }
     .shuffling-name { font-size: 24px; font-weight: 900; color: #fff; min-height: 32px; }
 
     .amida-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .amida-slot-btn {
-      padding: 10px 4px; background: #0d0f10; border: 1px solid var(--border);
-      color: var(--text); font-size: 12px; font-weight: 700; text-align: center;
-      border-radius: 2px; cursor: pointer;
-    }
+    .amida-slot-btn { padding: 10px 4px; background: #0d0f10; border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 700; text-align: center; border-radius: 2px; cursor: pointer; }
     .amida-slot-btn.mine { border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.18); color: var(--pubg-yellow); }
     .amida-slot-btn.taken { background: #1f2421; border-color: #3a4f3c; color: #a7f3d0; }
 
-    canvas.draw-canvas {
-      width: 100%; background: #0d0f10; border: 1px solid var(--border);
-      border-radius: 2px; display: block; margin-top: 8px;
-      touch-action: none; cursor: crosshair;
-    }
-    #doodleCanvas { aspect-ratio: 520 / 220; height: auto; }
+    canvas.draw-canvas { width: 100%; background: #0d0f10; border: 1px solid var(--border); border-radius: 2px; display: block; margin-top: 8px; touch-action: none; cursor: crosshair; }
+    #doodleCanvas { width: 100%; aspect-ratio: 520 / 220; height: auto; }
+
+    .logo-canvas-wrap { position: relative; width: 100%; aspect-ratio: 520 / 140; border: 1px solid var(--border); background: #0d0f10; border-radius: 3px; overflow: hidden; }
+    #logoGuideCanvas, #logoPaintCanvas { position: absolute; inset: 0; width: 100%; height: 100%; margin-top: 0; background: transparent; pointer-events: none; }
+    #logoPaintCanvas { pointer-events: auto; }
 
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
     .palette-grid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -387,62 +301,29 @@
     .log-entry { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); padding: 12px; border-radius: 2px; margin-bottom: 10px; }
     .log-ver { font-size: 14px; font-weight: 900; color: var(--pubg-yellow); margin-bottom: 4px; }
 
-    footer {
-      text-align: center; margin-top: 20px; padding: 14px 0 8px;
-      border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); letter-spacing: 0.8px;
-    }
+    footer { text-align: center; margin-top: 20px; padding: 14px 0 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); letter-spacing: 0.8px; }
     footer strong { color: var(--pubg-yellow); }
 
-    .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
-      display: flex; align-items: center; justify-content: center;
-      padding: 14px; z-index: 999;
-    }
-    .modal-box {
-      background: var(--surface); border: 1px solid var(--pubg-yellow);
-      border-radius: 4px; max-width: 540px; width: 100%;
-      max-height: 90vh; overflow-y: auto; padding: 18px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
-    }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .modal-box { background: var(--surface); border: 1px solid var(--pubg-yellow); border-radius: 4px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
     .modal-box.wide { max-width: 96vw; }
-    .modal-box h3 {
-      margin: 0 0 10px; color: var(--pubg-yellow); font-size: 16px;
-      letter-spacing: 1px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
+    .modal-box h3 { margin: 0 0 10px; color: var(--pubg-yellow); font-size: 16px; letter-spacing: 1px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .modal-box h4 { margin: 14px 0 6px; font-size: 13px; color: #fff; }
     .modal-box p, .modal-box li { font-size: 13px; color: #cfd8dc; line-height: 1.6; }
     .modal-box ul { padding-left: 18px; margin: 4px 0; }
 
     .fullscreen-modal { padding: 0; z-index: 1000; }
-    .fullscreen-modal .modal-box {
-      width: 100vw; height: 100dvh; max-width: none; max-height: none;
-      border: none; border-radius: 0; display: flex; flex-direction: column;
-      padding: 12px 12px 126px;
-    }
+    .fullscreen-modal .modal-box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: none; border-radius: 0; display: flex; flex-direction: column; padding: 12px 12px 126px; }
     .fullscreen-modal canvas.draw-canvas { flex: 1; width: 100%; height: auto; min-height: 0; }
-    #logoEditorModal.fullscreen-modal .logo-canvas-wrap { flex: 1; min-height: 0; }
-    #logoEditorModal.fullscreen-modal #logoGuideCanvas,
-    #logoEditorModal.fullscreen-modal #logoPaintCanvas { height: 100% !important; }
+    #logoEditorModal.fullscreen-modal .logo-canvas-wrap { flex: 1; min-height: 0; aspect-ratio: auto; }
 
     #stageOverlayModal { padding: 0; z-index: 1050; }
-    #stageOverlayModal .modal-box {
-      width: 100vw; height: 100dvh; max-width: none; max-height: none;
-      border: none; border-radius: 0; display: flex; flex-direction: column;
-      padding: 14px 14px 128px;
-    }
-    .stage-body {
-      flex: 1; min-height: 0; overflow-y: auto;
-      display: flex; flex-direction: column; justify-content: center; gap: 14px;
-    }
+    #stageOverlayModal .modal-box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: none; border-radius: 0; display: flex; flex-direction: column; padding: 14px 14px 128px; }
+    .stage-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
     #stageAmidaCanvas { width: 100%; max-height: 56dvh; object-fit: contain; }
 
     .error-box { border-color: var(--danger); }
-    .error-code-badge {
-      background: #2b1414; border: 1px solid var(--danger); color: #ff8a80;
-      padding: 10px; border-radius: 3px; font-family: monospace;
-      font-size: 15px; font-weight: 800; text-align: center; margin: 10px 0;
-    }
+    .error-code-badge { background: #2b1414; border: 1px solid var(--danger); color: #ff8a80; padding: 10px; border-radius: 3px; font-family: monospace; font-size: 15px; font-weight: 800; text-align: center; margin: 10px 0; }
     .status-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
     .hidden { display: none !important; }
     .host-card { border-color: rgba(242, 169, 0, 0.5); }
@@ -468,7 +349,7 @@
         <div class="header-art-slot" id="headerArtLeftSlot"></div>
         <div class="brand-center" id="brandCenterSlot">
           <div id="customLogoBox" class="hidden">
-            <img id="customLogoImg" alt="Custom ReQuiEm Base Logo" style="display:block; max-height:68px; max-width:100%; margin:0 auto; object-fit:contain;">
+            <img id="customLogoImg" alt="Custom ReQuiEm Base Logo">
             <div id="customLogoMeta" class="header-art-meta"></div>
           </div>
           <div id="defaultLogoBox">
@@ -481,7 +362,7 @@
       </div>
     </header>
 
-    <!-- 01 / プレイヤー名 ＆ 通り名ガチャ（1日1回制限・当日ロック） -->
+    <!-- 01 / プレイヤー名 ＆ 通り名ガチャ -->
     <div class="card">
       <div class="card-title">01 / Player ID &amp; Title Gacha</div>
       <div class="row">
@@ -602,9 +483,13 @@
         </div>
       </div>
       <div id="pollActiveArea" class="hidden">
-        <div id="pollQuestionTitle" style="font-size:14px; font-weight:800; margin-bottom:10px; color:#fff;"></div>
+        <div class="poll-meta-bar">
+          <div id="pollQuestionTitle" style="font-size:14px; color:#fff;"></div>
+          <div id="pollCountdownLabel">無期限</div>
+        </div>
         <div id="pollOptionsList"></div>
-        <button id="pollCloseBtn" class="btn-reset hidden" onclick="closePoll()">投票を終了してリセット（HOST）</button>
+        <button id="pollFinalizeBtn" class="btn-primary hidden" style="width:100%; margin-top:6px;" onclick="finalizePoll()">今すぐ締め切って結果を発表（HOST）</button>
+        <button id="pollCloseBtn" class="btn-reset hidden" onclick="closePoll()">発表なしでリセット（HOST）</button>
       </div>
       <div id="pollEmptyNote" class="status-note">現在実施中の投票はありません。</div>
 
@@ -616,9 +501,13 @@
           <input type="text" id="pollOpt1" placeholder="選択肢 1">
           <input type="text" id="pollOpt2" placeholder="選択肢 2">
         </div>
-        <div class="row" style="margin-bottom:8px;">
+        <div class="row" style="margin-bottom:6px;">
           <input type="text" id="pollOpt3" placeholder="選択肢 3（任意）">
           <input type="text" id="pollOpt4" placeholder="選択肢 4（任意）">
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="number" id="pollMinutesInput" min="0" max="30" value="0" style="width:92px;" title="締め切り（分・0で無期限）">
+          <span class="status-note" style="margin:0;">分後に自動締め切り（0=なし）</span>
         </div>
         <div class="row">
           <button class="btn-primary" style="flex:2;" onclick="startPoll()">投票を開始する</button>
@@ -709,7 +598,7 @@
       <div class="gaya-dock-body">
         <div id="gayaScrollList" class="gaya-scroll"></div>
         <div class="row" style="gap:6px;">
-          <input type="text" id="danmakuInput" placeholder="自由コメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
+          <input type="text" id="danmakuInput" placeholder="目立つコメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
           <button class="btn-primary" style="padding:8px 14px;" onclick="sendCustomDanmaku()">流す</button>
         </div>
       </div>
@@ -743,9 +632,9 @@
           <button class="size-btn logo-size-btn" onclick="setLogoSize(14, this)">太</button>
         </div>
       </div>
-      <div class="logo-canvas-wrap" style="position:relative; border:1px solid var(--border); background:#0d0f10; border-radius:3px;">
-        <canvas id="logoGuideCanvas" width="520" height="140" style="display:block; width:100%; height:140px; pointer-events:none;"></canvas>
-        <canvas id="logoPaintCanvas" class="draw-canvas" width="520" height="140" style="position:absolute; inset:0; margin-top:0; height:140px; background:transparent;"></canvas>
+      <div class="logo-canvas-wrap">
+        <canvas id="logoGuideCanvas" width="520" height="140"></canvas>
+        <canvas id="logoPaintCanvas" class="draw-canvas" width="520" height="140"></canvas>
       </div>
       <div class="row" style="margin-top:10px;">
         <button class="btn-primary" style="flex:2;" onclick="applyLogoArtToRoom()">ヘッダーに反映</button>
@@ -835,6 +724,8 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.4β</div>
         <ul>
+          <li>投票の締め切り機能と結果弾幕を追加</li>
+          <li>フリー入力コメントの強調表示に対応</li>
           <li>通り名ガチャを1日1回制限・当日ロックに変更</li>
           <li>お絵かき・ロゴ装飾に Undo を追加</li>
           <li>拡大表示を閉じたときの比率崩れを修正</li>
@@ -883,8 +774,9 @@
     <div class="modal-box">
       <h3><span>使い方（v1.2.4β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
       <ul>
+        <li>投票は締め切り（分）を指定でき、終了時に結果が弾幕で流れます。</li>
+        <li>フリー入力コメントは大きく波打つ弾幕で流れます。</li>
         <li>通り名ガチャは1日1回。設定した日は外せません（翌日から外す・回す可）。</li>
-        <li>お絵かき・ロゴ装飾ともに Undo に対応しています。</li>
       </ul>
       <button class="btn-primary" style="width: 100%; margin-top: 14px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
@@ -941,6 +833,7 @@
     let myRole = localStorage.getItem("rqb_myRole") || "";
     let roleState = JSON.parse(localStorage.getItem("rqb_roleDayState") || "{}");
     let danmakuEnabled = true, prevRoomStatus = null, lastMkRunId = null, mkAnimTimer = null;
+    let pollCountdownTimer = null, lastFinalizedPollId = null;
 
     let currentViewers = [], currentHostId = null, roomData = {};
     let amidaSlots = {}, amidaStrokes = {}, amidaLive = {};
@@ -977,16 +870,9 @@
       myRoleDisplay.textContent = myRole || "未設定";
       rollRoleBtn.disabled = isRolledToday();
       clearRoleBtn.disabled = locked;
-      if (locked) {
-        roleLockNote.textContent = "本日分は確定済みです（外せません／翌日から変更可）";
-        roleLockNote.style.color = "var(--pubg-yellow)";
-      } else if (isRolledToday()) {
-        roleLockNote.textContent = "本日のガチャは使用済みです（翌日から再抽選可）";
-        roleLockNote.style.color = "var(--text-muted)";
-      } else {
-        roleLockNote.textContent = "1日1回まで回せます（設定した日は外せません）";
-        roleLockNote.style.color = "var(--text-muted)";
-      }
+      if (locked) { roleLockNote.textContent = "本日分は確定済みです（外せません／翌日から変更可）"; roleLockNote.style.color = "var(--pubg-yellow)"; }
+      else if (isRolledToday()) { roleLockNote.textContent = "本日のガチャは使用済みです（翌日から再抽選可）"; roleLockNote.style.color = "var(--text-muted)"; }
+      else { roleLockNote.textContent = "1日1回まで回せます（設定した日は外せません）"; roleLockNote.style.color = "var(--text-muted)"; }
     }
     updateMyRoleUI();
 
@@ -1016,10 +902,20 @@
     }
     function syncLogoCanvasSize() {
       const wrap = logoPaintCanvas.parentElement; if (!wrap) return;
-      const r = wrap.getBoundingClientRect(), w = Math.max(320, Math.round(r.width || 520));
-      const h = logoExpanded ? Math.max(200, Math.round(r.height || 240)) : 140;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2), tw = Math.round(w * dpr), th = Math.round(h * dpr);
-      [logoGuideCanvas, logoPaintCanvas].forEach((c) => { if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; } if (!logoExpanded) c.style.height = `${h}px`; });
+      const r = wrap.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let w = Math.max(320, Math.round(r.width || 520));
+      let h = Math.round(w * (140 / 520));
+      if (logoExpanded) {
+        const maxH = Math.max(160, Math.round(r.height || h));
+        if (h > maxH) { h = maxH; w = Math.round(h * (520 / 140)); }
+      }
+      const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+      [logoGuideCanvas, logoPaintCanvas].forEach((c) => {
+        if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
+        c.style.width = logoExpanded ? `${w}px` : "100%";
+        c.style.height = logoExpanded ? `${h}px` : "100%";
+        c.style.margin = logoExpanded ? "0 auto" : "0";
+      });
       drawLogoOutlineGuide(); redrawLogoPaint();
     }
     function redrawLogoPaint() {
@@ -1035,14 +931,14 @@
         ctx.stroke(); ctx.restore();
       });
     }
-    window.openLogoEditor = () => { openModal("logoEditorModal"); requestAnimationFrame(syncLogoCanvasSize); };
+    window.openLogoEditor = () => { openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
     window.closeLogoEditor = () => {
-      logoExpanded = false; logoEditorModal.classList.remove("fullscreen-modal");
-      logoExpandBtn.textContent = "拡大"; closeModal("logoEditorModal");
+      logoExpanded = false; logoEditorModal.classList.remove("fullscreen-modal"); logoExpandBtn.textContent = "拡大";
+      [logoGuideCanvas, logoPaintCanvas].forEach((c) => { c.width = 520; c.height = 140; c.style.width = ""; c.style.height = ""; c.style.margin = ""; });
+      closeModal("logoEditorModal");
     };
     window.toggleLogoExpand = () => {
-      logoExpanded = logoEditorModal.classList.toggle("fullscreen-modal");
-      logoExpandBtn.textContent = logoExpanded ? "縮小" : "拡大";
+      logoExpanded = logoEditorModal.classList.toggle("fullscreen-modal"); logoExpandBtn.textContent = logoExpanded ? "縮小" : "拡大";
       requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize));
     };
     window.undoLogoPaint = () => { if (logoNormStrokes.length) { logoNormStrokes.pop(); redrawLogoPaint(); } };
@@ -1069,11 +965,11 @@
       else { customLogoImg.removeAttribute("src"); customLogoMeta.textContent = ""; customLogoBox.classList.add("hidden"); defaultLogoBox.classList.remove("hidden"); }
     }
 
-    // ===== 弾幕 ＆ 共通プリセット ＆ Match Shuffle =====
+    // ===== 弾幕（フリー入力強調） =====
     function getActiveGayaPresets() { return Array.isArray(roomData.danmakuPresets) ? roomData.danmakuPresets : DEFAULT_GAYA_PRESETS; }
     function renderGayaPresets() {
       const list = getActiveGayaPresets();
-      gayaScrollList.innerHTML = list.map(p => `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}')">${escapeHtml(p.text)}</button>`).join("");
+      gayaScrollList.innerHTML = list.map(p => `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`).join("");
       gayaEditorList.innerHTML = list.length ? list.map((p, idx) => `<span class="role-chip" style="border-color:${escapeAttr(p.color || "#2f3538")};"><span style="color:${escapeAttr(p.color || "#fff")};">${escapeHtml(p.text)}</span><button class="role-chip-del" onclick="removeGayaPreset(${idx})" title="削除">×</button></span>`).join("") : `<span class="status-note">テンプレが0件です。</span>`;
     }
     window.addGayaPreset = async () => { const text = newGayaTextInput.value.trim(); if (!text) return; newGayaTextInput.value = ""; await updateDoc(roomRef, { danmakuPresets: [...getActiveGayaPresets(), { text, color: newGayaColorInput.value || "#ffffff" }] }); };
@@ -1081,15 +977,33 @@
     window.resetGayaPresetsToDefault = async () => { if (confirm("弾幕テンプレを初期状態に戻しますか？")) await updateDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] }); };
     window.toggleGayaDock = () => { gayaDockToggleBtn.textContent = gayaDock.classList.toggle("collapsed") ? "開く" : "畳む"; };
     window.toggleDanmaku = () => { danmakuEnabled = !danmakuEnabled; danmakuToggleBtn.textContent = `弾幕: ${danmakuEnabled ? "ON" : "OFF"}`; if (!danmakuEnabled) danmakuLayer.innerHTML = ""; };
-    window.sendDanmaku = (text, color = "#ffffff") => { if (!text) return; const r = push(danmakuRef); set(r, { text, color, by: myName || "", ts: Date.now() }); setTimeout(() => remove(r), 6000); };
-    window.sendCustomDanmaku = () => { const text = danmakuInput.value.trim(); if (!text) return; danmakuInput.value = ""; sendDanmaku(text, "#ffffff"); };
+    window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => {
+      if (!text) return;
+      const r = push(danmakuRef);
+      set(r, { text, color, kind, by: myName || "", ts: Date.now() });
+      setTimeout(() => remove(r), 9000);
+    };
+    window.sendCustomDanmaku = () => {
+      const text = danmakuInput.value.trim();
+      if (!text) return;
+      danmakuInput.value = "";
+      sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom");
+    };
     onChildAdded(danmakuRef, (snap) => {
       if (!danmakuEnabled) return; const v = snap.val(); if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
-      const el = document.createElement("div"); el.className = "danmaku-item"; el.textContent = v.text; el.style.color = v.color || "#ffffff";
-      el.style.top = (8 + Math.random() * 70) + "vh"; const dur = 4.2 + Math.random() * 2.2; el.style.animationDuration = dur + "s";
-      danmakuLayer.appendChild(el); setTimeout(() => el.remove(), dur * 1000 + 200);
+      const isCustom = v.kind === "custom";
+      const el = document.createElement("div");
+      el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
+      el.textContent = v.text;
+      el.style.color = v.color || "#ffffff";
+      el.style.top = (isCustom ? 14 + Math.random() * 48 : 8 + Math.random() * 70) + "vh";
+      const dur = isCustom ? (6.4 + Math.random() * 1.6) : (4.2 + Math.random() * 2.2);
+      el.style.animationDuration = dur + "s";
+      danmakuLayer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 250);
     });
 
+    // ===== 共通プリセット ＆ Match Shuffle =====
     function getActiveActivityPresets() { return Array.isArray(roomData.activityPresets) ? roomData.activityPresets : DEFAULT_ACTIVITY_PRESETS; }
     function renderActivityPresets() {
       const presets = getActiveActivityPresets();
@@ -1097,12 +1011,8 @@
       mkPresetChips.innerHTML = presets.map(p => `<button class="preset-chip" onclick="addMkCandidateValue('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`).join("");
       activityPresetEditorList.innerHTML = presets.length ? presets.map((p, idx) => `<span class="role-chip">${escapeHtml(p)}<button class="role-chip-del" onclick="removeActivityPreset(${idx})">×</button></span>`).join("") : `<span class="status-note">プリセットが0件です。</span>`;
     }
-    window.appendPollOptionFromPreset = (val) => {
-      const text = String(val ?? "");
-      const empty = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].find(i => !i.value.trim());
-      (empty || pollOpt4).value = text;
-    };
-    window.clearPollInputs = () => [pollQInput, pollOpt1, pollOpt2, pollOpt3, pollOpt4].forEach(i => i.value = "");
+    window.appendPollOptionFromPreset = (val) => { const text = String(val ?? ""); const empty = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].find(i => !i.value.trim()); (empty || pollOpt4).value = text; };
+    window.clearPollInputs = () => [pollQInput, pollOpt1, pollOpt2, pollOpt3, pollOpt4, pollMinutesInput].forEach((i, idx) => i.value = idx === 5 ? "0" : "");
     window.addActivityPreset = async () => { const val = newActivityPresetInput.value.trim(); if (!val) return; const cur = [...getActiveActivityPresets()]; if (cur.includes(val)) { alert("すでに登録されています。"); return; } newActivityPresetInput.value = ""; await updateDoc(roomRef, { activityPresets: [...cur, val] }); };
     window.removeActivityPreset = async (idx) => { const cur = [...getActiveActivityPresets()]; cur.splice(idx, 1); await updateDoc(roomRef, { activityPresets: cur }); };
     window.resetActivityPresetsToDefault = async () => { if (confirm("共通プリセットを初期状態に戻しますか？")) await updateDoc(roomRef, { activityPresets: [...DEFAULT_ACTIVITY_PRESETS] }); };
@@ -1132,12 +1042,12 @@
         const matchTile = tiles.find(t => t.dataset.mkIdx && pick.candidates[Number(t.dataset.mkIdx)] === targetVal) || tiles[curIdx];
         if (matchTile) matchTile.classList.add("active"); step++;
         if (step <= totalSteps) { const ratio = step / totalSteps; mkAnimTimer = setTimeout(tick, ratio < 0.55 ? 55 : ratio < 0.82 ? 130 : ratio < 0.94 ? 260 : 440); }
-        else { tiles.forEach(t => t.classList.remove("active", "locked")); const winTile = tiles.find(t => t.textContent && t.textContent.startsWith(pick.winner)) || tiles[pick.winnerIndex % tiles.length]; if (winTile) winTile.classList.add("locked"); mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); sendDanmaku(`次：${pick.winner}！`, "#f2a900"); }
+        else { tiles.forEach(t => t.classList.remove("active", "locked")); const winTile = tiles.find(t => t.textContent && t.textContent.startsWith(pick.winner)) || tiles[pick.winnerIndex % tiles.length]; if (winTile) winTile.classList.add("locked"); mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); sendDanmaku(`次：${pick.winner}！`, "#f2a900", "custom"); }
       }; tick();
     }
     window.startMarioKartPick = async () => { if (currentHostId !== userId) return; const candidates = getMkCandidates(); if (candidates.length < 2) { alert("候補を2つ以上追加してください。"); return; } const winnerIndex = Math.floor(Math.random() * candidates.length); await updateDoc(roomRef, { mkPick: { runId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, candidates, winnerIndex, winner: candidates[winnerIndex] } }); };
 
-    // ===== 通り名ガチャ（1日1回・当日ロック） =====
+    // ===== 通り名ガチャ =====
     function getActiveRoles() { return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES; }
     function renderRoleEditor() { const roles = getActiveRoles(); roleCountLabel.textContent = roles.length; roleEditorList.innerHTML = roles.length ? roles.map((r, idx) => `<span class="role-chip">${escapeHtml(r)}<button class="role-chip-del" onclick="removeRoleItem(${idx})">×</button></span>`).join("") : `<span class="status-note">通り名が0件です。</span>`; }
     window.addRoleItem = async () => { const val = newRoleInput.value.trim(); if (!val) return; const cur = [...getActiveRoles()]; if (cur.includes(val)) { alert("すでに登録されています。"); return; } newRoleInput.value = ""; await updateDoc(roomRef, { roles: [...cur, val] }); };
@@ -1157,7 +1067,7 @@
       roleState = { date: getTodayKey(), rolledToday: true };
       localStorage.setItem("rqb_myRole", myRole); saveRoleState();
       updateMyRoleUI(); syncMyPresence();
-      if (myName) sendDanmaku(`${myName} の通り名：【${myRole}】`, "#f2a900");
+      if (myName) sendDanmaku(`${myName} の通り名：【${myRole}】`, "#f2a900", "gaya");
     };
     window.clearMyRole = () => {
       if (isRolledToday() && myRole) { alert("本日設定した通り名は外せません（翌日から外せます）。"); return; }
@@ -1165,7 +1075,7 @@
     };
     if (myName) setupPresence(myName);
 
-    // ===== ロビー ＆ HOST ＆ 投票 =====
+    // ===== ロビー ＆ HOST ＆ 投票（締め切り＋結果弾幕） =====
     onValue(roomPresenceRef, (snap) => { currentViewers = Object.entries(snap.val() || {}).map(([id, v]) => ({ userId: id, name: v.name, role: v.role || "" })); viewerCount.textContent = currentViewers.length; renderViewerList(); });
     function renderViewerList() {
       const excluded = roomData.excluded || [], isMeHost = currentHostId === userId;
@@ -1178,29 +1088,68 @@
     function renderManualMembers() { manualMemberList.innerHTML = (roomData.manualMembers || []).map(name => `<span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(name)}')">${escapeHtml(name)}<span class="chip-x">×</span></span>`).join(""); }
     onValue(hostRef, (snap) => {
       const d = snap.val();
-      if (!d) { currentHostId = null; hostStatusLabel.textContent = "HOST不在"; hostStatusLabel.style.color = "var(--text-muted)"; claimHostBtn.classList.remove("hidden"); [otherHostNote, hostControls, hostBadge, pollHostCreator, pollCloseBtn].forEach(el => el.classList.add("hidden")); }
-      else { currentHostId = d.userId; const isMe = currentHostId === userId; hostStatusLabel.textContent = `HOST: ${d.name}`; hostStatusLabel.style.color = "var(--pubg-yellow)"; claimHostBtn.classList.add("hidden"); otherHostNote.classList.toggle("hidden", isMe); [hostControls, hostBadge, pollHostCreator, pollCloseBtn].forEach(el => el.classList.toggle("hidden", !isMe)); }
+      if (!d) { currentHostId = null; hostStatusLabel.textContent = "HOST不在"; hostStatusLabel.style.color = "var(--text-muted)"; claimHostBtn.classList.remove("hidden"); [otherHostNote, hostControls, hostBadge, pollHostCreator, pollCloseBtn, pollFinalizeBtn].forEach(el => el.classList.add("hidden")); }
+      else { currentHostId = d.userId; const isMe = currentHostId === userId; hostStatusLabel.textContent = `HOST: ${d.name}`; hostStatusLabel.style.color = "var(--pubg-yellow)"; claimHostBtn.classList.add("hidden"); otherHostNote.classList.toggle("hidden", isMe); [hostControls, hostBadge, pollHostCreator, pollCloseBtn, pollFinalizeBtn].forEach(el => el.classList.toggle("hidden", !isMe)); }
       renderViewerList(); renderMarioKartBoard();
     });
     window.claimHost = () => { if (!myName) { alert("先に名前を登録してください。"); return; } onDisconnect(hostRef).remove(); set(hostRef, { userId, name: myName }); };
     window.releaseHost = () => set(hostRef, null);
+
     window.startPoll = async () => {
       const q = (pollQInput && typeof pollQInput.value === "string" ? pollQInput.value.trim() : "") || "次なにやる？";
       const opts = [pollOpt1, pollOpt2, pollOpt3, pollOpt4]
         .map(el => (el && typeof el.value === "string" ? el.value.trim() : ""))
         .filter(Boolean);
       if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; }
+      const mins = Math.max(0, Math.min(30, parseInt(pollMinutesInput.value, 10) || 0));
+      const now = Date.now();
+      const deadlineAt = mins > 0 ? now + mins * 60 * 1000 : null;
       await remove(pollVotesRef);
-      await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: Date.now() } });
+      await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: now, deadlineAt } });
     };
     window.closePoll = async () => { await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); };
+    window.finalizePoll = async () => {
+      const poll = roomData.poll;
+      if (!poll || !Array.isArray(poll.options)) return;
+      const pollId = String(poll.createdAt || "");
+      if (!pollId || lastFinalizedPollId === pollId) return;
+      lastFinalizedPollId = pollId;
+      const votes = Object.values(pollVotes || {});
+      const counts = poll.options.map((opt, idx) => ({ opt, cnt: votes.filter(v => v.idx === idx).length }));
+      const maxCnt = Math.max(0, ...counts.map(c => c.cnt));
+      const winners = counts.filter(c => c.cnt === maxCnt).map(c => c.opt);
+      const summary = votes.length === 0 ? `投票締切「${poll.question}」：投票なし` : `投票締切：${winners.join(" / ")}（${maxCnt}票）`;
+      sendDanmaku(summary, "#f2a900", "custom");
+      if (currentHostId === userId) { await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); }
+    };
     window.castPollVote = (idx) => { if (roomData.poll) set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx, name: myName || "匿名" }); };
     onValue(pollVotesRef, (snap) => { pollVotes = snap.val() || {}; renderPoll(); });
+
+    function updatePollCountdown() {
+      const poll = roomData.poll;
+      if (!poll || !poll.deadlineAt) { pollCountdownLabel.textContent = "無期限"; return; }
+      const remMs = poll.deadlineAt - Date.now();
+      if (remMs <= 0) {
+        pollCountdownLabel.textContent = "締め切り中...";
+        finalizePoll();
+        return;
+      }
+      const totalSec = Math.ceil(remMs / 1000);
+      const m = Math.floor(totalSec / 60), s = totalSec % 60;
+      pollCountdownLabel.textContent = `残り ${m}:${String(s).padStart(2, "0")}`;
+    }
+
     function renderPoll() {
-      const poll = roomData.poll; if (!poll || !poll.options) { pollActiveArea.classList.add("hidden"); pollEmptyNote.classList.remove("hidden"); pollTotalVotes.textContent = ""; return; }
-      pollActiveArea.classList.remove("hidden"); pollEmptyNote.classList.add("hidden"); pollQuestionTitle.textContent = poll.question;
+      if (pollCountdownTimer) { clearInterval(pollCountdownTimer); pollCountdownTimer = null; }
+      const poll = roomData.poll;
+      if (!poll || !poll.options) { pollActiveArea.classList.add("hidden"); pollEmptyNote.classList.remove("hidden"); pollTotalVotes.textContent = ""; return; }
+      pollActiveArea.classList.remove("hidden"); pollEmptyNote.classList.add("hidden");
+      pollQuestionTitle.textContent = poll.question;
       const votes = Object.values(pollVotes), total = votes.length, myVote = pollVotes[userId] ? pollVotes[userId].idx : -1;
+      pollTotalVotes.textContent = `計 ${total} 票`;
       pollOptionsList.innerHTML = poll.options.map((opt, idx) => { const cnt = votes.filter(v => v.idx === idx).length, pct = total ? Math.round((cnt / total) * 100) : 0, mine = myVote === idx; return `<button class="poll-option-btn ${mine ? "voted" : ""}" onclick="castPollVote(${idx})"><div class="poll-bar" style="width:${pct}%;"></div><div class="poll-content"><span>${mine ? "✓ " : ""}${escapeHtml(opt)}</span><span>${cnt}票 (${pct}%)</span></div></button>`; }).join("");
+      updatePollCountdown();
+      if (poll.deadlineAt) pollCountdownTimer = setInterval(updatePollCountdown, 500);
     }
 
     // ===== キャンバス共通 ＆ あみだ =====
@@ -1256,7 +1205,7 @@
       return results;
     }
 
-    // ===== お絵かき（Undo・比率維持・ヘッダ枠外メタ） =====
+    // ===== お絵かき =====
     const doodleCanvas = document.getElementById("doodleCanvas"), doodleExpandCanvas = document.getElementById("doodleExpandCanvas");
     let doodleDrawing = false, doodleCurrentPts = [], lastDoodleSync = 0;
     function syncDoodleToolbarUI() { document.querySelectorAll(".doodle-color-btn").forEach(b => b.classList.toggle("active", !doodleEraserMode && b.dataset.color === brushColor)); ["doodleEraserMain", "doodleEraserExpand"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", doodleEraserMode); }); }
@@ -1282,10 +1231,7 @@
     }
     attachDoodleEvents(doodleCanvas); attachDoodleEvents(doodleExpandCanvas);
     window.undoDoodle = () => {
-      while (myDoodleStrokeKeys.length) {
-        const key = myDoodleStrokeKeys.pop();
-        if (key && doodleStrokes[key]) { remove(ref(rtdb, `doodleStrokes/${roomId}/${key}`)); return; }
-      }
+      while (myDoodleStrokeKeys.length) { const key = myDoodleStrokeKeys.pop(); if (key && doodleStrokes[key]) { remove(ref(rtdb, `doodleStrokes/${roomId}/${key}`)); return; } }
       const mine = Object.entries(doodleStrokes).filter(([, v]) => v && v.uid === userId);
       if (mine.length) remove(ref(rtdb, `doodleStrokes/${roomId}/${mine[mine.length - 1][0]}`));
     };
@@ -1302,9 +1248,8 @@
     window.openExpandedDoodle = () => { openModal("doodleExpandModal"); requestAnimationFrame(() => { syncFullscreenCanvasSize(doodleExpandCanvas); renderDoodleAll(); }); };
     window.closeExpandedDoodle = () => {
       closeModal("doodleExpandModal");
-      doodleExpandCanvas.width = 520; doodleExpandCanvas.height = 220;
-      doodleCanvas.width = 520; doodleCanvas.height = 220;
-      requestAnimationFrame(() => renderDoodleAll());
+      [doodleExpandCanvas, doodleCanvas].forEach((c) => { c.style.width = ""; c.style.height = ""; c.width = 520; c.height = 220; });
+      requestAnimationFrame(() => requestAnimationFrame(() => renderDoodleAll()));
     };
     window.clearDoodle = () => { if (confirm("全消去しますか？")) { myDoodleStrokeKeys = []; remove(doodleStrokesRef); remove(doodleLiveRef); } };
     window.applyToHeader = async (side) => { const authors = getDoodleAuthors(); await updateDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: { image: doodleCanvas.toDataURL("image/png"), by: authors.join(", ") || myName || "メンバー", savedAt: Date.now() } }); alert("ヘッダーに反映しました！"); };
