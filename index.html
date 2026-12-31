@@ -198,6 +198,20 @@
     .size-btn, .eraser-btn { padding: 4px 8px; font-size: 11px; background: #0d0f10; border: 1px solid var(--border); color: var(--text-muted); border-radius: 2px; }
     .size-btn.active, .eraser-btn.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.14); }
 
+    .hsl-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 7px 10px; margin-bottom: 8px; }
+    .hsl-label { font-size: 10px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; }
+    .hue-slider {
+      flex: 1; min-width: 110px; height: 14px; appearance: none; border-radius: 999px;
+      border: 1px solid var(--border); cursor: pointer; padding: 0; margin: 0;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .lightness-slider {
+      flex: 1; min-width: 96px; height: 14px; appearance: none; border-radius: 999px;
+      border: 1px solid var(--border); cursor: pointer; padding: 0; margin: 0;
+      background: linear-gradient(to right, #000000 0%, var(--hue-color, #ff0000) 50%, #ffffff 100%);
+    }
+    .color-preview-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; background: #ffffff; }
+
     .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
     .gallery-item { background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 8px; }
     .gallery-item img { width: 100%; height: 110px; object-fit: contain; background: #0c0e0f; border-radius: 2px; cursor: pointer; }
@@ -231,7 +245,8 @@
 
     .fullscreen-modal.draw-focus .modal-box > .status-note,
     .fullscreen-modal.draw-focus .modal-box > .row,
-    .fullscreen-modal.draw-focus .toolbar { display: none; }
+    .fullscreen-modal.draw-focus .toolbar,
+    .fullscreen-modal.draw-focus .hsl-bar { display: none; }
     .fullscreen-modal.draw-focus .modal-box > h3 {
       position: sticky; top: 0; z-index: 20;
       background: rgba(22, 25, 27, 0.94); backdrop-filter: blur(6px);
@@ -497,6 +512,13 @@
           <button class="size-btn doodle-size-btn" onclick="setBrushSize(8, this)">太</button>
         </div>
       </div>
+      <div class="hsl-bar">
+        <span class="color-preview-dot" id="doodleColorPreviewMain"></span>
+        <span class="hsl-label">色相</span>
+        <input type="range" class="hue-slider" id="doodleHueMain" min="0" max="360" value="0" oninput="onHslSliderChange('doodle', this.value, null)">
+        <span class="hsl-label">明度</span>
+        <input type="range" class="lightness-slider" id="doodleLightMain" min="8" max="96" value="55" oninput="onHslSliderChange('doodle', null, this.value)">
+      </div>
       <canvas id="doodleCanvas" class="draw-canvas" width="520" height="220"></canvas>
       <div id="doodleAuthorsNote" class="status-note">描いた人：まだいません</div>
       <div class="row" style="margin-top: 8px;">
@@ -557,6 +579,13 @@
           <button type="button" class="nav-btn" onclick="resetLogoView()">表示リセット</button>
         </div>
       </div>
+      <div class="hsl-bar">
+        <span class="color-preview-dot" id="logoColorPreview"></span>
+        <span class="hsl-label">色相</span>
+        <input type="range" class="hue-slider" id="logoHueSlider" min="0" max="360" value="40" oninput="onHslSliderChange('logo', this.value, null)">
+        <span class="hsl-label">明度</span>
+        <input type="range" class="lightness-slider" id="logoLightSlider" min="8" max="96" value="55" oninput="onHslSliderChange('logo', null, this.value)">
+      </div>
       <div class="logo-canvas-wrap">
         <canvas id="logoGuideCanvas" width="520" height="140"></canvas>
         <canvas id="logoPaintCanvas" class="draw-canvas" width="520" height="140"></canvas>
@@ -590,6 +619,13 @@
           <button class="size-btn doodle-size-btn active" onclick="setBrushSize(4, this)">中</button>
           <button class="size-btn doodle-size-btn" onclick="setBrushSize(8, this)">太</button>
         </div>
+      </div>
+      <div class="hsl-bar">
+        <span class="color-preview-dot" id="doodleColorPreviewExpand"></span>
+        <span class="hsl-label">色相</span>
+        <input type="range" class="hue-slider" id="doodleHueExpand" min="0" max="360" value="0" oninput="onHslSliderChange('doodle', this.value, null)">
+        <span class="hsl-label">明度</span>
+        <input type="range" class="lightness-slider" id="doodleLightExpand" min="8" max="96" value="55" oninput="onHslSliderChange('doodle', null, this.value)">
       </div>
       <canvas id="doodleExpandCanvas" class="draw-canvas" width="520" height="220"></canvas>
       <div id="doodleViewLabel" class="view-hint">表示倍率: 1.0x（2本指ドラッグで移動・ピンチで拡大縮小）</div>
@@ -663,11 +699,10 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
-          <li>画廊の「保存」「表示」が効かない不具合を修正（Blobダウンロード＆拡大プレビュー対応）</li>
+          <li>お絵かき（通常・拡大）とロゴ装飾に「色相・明度スライダー」と現在色プレビューを追加</li>
+          <li>画廊の「保存」「表示」が効かない不具合を修正</li>
           <li>あみだくじに「いない人を追加」「いる人を外す（除外モード）」機能を追加</li>
           <li>ランダム決めで一マスずつ振り直しながら確定し、最後の2人は一括確定する演出に変更</li>
-          <li>あみだくじで斜め線を引いた際に同じゴールへ合流してしまう不具合を修正</li>
-          <li>Match Shuffle・投票締め切り時の結果コメントをHOSTのみ送信に変更</li>
         </ul>
       </div>
     </div>
@@ -693,12 +728,12 @@
       <h3><span>ReQuiEm Base 使い方ガイド（v1.2.8β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
       <p style="margin-top:0;">みんなでチーム分けや次ゲームの投票・お絵かきをリアルタイムで楽しむためのツールです。</p>
       <div class="help-step-box">
-        <h4>画廊（Gallery）</h4>
-        <p>「表示」で拡大確認、「保存」でPNGダウンロードができます（端末により別タブが開く場合があります）。</p>
+        <h4>色相・明度スライダー</h4>
+        <p>12色パレットに加えて、色相と明度のスライダーで細かく色を調整できます。</p>
       </div>
       <div class="help-step-box">
-        <h4>あみだくじの追加・除外</h4>
-        <p>HOSTパネルから「いない人を追加」でき、04の「除外モード」をONにすると枠や参加者を外す／戻すことができます。</p>
+        <h4>画廊（Gallery）</h4>
+        <p>「表示」で拡大確認、「保存」でPNGダウンロードができます。</p>
       </div>
       <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
@@ -765,7 +800,9 @@
     let galleryItemsMap = {};
     let pollVotes = {}, amidaAnimFrame = null;
     let brushColor = "#ffffff", brushSize = 4, doodleEraserMode = false, doodleFocusMode = false;
+    let doodleHue = 0, doodleLight = 55;
     let logoBrushColor = "#f2a900", logoBrushSize = 6, logoEraserMode = false, logoExpanded = false, logoFocusMode = false, logoNormStrokes = [], logoCurrentStroke = null;
+    let logoHue = 40, logoLight = 55;
 
     const viewTransform = {
       doodle: { scale: 1, cx: 0.5, cy: 0.5 },
@@ -787,6 +824,57 @@
 
     window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    function hslToHex(h, s = 95, l = 55) {
+      s /= 100; l /= 100;
+      const k = (n) => (n + h / 30) % 12;
+      const a = s * Math.min(l, 1 - l);
+      const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+      const toHex = (x) => Math.round(x * 255).toString(16).padStart(2, "0");
+      return `#${toHex(f(0))}${toHex(f(8))}${toHex(f(4))}`;
+    }
+
+    function syncHslUI(target, hexColor) {
+      if (target === "logo") {
+        logoColorPreview.style.background = hexColor;
+        logoLightSlider.style.setProperty("--hue-color", hslToHex(logoHue, 95, 50));
+        logoHueSlider.value = String(logoHue);
+        logoLightSlider.value = String(logoLight);
+      } else {
+        doodleColorPreviewMain.style.background = hexColor;
+        doodleColorPreviewExpand.style.background = hexColor;
+        const hueHex = hslToHex(doodleHue, 95, 50);
+        doodleLightMain.style.setProperty("--hue-color", hueHex);
+        doodleLightExpand.style.setProperty("--hue-color", hueHex);
+        doodleHueMain.value = String(doodleHue);
+        doodleHueExpand.value = String(doodleHue);
+        doodleLightMain.value = String(doodleLight);
+        doodleLightExpand.value = String(doodleLight);
+      }
+    }
+
+    window.onHslSliderChange = (target, hue, lightness) => {
+      if (target === "logo") {
+        if (hue !== null) logoHue = Math.max(0, Math.min(360, Number(hue) || 0));
+        if (lightness !== null) logoLight = Math.max(8, Math.min(96, Number(lightness) || 55));
+        const hex = hslToHex(logoHue, 95, logoLight);
+        logoEraserMode = false;
+        logoBrushColor = hex;
+        syncLogoToolbarUI();
+        syncHslUI("logo", hex);
+      } else {
+        if (hue !== null) doodleHue = Math.max(0, Math.min(360, Number(hue) || 0));
+        if (lightness !== null) doodleLight = Math.max(8, Math.min(96, Number(lightness) || 55));
+        const hex = hslToHex(doodleHue, 95, doodleLight);
+        doodleEraserMode = false;
+        brushColor = hex;
+        syncDoodleToolbarUI();
+        syncHslUI("doodle", hex);
+      }
+    };
+
+    syncHslUI("doodle", brushColor);
+    syncHslUI("logo", logoBrushColor);
 
     function getTodayKey() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`; }
     function isRolledToday() { return roleState.date === getTodayKey() && !!roleState.rolledToday; }
@@ -911,16 +999,11 @@
         if (isDot) {
           const p = s.pts[0];
           ctx.fillStyle = s.erase ? "rgba(0,0,0,1)" : s.color;
-          ctx.beginPath();
-          ctx.arc(p.x * W, p.y * H, Math.max(2, lw / 2), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x * W, p.y * H, Math.max(2, lw / 2), 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.strokeStyle = s.erase ? "rgba(0,0,0,1)" : s.color;
-          ctx.lineWidth = lw;
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.beginPath();
-          ctx.moveTo(s.pts[0].x * W, s.pts[0].y * H);
+          ctx.strokeStyle = s.erase ? "rgba(0,0,0,1)" : s.color; ctx.lineWidth = lw;
+          ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(s.pts[0].x * W, s.pts[0].y * H);
           for (let i = 1; i < s.pts.length; i++) ctx.lineTo(s.pts[i].x * W, s.pts[i].y * H);
           ctx.stroke();
         }
@@ -950,7 +1033,7 @@
       }
       drawLogoOutlineGuide(); redrawLogoPaint();
     }
-    window.openLogoEditor = () => { viewTransform.logo = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels(); openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
+    window.openLogoEditor = () => { viewTransform.logo = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels(); syncHslUI("logo", logoBrushColor); openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
     window.closeLogoEditor = () => {
       logoExpanded = false; logoFocusMode = false; viewTransform.logo = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels();
       logoEditorModal.classList.remove("fullscreen-modal", "draw-focus"); logoExpandBtn.textContent = "拡大"; logoFocusBtn.textContent = "書く枠を拡大";
@@ -969,7 +1052,7 @@
       requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize));
     };
     window.undoLogoPaint = () => { if (logoNormStrokes.length) { logoNormStrokes.pop(); redrawLogoPaint(); } };
-    window.setLogoBrush = (color) => { logoEraserMode = false; logoBrushColor = color; syncLogoToolbarUI(); };
+    window.setLogoBrush = (color) => { logoEraserMode = false; logoBrushColor = color; syncLogoToolbarUI(); syncHslUI("logo", color); };
     window.toggleLogoEraser = () => { logoEraserMode = !logoEraserMode; syncLogoToolbarUI(); };
     window.setLogoSize = (size, btn) => {
       logoBrushSize = size;
@@ -1018,15 +1101,11 @@
     window.resetRoomLogoArt = async () => { if (!confirm("装飾ロゴを外して、元の ReQuiEm Base ロゴに戻しますか？")) return; await updateDoc(roomRef, { logoArt: null }); clearLogoPaint(); closeLogoEditor(); };
     function renderHeaderLogoArt(art) {
       if (art && art.image) {
-        customLogoImg.src = art.image;
-        customLogoMeta.textContent = `Logo By: ${art.by || "メンバー"}`;
-        customLogoBox.classList.remove("hidden");
-        defaultLogoBox.classList.add("hidden");
+        customLogoImg.src = art.image; customLogoMeta.textContent = `Logo By: ${art.by || "メンバー"}`;
+        customLogoBox.classList.remove("hidden"); defaultLogoBox.classList.add("hidden");
       } else {
-        customLogoImg.removeAttribute("src");
-        customLogoMeta.textContent = "";
-        customLogoBox.classList.add("hidden");
-        defaultLogoBox.classList.remove("hidden");
+        customLogoImg.removeAttribute("src"); customLogoMeta.textContent = "";
+        customLogoBox.classList.add("hidden"); defaultLogoBox.classList.remove("hidden");
       }
     }
 
@@ -1037,7 +1116,7 @@
 
     function syncDoodleToolbarUI() { document.querySelectorAll(".doodle-color-btn").forEach(b => b.classList.toggle("active", !doodleEraserMode && b.dataset.color === brushColor)); ["doodleEraserMain", "doodleEraserExpand"].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle("active", doodleEraserMode); }); }
     function renderDoodlePalettes() { const html = DOODLE_PALETTE.map(hex => `<button type="button" class="color-btn doodle-color-btn" data-color="${hex}" style="background:${hex};" onclick="setBrushColor('${hex}')"></button>`).join(""); doodlePaletteMain.innerHTML = html; doodlePaletteExpand.innerHTML = html; syncDoodleToolbarUI(); }
-    window.setBrushColor = (color) => { doodleEraserMode = false; brushColor = color; syncDoodleToolbarUI(); };
+    window.setBrushColor = (color) => { doodleEraserMode = false; brushColor = color; syncDoodleToolbarUI(); syncHslUI("doodle", color); };
     window.toggleDoodleEraser = () => { doodleEraserMode = !doodleEraserMode; syncDoodleToolbarUI(); };
     window.setBrushSize = (size, btn) => { brushSize = size; document.querySelectorAll(".doodle-size-btn").forEach(b => b.classList.remove("active")); document.querySelectorAll(".doodle-size-btn").forEach(b => { if (b.textContent === btn.textContent) b.classList.add("active"); }); };
     renderDoodlePalettes();
@@ -1047,9 +1126,7 @@
       if (!pts || pts.length < 1) return;
       const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H);
       const isDot = isDotFlag || npts.length === 1 || (npts.length === 2 && Math.hypot(npts[1].x - npts[0].x, npts[1].y - npts[0].y) < 0.001);
-      if (isDot) {
-        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(npts[0].x * W, npts[0].y * H, Math.max(2, width / 2), 0, Math.PI * 2); ctx.fill(); return;
-      }
+      if (isDot) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(npts[0].x * W, npts[0].y * H, Math.max(2, width / 2), 0, Math.PI * 2); ctx.fill(); return; }
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.beginPath(); ctx.moveTo(npts[0].x * W, npts[0].y * H); for (let i = 1; i < npts.length; i++) ctx.lineTo(npts[i].x * W, npts[i].y * H); ctx.stroke();
     }
@@ -1094,7 +1171,7 @@
     }
     function renderDoodleAll() { renderDoodleOn(doodleCanvas, false); renderDoodleOn(doodleExpandCanvas, true); const authors = getDoodleAuthors(); doodleAuthorsNote.textContent = authors.length ? `描いた人：${authors.join("、")}` : "描いた人：まだいません"; }
     window.openExpandedDoodle = () => {
-      doodleFocusMode = false; viewTransform.doodle = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels();
+      doodleFocusMode = false; viewTransform.doodle = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels(); syncHslUI("doodle", brushColor);
       doodleExpandModal.classList.remove("draw-focus"); doodleFocusBtn.textContent = "書く枠を拡大"; openModal("doodleExpandModal");
       requestAnimationFrame(() => requestAnimationFrame(() => { fitCanvasToRatio(doodleExpandCanvas, 520, 220, 0.54); renderDoodleAll(); }));
     };
@@ -1185,8 +1262,7 @@
     // ===== あみだくじの「いない人を追加」「いる人を外す」 =====
     window.addAmidaManualMember = async () => {
       if (currentHostId !== userId) return;
-      const name = amidaManualNameInput.value.trim();
-      if (!name) return;
+      const name = amidaManualNameInput.value.trim(); if (!name) return;
       amidaManualNameInput.value = "";
       await updateDoc(roomRef, { amidaManualMembers: arrayUnion(name) });
     };
@@ -1195,9 +1271,7 @@
       await updateDoc(roomRef, { amidaManualMembers: arrayRemove(name), amidaExcluded: arrayRemove(name) });
     };
     function renderAmidaManualMembers() {
-      const list = roomData.amidaManualMembers || [];
-      const ex = roomData.amidaExcluded || [];
-      const isMeHost = currentHostId === userId;
+      const list = roomData.amidaManualMembers || [], ex = roomData.amidaExcluded || [], isMeHost = currentHostId === userId;
       amidaManualMemberList.innerHTML = list.map(name => {
         const isEx = ex.includes(name);
         return `<span class="viewer-chip manual ${isEx ? "excluded" : ""}" onclick="${isMeHost ? `toggleAmidaExcludeName('${escapeAttr(name)}')` : ""}">${escapeHtml(name)}${isEx ? " (外)" : ""}${isMeHost ? `<span class="chip-x" onclick="event.stopPropagation(); removeAmidaManualMember('${escapeAttr(name)}')">×</span>` : ""}</span>`;
@@ -1215,8 +1289,7 @@
       await updateDoc(roomRef, { amidaExcluded: ex.includes(name) ? arrayRemove(name) : arrayUnion(name) });
     };
     function renderAmidaExcluded() {
-      const ex = roomData.amidaExcluded || [];
-      const isMeHost = currentHostId === userId;
+      const ex = roomData.amidaExcluded || [], isMeHost = currentHostId === userId;
       if (!ex.length) { amidaExcludedList.innerHTML = ""; return; }
       amidaExcludedList.innerHTML = ex.map(name => `<span class="viewer-chip excluded" onclick="${isMeHost ? `toggleAmidaExcludeName('${escapeAttr(name)}')` : ""}">除外中: ${escapeHtml(name)}${isMeHost ? " (タップで戻す)" : ""}</span>`).join("");
     }
@@ -1248,8 +1321,7 @@
     onValue(amidaLiveRef, (snap) => { amidaLive = snap.val() || {}; drawAmidaPreview(); });
     function scaleStrokePoints(pts, W, H) { return toNormPts(pts, W, H).map(p => ({ x: p.x * W, y: p.y * H })); }
     function drawAmidaPreviewOn(canvas) {
-      const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, slotCount = roomData.amidaSlotCount || 4, stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
-      const ex = roomData.amidaExcluded || [];
+      const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, slotCount = roomData.amidaSlotCount || 4, stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0, ex = roomData.amidaExcluded || [];
       ctx.clearRect(0, 0, W, H); ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
       for (let c = 0; c < slotCount; c++) {
         const x = PAD_X + c * stepX; ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
@@ -1272,14 +1344,11 @@
         const cls = isEx ? "excluded" : (isMine ? "mine" : (slot ? "taken" : ""));
         html += `<button class="amida-slot-btn ${cls}" onclick="pickAmidaSlot(${i})"><div>#${i + 1}</div><div style="margin-top:4px;font-size:11px;">${slot ? escapeHtml(slot.name) + (isEx ? " (外)" : "") : "空き"}</div></button>`;
       }
-      amidaSlotGrid.innerHTML = html;
-      amidaLeaveBtn.classList.toggle("hidden", !iAmIn || roomData.status === "amida_run");
+      amidaSlotGrid.innerHTML = html; amidaLeaveBtn.classList.toggle("hidden", !iAmIn || roomData.status === "amida_run");
     }
     window.pickAmidaSlot = async (idx) => {
       if (roomData.status === "amida_run") return;
-      const ex = roomData.amidaSlots ? null : null;
-      const excluded = roomData.amidaExcluded || [];
-      const slot = amidaSlots[idx];
+      const excluded = roomData.amidaExcluded || [], slot = amidaSlots[idx];
       if (amidaExcludeMode && currentHostId === userId) {
         if (slot && slot.name) {
           await updateDoc(roomRef, { amidaExcluded: excluded.includes(slot.name) ? arrayRemove(slot.name) : arrayUnion(slot.name) });
@@ -1320,7 +1389,7 @@
       return results;
     }
 
-    // ===== 要望・画廊（保存/表示修正） =====
+    // ===== 要望・画廊 =====
     window.submitFeatureRequest = async () => { const text = requestTextInput.value.trim(); if (!text) return; requestTextInput.value = ""; await addDoc(requestColRef, { text, by: myName || "匿名", createdAt: Date.now() }); };
     window.deleteFeatureRequest = async (id) => { if (confirm("削除しますか？")) await deleteDoc(doc(db, "rooms", roomId, "featureRequests", id)); };
     onSnapshot(query(requestColRef, orderBy("createdAt", "desc")), (snap) => { requestList.innerHTML = snap.empty ? `<span class="status-note">まだ要望はありません。</span>` : snap.docs.map(d => { const v = d.data(), dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }); return `<div class="req-item"><div class="req-text">${escapeHtml(v.text || "")}</div><div class="req-meta"><span>${escapeHtml(v.by || "匿名")} / ${dt}</span><button class="header-art-del" onclick="deleteFeatureRequest('${d.id}')">削除</button></div></div>`; }).join(""); });
@@ -1329,61 +1398,35 @@
     window.deleteGalleryItem = async (id) => { if (confirm("削除しますか？")) await deleteDoc(doc(db, "rooms", roomId, "gallery", id)); };
 
     function dataUrlToBlob(dataUrl) {
-      const parts = String(dataUrl || "").split(",");
-      if (parts.length < 2) return null;
-      const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/png";
-      const bin = atob(parts[1]);
-      const arr = new Uint8Array(bin.length);
+      const parts = String(dataUrl || "").split(","); if (parts.length < 2) return null;
+      const mime = (parts[0].match(/data:([^;]+)/) || [])[1] || "image/png", bin = atob(parts[1]), arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
       return new Blob([arr], { type: mime });
     }
-
     window.downloadGalleryImage = (id) => {
-      const item = galleryItemsMap[id];
-      if (!item || !item.image) return;
-      const filename = `requiem-${id}.png`;
-      const blob = dataUrlToBlob(item.image);
+      const item = galleryItemsMap[id]; if (!item || !item.image) return;
+      const filename = `requiem-${id}.png`, blob = dataUrlToBlob(item.image);
       if (blob && URL && URL.createObjectURL) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url; a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-        return;
+        const url = URL.createObjectURL(blob), a = document.createElement("a");
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000); return;
       }
-      const win = window.open("", "_blank");
-      if (win) win.document.write(`<img src="${item.image}" style="max-width:100%;">`);
+      const win = window.open("", "_blank"); if (win) win.document.write(`<img src="${item.image}" style="max-width:100%;">`);
     };
-
     window.viewGalleryImage = (id) => {
-      const item = galleryItemsMap[id];
-      if (!item || !item.image) return;
+      const item = galleryItemsMap[id]; if (!item || !item.image) return;
       const dt = new Date(item.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
       galleryPreviewTitle.textContent = `作品プレビュー（${item.by || "メンバー"}）`;
-      galleryPreviewImg.src = item.image;
-      galleryPreviewMeta.textContent = `作成者: ${item.by || "メンバー"} / ${dt}`;
-      galleryPreviewSaveBtn.onclick = () => window.downloadGalleryImage(id);
-      openModal("galleryPreviewModal");
+      galleryPreviewImg.src = item.image; galleryPreviewMeta.textContent = `作成者: ${item.by || "メンバー"} / ${dt}`;
+      galleryPreviewSaveBtn.onclick = () => window.downloadGalleryImage(id); openModal("galleryPreviewModal");
     };
-
     onSnapshot(query(galleryColRef, orderBy("createdAt", "desc")), (snap) => {
       galleryItemsMap = {};
       if (snap.empty) { galleryGrid.innerHTML = `<span class="status-note">作品はありません。</span>`; return; }
       galleryGrid.innerHTML = snap.docs.map(d => {
-        const v = d.data();
-        galleryItemsMap[d.id] = v;
+        const v = d.data(); galleryItemsMap[d.id] = v;
         const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
-        return `<div class="gallery-item">
-          <img src="${v.image}" alt="Art" onclick="viewGalleryImage('${d.id}')">
-          <div class="gallery-meta">${escapeHtml(v.by || "メンバー")}<br>${dt}</div>
-          <div class="row" style="gap:4px;">
-            <button class="nav-btn" style="flex:1;padding:6px 4px;font-size:11px;" onclick="viewGalleryImage('${d.id}')">表示</button>
-            <button class="btn-primary" style="flex:1;padding:6px 4px;font-size:11px;" onclick="downloadGalleryImage('${d.id}')">保存</button>
-            <button class="btn-reset" style="width:auto;margin-top:0;padding:6px 7px;font-size:11px;" onclick="deleteGalleryItem('${d.id}')">削除</button>
-          </div>
-        </div>`;
+        return `<div class="gallery-item"><img src="${v.image}" alt="Art" onclick="viewGalleryImage('${d.id}')"><div class="gallery-meta">${escapeHtml(v.by || "メンバー")}<br>${dt}</div><div class="row" style="gap:4px;"><button class="nav-btn" style="flex:1;padding:6px 4px;font-size:11px;" onclick="viewGalleryImage('${d.id}')">表示</button><button class="btn-primary" style="flex:1;padding:6px 4px;font-size:11px;" onclick="downloadGalleryImage('${d.id}')">保存</button><button class="btn-reset" style="width:auto;margin-top:0;padding:6px 7px;font-size:11px;" onclick="deleteGalleryItem('${d.id}')">削除</button></div></div>`;
       }).join("");
     });
 
@@ -1428,10 +1471,7 @@
     window.startAmida = async () => {
       const slotCount = roomData.amidaSlotCount || 4, teamCountVal = roomData.teamCount || 2, ex = roomData.amidaExcluded || [];
       const participants = [];
-      for (let i = 0; i < slotCount; i++) {
-        const slot = amidaSlots[i];
-        if (slot && slot.name && !ex.includes(slot.name)) participants.push({ idx: i, name: slot.name });
-      }
+      for (let i = 0; i < slotCount; i++) { const slot = amidaSlots[i]; if (slot && slot.name && !ex.includes(slot.name)) participants.push({ idx: i, name: slot.name }); }
       if (participants.length < 2) { alert("除外されていない参加者が2人以上必要です。"); return; }
       const goals = buildBalancedGoals(slotCount, teamCountVal), animDuration = Math.min(12000, 4200 + Object.keys(amidaStrokes || {}).length * 400);
       await updateDoc(roomRef, { status: "amida_run", amidaData: { slotCount, goals, slots: amidaSlots, excluded: ex, strokes: amidaStrokes, animDuration }, teams: null });
