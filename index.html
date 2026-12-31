@@ -29,18 +29,19 @@
       background-size: 100% 100%, 32px 32px, 32px 32px;
       color: var(--text);
       margin: 0;
-      padding: 16px;
+      padding: 16px 16px 128px;
       min-height: 100vh;
     }
 
     .container { max-width: 640px; margin: 0 auto; }
 
+    /* 弾幕レイヤー（全画面結果より前面） */
     #danmakuLayer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       overflow: hidden;
-      z-index: 900;
+      z-index: 1200;
     }
     .danmaku-item {
       position: absolute;
@@ -57,20 +58,51 @@
       to { transform: translateX(calc(-100vw - 120%)); }
     }
 
+    /* 下部固定ガヤ＆コメントバー（全画面結果より前面） */
+    #gayaDock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1100;
+      background: rgba(16, 19, 20, 0.96);
+      border-top: 2px solid var(--pubg-yellow);
+      backdrop-filter: blur(6px);
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65);
+    }
+    .gaya-dock-inner { max-width: 640px; margin: 0 auto; }
+    .gaya-dock-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px;
+    }
+    .gaya-dock-title {
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      color: var(--pubg-yellow); text-transform: uppercase;
+    }
+    .gaya-scroll {
+      display: flex; gap: 6px; overflow-x: auto;
+      padding-bottom: 6px; margin-bottom: 4px;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .gaya-scroll::-webkit-scrollbar { display: none; }
+    .gaya-btn {
+      flex: 0 0 auto; background: #101314; border: 1px solid var(--border);
+      color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 800;
+      border-radius: 3px; text-transform: none; white-space: nowrap;
+    }
+    .gaya-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
+    #gayaDock.collapsed .gaya-dock-body { display: none; }
+    #gayaDock.collapsed .gaya-dock-head { margin-bottom: 0; }
+
+    /* ヘッダー */
     header {
-      text-align: center;
-      padding: 14px 0 18px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
-      position: relative;
+      text-align: center; padding: 14px 0 18px;
+      border-bottom: 1px solid var(--border); margin-bottom: 16px;
     }
     .header-top-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
     }
     .version-badge {
       font-size: 10px; font-weight: 800; letter-spacing: 1px;
@@ -92,10 +124,7 @@
       border-radius: 3px; padding: 3px; width: 100%;
     }
     .header-art-img { display: block; width: 100%; max-height: 64px; object-fit: contain; }
-    .header-art-meta {
-      font-size: 9px; color: var(--text-muted); margin-top: 2px;
-      line-height: 1.2; word-break: break-all;
-    }
+    .header-art-meta { font-size: 9px; color: var(--text-muted); margin-top: 2px; line-height: 1.2; word-break: break-all; }
     .header-art-del {
       font-size: 9px; color: var(--danger); background: none; border: none;
       padding: 2px 4px; cursor: pointer; text-decoration: underline;
@@ -103,7 +132,7 @@
     .brand-center { flex: 1; min-width: 0; }
     .brand-title {
       font-size: 26px; font-weight: 900; letter-spacing: 2px;
-      margin: 0; color: #fff; text-transform: uppercase;
+      margin: 0; color: #fff;
     }
     .brand-title span { color: var(--pubg-yellow); }
     .brand-sub {
@@ -128,21 +157,21 @@
     }
     .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
     .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-
     .card-title {
       font-size: 12px; font-weight: 800; letter-spacing: 1.5px;
       color: var(--pubg-yellow); text-transform: uppercase;
       margin: 0 0 12px; display: flex; align-items: center;
-      justify-content: space-between;
+      justify-content: space-between; gap: 8px;
       border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 7px;
     }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], textarea {
+    input[type="text"], input[type="number"], input[type="color"], textarea {
       background: #0d0f10; border: 1px solid var(--border);
-      color: var(--text); padding: 10px 12px; border-radius: 2px;
+      color: var(--text); padding: 9px 12px; border-radius: 2px;
       font-size: 14px; font-weight: 600; outline: none; font-family: inherit;
     }
+    input[type="color"] { width: 46px; height: 38px; padding: 2px; cursor: pointer; }
     input[type="text"] { flex: 1; min-width: 140px; }
     textarea { width: 100%; resize: vertical; min-height: 76px; }
     input:focus, textarea:focus { border-color: var(--pubg-yellow); }
@@ -157,7 +186,7 @@
     .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
     .btn-shuffle {
       width: 100%; padding: 13px; font-size: 15px; letter-spacing: 2px;
-      background: var(--pubg-yellow); color: #0a0b0c; margin-top: 12px;
+      background: var(--pubg-yellow); color: #0a0b0c; margin-top: 10px;
     }
     .btn-reset {
       width: 100%; background: transparent; border: 1px solid var(--danger);
@@ -172,13 +201,6 @@
       border: 1px solid var(--border); width: 38px; height: 38px;
       padding: 0; font-size: 18px;
     }
-    .gaya-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-    .gaya-btn {
-      background: #101314; border: 1px solid var(--border); color: #fff;
-      padding: 6px 10px; font-size: 12px; font-weight: 800;
-      border-radius: 3px; text-transform: none;
-    }
-    .gaya-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
 
     .role-tag {
       font-size: 10px; font-weight: 800; color: #000;
@@ -199,9 +221,65 @@
     }
     .role-chip-del {
       background: none; border: none; color: var(--danger);
-      font-size: 14px; font-weight: 900; padding: 0 2px;
-      cursor: pointer; line-height: 1;
+      font-size: 14px; font-weight: 900; padding: 0 2px; cursor: pointer;
     }
+
+    /* 共通プリセットチップ */
+    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-chip {
+      background: #101314; border: 1px solid var(--border); color: #cfd8dc;
+      padding: 5px 9px; font-size: 11px; font-weight: 800; border-radius: 2px;
+      text-transform: none; cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
+
+    /* マリカ風決定演出ボード */
+    .mk-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .mk-tile {
+      background: #0d0f10;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #cfd8dc;
+      position: relative;
+      transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease;
+    }
+    .mk-tile.active {
+      border-color: var(--pubg-yellow);
+      background: rgba(242, 169, 0, 0.22);
+      color: #fff;
+      transform: scale(1.04);
+      box-shadow: 0 0 14px rgba(242, 169, 0, 0.45);
+    }
+    .mk-tile.locked {
+      border-color: var(--online);
+      background: rgba(76, 175, 80, 0.22);
+      color: #fff;
+      transform: scale(1.06);
+      box-shadow: 0 0 22px rgba(76, 175, 80, 0.55);
+    }
+    .mk-tile-del {
+      position: absolute; top: 2px; right: 4px;
+      background: none; border: none; color: var(--text-muted);
+      font-size: 12px; padding: 0 2px; cursor: pointer;
+    }
+    .mk-tile-del:hover { color: var(--danger); }
+    .mk-winner-box {
+      text-align: center; padding: 14px; border-radius: 3px;
+      border: 2px solid var(--pubg-yellow);
+      background: rgba(242, 169, 0, 0.14);
+      margin-top: 10px;
+    }
+    .mk-winner-label { font-size: 11px; letter-spacing: 2px; color: var(--pubg-yellow); font-weight: 900; }
+    .mk-winner-text { font-size: 22px; font-weight: 900; color: #fff; margin-top: 4px; }
 
     .poll-option-btn {
       width: 100%; position: relative; overflow: hidden;
@@ -212,8 +290,7 @@
     .poll-option-btn.voted { border-color: var(--pubg-yellow); }
     .poll-bar {
       position: absolute; inset: 0 auto 0 0;
-      background: rgba(242, 169, 0, 0.22);
-      transition: width 0.3s ease; pointer-events: none;
+      background: rgba(242, 169, 0, 0.22); transition: width 0.3s ease; pointer-events: none;
     }
     .poll-content {
       position: relative; z-index: 1;
@@ -240,26 +317,29 @@
       font-size: 13px; font-weight: 700; cursor: pointer; user-select: none;
     }
     .viewer-chip.excluded {
-      background: #1a1a1a; border-color: #444; color: #777;
-      text-decoration: line-through;
+      background: #1a1a1a; border-color: #444; color: #777; text-decoration: line-through;
     }
-    .viewer-chip.manual {
-      background: #232018; border-color: #6b5320; color: #ffe099;
-    }
-    .dot {
-      width: 7px; height: 7px; background: var(--online);
-      border-radius: 50%; box-shadow: 0 0 6px var(--online);
-    }
+    .viewer-chip.manual { background: #232018; border-color: #6b5320; color: #ffe099; }
+    .dot { width: 7px; height: 7px; background: var(--online); border-radius: 50%; box-shadow: 0 0 6px var(--online); }
     .chip-x { color: var(--danger); margin-left: 4px; font-weight: 900; }
 
-    .team-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 12px;
+    .my-team-banner {
+      background: rgba(242, 169, 0, 0.14);
+      border: 2px solid var(--pubg-yellow);
+      color: #fff; padding: 12px 14px; border-radius: 3px;
+      text-align: center; font-size: 16px; font-weight: 900; margin-bottom: 12px;
     }
+    .my-team-banner span { color: var(--pubg-yellow); font-size: 20px; }
+
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
     .team-card {
       background: #101314; border: 1px solid var(--border);
       border-top: 3px solid var(--team-color, var(--pubg-yellow));
       border-radius: 2px; padding: 11px;
+    }
+    .team-card.is-mine {
+      border-color: var(--pubg-yellow);
+      box-shadow: 0 0 0 1px var(--pubg-yellow), 0 0 18px rgba(242, 169, 0, 0.25);
     }
     .team-header {
       font-size: 12px; font-weight: 900; letter-spacing: 1px;
@@ -271,97 +351,55 @@
       border-radius: 2px; margin-bottom: 5px; font-size: 13px;
       font-weight: 700; border-left: 3px solid var(--team-color, var(--pubg-yellow));
     }
+    .team-member.mine { background: rgba(242, 169, 0, 0.22); color: #fff; }
 
     .shuffling-box {
       text-align: center; padding: 26px 12px;
-      border: 1px solid var(--pubg-yellow);
-      background: rgba(242, 169, 0, 0.06);
+      border: 1px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.06);
     }
-    .shuffling-label {
-      font-size: 12px; letter-spacing: 3px;
-      color: var(--pubg-yellow); font-weight: 800; margin-bottom: 8px;
-    }
+    .shuffling-label { font-size: 12px; letter-spacing: 3px; color: var(--pubg-yellow); font-weight: 800; margin-bottom: 8px; }
     .shuffling-name { font-size: 24px; font-weight: 900; color: #fff; min-height: 32px; }
 
-    .amida-slots {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-      gap: 8px; margin-bottom: 12px;
-    }
+    .amida-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-bottom: 12px; }
     .amida-slot-btn {
-      padding: 10px 4px; background: #0d0f10;
-      border: 1px solid var(--border); color: var(--text);
-      font-size: 12px; font-weight: 700; text-align: center;
+      padding: 10px 4px; background: #0d0f10; border: 1px solid var(--border);
+      color: var(--text); font-size: 12px; font-weight: 700; text-align: center;
       border-radius: 2px; cursor: pointer;
     }
-    .amida-slot-btn.mine {
-      border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.18);
-      color: var(--pubg-yellow);
-    }
-    .amida-slot-btn.taken {
-      background: #1f2421; border-color: #3a4f3c; color: #a7f3d0;
-    }
+    .amida-slot-btn.mine { border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.18); color: var(--pubg-yellow); }
+    .amida-slot-btn.taken { background: #1f2421; border-color: #3a4f3c; color: #a7f3d0; }
+
     canvas.draw-canvas {
-      width: 100%; background: #0d0f10;
-      border: 1px solid var(--border); border-radius: 2px;
-      display: block; margin-top: 8px;
+      width: 100%; background: #0d0f10; border: 1px solid var(--border);
+      border-radius: 2px; display: block; margin-top: 8px;
       touch-action: none; cursor: crosshair;
     }
 
-    .toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      align-items: center; justify-content: space-between; margin-bottom: 6px;
-    }
-    .color-btn {
-      width: 24px; height: 24px; border-radius: 50%;
-      border: 2px solid transparent; padding: 0; cursor: pointer;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .color-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
     .color-btn.active { border-color: #fff; transform: scale(1.15); }
-    .size-btn {
-      padding: 4px 8px; font-size: 11px; background: #0d0f10;
-      border: 1px solid var(--border); color: var(--text-muted); border-radius: 2px;
-    }
+    .size-btn { padding: 4px 8px; font-size: 11px; background: #0d0f10; border: 1px solid var(--border); color: var(--text-muted); border-radius: 2px; }
     .size-btn.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
 
-    .gallery-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px; margin-top: 10px;
-    }
-    .gallery-item {
-      background: #0d0f10; border: 1px solid var(--border);
-      border-radius: 3px; padding: 8px;
-    }
-    .gallery-item img {
-      width: 100%; height: 110px; object-fit: contain;
-      background: #0c0e0f; border-radius: 2px;
-    }
+    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
+    .gallery-item { background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 8px; }
+    .gallery-item img { width: 100%; height: 110px; object-fit: contain; background: #0c0e0f; border-radius: 2px; }
     .gallery-meta { font-size: 10px; color: var(--text-muted); margin: 6px 0; line-height: 1.4; }
 
-    .req-item {
-      background: #0d0f10; border: 1px solid var(--border);
-      border-left: 3px solid var(--pubg-yellow);
-      border-radius: 2px; padding: 10px 12px; margin-bottom: 8px;
-    }
+    .req-item { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); border-radius: 2px; padding: 10px 12px; margin-bottom: 8px; }
     .req-text { font-size: 13px; color: #eceff1; white-space: pre-wrap; line-height: 1.5; }
-    .req-meta {
-      font-size: 10px; color: var(--text-muted); margin-top: 6px;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-    .log-entry {
-      background: #0d0f10; border: 1px solid var(--border);
-      border-left: 3px solid var(--pubg-yellow);
-      padding: 12px; border-radius: 2px; margin-bottom: 10px;
-    }
+    .req-meta { font-size: 10px; color: var(--text-muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .log-entry { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); padding: 12px; border-radius: 2px; margin-bottom: 10px; }
     .log-ver { font-size: 14px; font-weight: 900; color: var(--pubg-yellow); margin-bottom: 4px; }
 
     footer {
       text-align: center; margin-top: 20px; padding: 14px 0 8px;
-      border-top: 1px solid var(--border); font-size: 11px;
-      color: var(--text-muted); letter-spacing: 0.8px;
+      border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); letter-spacing: 0.8px;
     }
     footer strong { color: var(--pubg-yellow); }
 
     .modal-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88);
       display: flex; align-items: center; justify-content: center;
       padding: 14px; z-index: 999;
     }
@@ -381,14 +419,27 @@
     .modal-box p, .modal-box li { font-size: 13px; color: #cfd8dc; line-height: 1.6; }
     .modal-box ul { padding-left: 18px; margin: 4px 0; }
 
-    #doodleExpandModal { padding: 0; }
-    #doodleExpandModal .modal-box {
+    .fullscreen-modal { padding: 0; z-index: 1000; }
+    .fullscreen-modal .modal-box {
       width: 100vw; height: 100dvh; max-width: none; max-height: none;
-      border: none; border-radius: 0; display: flex; flex-direction: column; padding: 12px;
+      border: none; border-radius: 0; display: flex; flex-direction: column;
+      padding: 12px 12px 126px;
     }
-    #doodleExpandCanvas {
+    .fullscreen-modal canvas.draw-canvas {
       flex: 1; width: 100%; height: auto; min-height: 0; object-fit: contain;
     }
+
+    #stageOverlayModal { padding: 0; z-index: 1050; }
+    #stageOverlayModal .modal-box {
+      width: 100vw; height: 100dvh; max-width: none; max-height: none;
+      border: none; border-radius: 0; display: flex; flex-direction: column;
+      padding: 14px 14px 128px;
+    }
+    .stage-body {
+      flex: 1; min-height: 0; overflow-y: auto;
+      display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    }
+    #stageAmidaCanvas { width: 100%; max-height: 56dvh; object-fit: contain; }
 
     .error-box { border-color: var(--danger); }
     .error-code-badge {
@@ -396,7 +447,6 @@
       padding: 10px; border-radius: 3px; font-family: monospace;
       font-size: 15px; font-weight: 800; text-align: center; margin: 10px 0;
     }
-
     .status-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
     .hidden { display: none !important; }
     .host-card { border-color: rgba(242, 169, 0, 0.5); }
@@ -408,7 +458,7 @@
   <div class="container">
     <header>
       <div class="header-top-actions">
-        <span class="version-badge" id="appVersionBadge">v1.1.1β</span>
+        <span class="version-badge" id="appVersionBadge">v1.2.1β</span>
         <div class="row" style="gap:6px;">
           <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">弾幕: ON</button>
           <button class="nav-btn" onclick="openModal('changelogModal')">更新情報</button>
@@ -428,8 +478,9 @@
       </div>
     </header>
 
+    <!-- 01 / プレイヤー名 ＆ 通り名ガチャ -->
     <div class="card">
-      <div class="card-title">01 / Player ID & Role Gacha</div>
+      <div class="card-title">01 / Player ID &amp; Title Gacha</div>
       <div class="row">
         <input type="text" id="myNameInput" placeholder="プレイヤー名を入力">
         <button class="btn-primary" onclick="saveMyName()">READY</button>
@@ -437,52 +488,30 @@
       <div id="currentNameStatus" class="status-note">名前を登録するとロビーに表示されます</div>
       <div class="role-box">
         <div style="font-size:12px;">
-          今日の役割：<span id="myRoleDisplay" style="color:var(--pubg-yellow); font-weight:800;">未設定</span>
+          今日の通り名：<span id="myRoleDisplay" style="color:var(--pubg-yellow); font-weight:800;">未設定</span>
         </div>
         <div class="row" style="gap:6px;">
-          <button class="nav-btn" onclick="rollMyRole()">役割ガチャを回す</button>
+          <button class="nav-btn" onclick="rollMyRole()">通り名ガチャ</button>
           <button class="nav-btn" style="color:#cfd8dc;" onclick="openModal('roleEditorModal')">中身を編集</button>
           <button class="header-art-del" onclick="clearMyRole()">外す</button>
         </div>
       </div>
     </div>
 
+    <!-- 02 / ロビー -->
     <div class="card">
       <div class="card-title">
-        <span>02 / Gaya & Danmaku</span>
-        <span style="font-size:10px; color:var(--text-muted);">全員の画面に流れるよ</span>
-      </div>
-      <div class="gaya-grid">
-        <button class="gaya-btn" onclick="sendDanmaku('ナイス！', '#4caf50')">ナイス！</button>
-        <button class="gaya-btn" onclick="sendDanmaku('草', '#66bb6a')">草</button>
-        <button class="gaya-btn" onclick="sendDanmaku('フラグ回収w', '#ff6b2b')">フラグ回収w</button>
-        <button class="gaya-btn" onclick="sendDanmaku('ドン勝確定🍗', '#f2a900')">ドン勝確定🍗</button>
-        <button class="gaya-btn" onclick="sendDanmaku('神エイム🎯', '#29b6f6')">神エイム🎯</button>
-        <button class="gaya-btn" onclick="sendDanmaku('待ってw', '#ef5350')">待ってw</button>
-        <button class="gaya-btn" onclick="sendDanmaku('GG!!', '#f2a900')">GG!!</button>
-        <button class="gaya-btn" onclick="sendDanmaku('🔥🔥🔥', '#ff6b2b')">🔥🔥🔥</button>
-        <button class="gaya-btn" onclick="sendDanmaku('👏👏👏', '#ffffff')">👏👏👏</button>
-      </div>
-      <div class="row">
-        <input type="text" id="danmakuInput" placeholder="自由コメントを流す..." maxlength="30" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
-        <button class="btn-primary" onclick="sendCustomDanmaku()">流す</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span>03 / Lobby (Online)</span>
+        <span>02 / Lobby (Online)</span>
         <span style="color: var(--online);"><span id="viewerCount">0</span> ONLINE</span>
       </div>
-      <div id="viewerList" class="viewer-grid">
-        <span class="status-note">接続待機中...</span>
-      </div>
+      <div id="viewerList" class="viewer-grid"><span class="status-note">接続待機中...</span></div>
       <div class="status-note">※ ランダム時は、タップでチーム対象から外す／戻すことができます（HOSTのみ）</div>
     </div>
 
+    <!-- 03 / HOSTパネル -->
     <div id="hostPanel" class="card host-card">
       <div class="card-title">
-        <span>04 / Host Control</span>
+        <span>03 / Host Control</span>
         <span id="hostStatusLabel" style="font-size: 11px; color: var(--text-muted);">確認中...</span>
       </div>
 
@@ -526,7 +555,7 @@
               <button class="btn-step" onclick="changeAmidaSlots(1)">＋</button>
             </div>
           </div>
-          <div class="status-note" style="margin-top:-4px; margin-bottom:8px;">※ 枠数を変更すると描かれたフリーハンド横線は自動でリセットされます</div>
+          <div class="status-note" style="margin-top:-4px; margin-bottom:8px;">※ 枠数を変更すると描かれたフリーハンド線は自動でリセットされます</div>
           <button class="btn-shuffle" onclick="startAmida()">START / あみだ開始</button>
           <button class="btn-sub" onclick="resetAmidaAll()">あみだの枠とフリーハンド線をリセット</button>
         </div>
@@ -536,29 +565,397 @@
       </div>
     </div>
 
+    <!-- 04 / あみだくじ -->
     <div id="amidaPanel" class="card hidden">
       <div class="card-title">
-        <span>05 / Amida Selection</span>
-        <span style="font-size: 11px; color: var(--text-muted);">枠選択＆フリーハンド横線</span>
+        <span>04 / Amida Selection</span>
+        <button class="nav-btn" onclick="openExpandedAmida()">拡大して描く</button>
       </div>
       <div id="amidaSlotGrid" class="amida-slots"></div>
       <button id="amidaLeaveBtn" class="btn-sub hidden" onclick="leaveAmidaSlot()">自分の選択を取り消す（置き直し）</button>
-      <div class="status-note">※ 上半分を指でなぞるとリアルタイムで横線が描けます（離すと一番近い縦線に自動で繋がります）</div>
-      <canvas id="amidaCanvas" class="draw-canvas" width="520" height="320"></canvas>
+      <div class="status-note">※ フリーハンドで横線・Uターン線（同じ線に戻り）も描けます。ゴールは均等配分シャッフル。</div>
+      <canvas id="amidaCanvas" class="draw-canvas" width="520" height="300"></canvas>
     </div>
 
+    <!-- 05 / チーム結果 -->
+    <div id="teamResultCard" class="card">
+      <div class="card-title">
+        <span>05 / Team Assignment</span>
+        <button class="nav-btn" onclick="openModal('stageOverlayModal')">全画面表示</button>
+      </div>
+      <div id="teamResult"><span class="status-note">代表者が開始するまでお待ちください...</span></div>
+    </div>
+
+    <!-- 06 / リアルタイム投票（共通プリセット連携） -->
     <div class="card">
-      <div class="card-title">06 / Team Assignment</div>
-      <div id="teamResult">
-        <span class="status-note">代表者が開始するまでお待ちください...</span>
+      <div class="card-title">
+        <span>06 / Next Poll（リアルタイム投票）</span>
+        <div class="row" style="gap:6px;">
+          <span id="pollTotalVotes" style="font-size:11px; color:var(--text-muted);"></span>
+          <button class="nav-btn" style="color:#cfd8dc;" onclick="openModal('presetEditorModal')">プリセット編集</button>
+        </div>
+      </div>
+      <div id="pollActiveArea" class="hidden">
+        <div id="pollQuestionTitle" style="font-size:14px; font-weight:800; margin-bottom:10px; color:#fff;"></div>
+        <div id="pollOptionsList"></div>
+        <button id="pollCloseBtn" class="btn-reset hidden" onclick="closePoll()">投票を終了してリセット（HOST）</button>
+      </div>
+      <div id="pollEmptyNote" class="status-note">現在実施中の投票はありません。</div>
+
+      <div id="pollHostCreator" class="hidden" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(255,255,255,0.1);">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">共通プリセットから選択肢に追加（タップで順次入力）:</div>
+        <div id="pollPresetChips" class="preset-bar"></div>
+        <input type="text" id="pollQInput" placeholder="質問（例：次なにやる？）" style="width:100%; margin-bottom:6px;">
+        <div class="row" style="margin-bottom:6px;">
+          <input type="text" id="pollOpt1" placeholder="選択肢 1">
+          <input type="text" id="pollOpt2" placeholder="選択肢 2">
+        </div>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="pollOpt3" placeholder="選択肢 3（任意）">
+          <input type="text" id="pollOpt4" placeholder="選択肢 4（任意）">
+        </div>
+        <div class="row">
+          <button class="btn-primary" style="flex:2;" onclick="startPoll()">投票を開始する</button>
+          <button class="btn-sub" style="flex:1; margin-top:0;" onclick="clearPollInputs()">クリア</button>
+        </div>
       </div>
     </div>
+
+    <!-- 07 / マリカ風 決定演出（HOST限定） -->
+    <div class="card">
+      <div class="card-title">
+        <span>07 / Mario-Kart Pick（決定演出）</span>
+        <button class="nav-btn" style="color:#cfd8dc;" onclick="openModal('presetEditorModal')">プリセット編集</button>
+      </div>
+
+      <div id="mkHostControls" class="hidden" style="margin-bottom:10px;">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:6px;">共通プリセットから候補に追加:</div>
+        <div id="mkPresetChips" class="preset-bar"></div>
+        <div class="row" style="margin-bottom:8px;">
+          <input type="text" id="mkCustomInput" placeholder="手入力で候補を追加" onkeydown="if(event.key==='Enter') addMkCandidate()">
+          <button class="btn-primary" onclick="addMkCandidate()">追加</button>
+        </div>
+      </div>
+
+      <div id="mkCandidateGrid" class="mk-grid"></div>
+      <div id="mkWinnerBox" class="mk-winner-box hidden">
+        <div class="mk-winner-label">COURSE / MODE LOCKED</div>
+        <div id="mkWinnerText" class="mk-winner-text"></div>
+      </div>
+
+      <div id="mkHostActions" class="hidden" style="margin-top:10px;">
+        <button class="btn-shuffle" onclick="startMarioKartPick()">START / マリカ風決定（HOST）</button>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn-sub" style="flex:1; margin-top:0;" onclick="loadAllPresetsToMk()">プリセット一括読込</button>
+          <button class="btn-reset" style="flex:1; margin-top:0;" onclick="clearMkCandidates()">候補を空にする</button>
+        </div>
+      </div>
+      <div id="mkGuestNote" class="status-note">※ 候補の追加・決定演出の実行は HOST 限定です。</div>
+    </div>
+
+    <!-- 08 / お絵かき待機ゾーン -->
+    <div class="card">
+      <div class="card-title">
+        <span>08 / Drawing Lounge</span>
+        <button class="nav-btn" onclick="openExpandedDoodle()">拡大して描く</button>
+      </div>
+      <div class="toolbar">
+        <div class="row">
+          <button class="color-btn active" style="background:#ffffff;" onclick="setBrushColor('#ffffff', this)"></button>
+          <button class="color-btn" style="background:#f2a900;" onclick="setBrushColor('#f2a900', this)"></button>
+          <button class="color-btn" style="background:#ef5350;" onclick="setBrushColor('#ef5350', this)"></button>
+          <button class="color-btn" style="background:#29b6f6;" onclick="setBrushColor('#29b6f6', this)"></button>
+          <button class="color-btn" style="background:#66bb6a;" onclick="setBrushColor('#66bb6a', this)"></button>
+        </div>
+        <div class="row">
+          <button class="size-btn" onclick="setBrushSize(2, this)">細</button>
+          <button class="size-btn active" onclick="setBrushSize(4, this)">中</button>
+          <button class="size-btn" onclick="setBrushSize(8, this)">太</button>
+        </div>
+      </div>
+      <canvas id="doodleCanvas" class="draw-canvas" width="520" height="220"></canvas>
+      <div id="doodleAuthorsNote" class="status-note">描いた人：まだいません</div>
+      <div class="row" style="margin-top: 8px;">
+        <button class="btn-primary" style="flex:1;" onclick="applyToHeader('left')">落書きをヘッダー左に</button>
+        <button class="btn-primary" style="flex:1;" onclick="applyToHeader('right')">落書きをヘッダー右に</button>
+      </div>
+      <div class="row" style="margin-top: 8px;">
+        <button class="btn-sub" style="flex:1; margin-top:0; color:#f2a900; border-color:rgba(242,169,0,0.4);" onclick="triggerHeaderUpload('left')">画像をヘッダー左にUP</button>
+        <button class="btn-sub" style="flex:1; margin-top:0; color:#f2a900; border-color:rgba(242,169,0,0.4);" onclick="triggerHeaderUpload('right')">画像をヘッダー右にUP</button>
+        <input type="file" id="headerImageInput" accept="image/*" class="hidden">
+      </div>
+      <div class="row" style="margin-top: 8px;">
+        <button class="btn-sub" style="flex:1; margin-top:0; color:#fff; border-color:#546e7a;" onclick="saveToGallery()">画廊に保存</button>
+        <button class="btn-reset" style="flex:1; margin-top:0;" onclick="clearDoodle()">全消去</button>
+      </div>
+    </div>
+
+    <footer>
+      ReQuiEm Base <strong id="footerVersion">v1.2.1β</strong> &nbsp;|&nbsp; Created by <strong>ECeeey•</strong>
+    </footer>
+  </div>
+
+  <!-- 下部固定ガヤ＆コメントバー -->
+  <div id="gayaDock">
+    <div class="gaya-dock-inner">
+      <div class="gaya-dock-head">
+        <span class="gaya-dock-title">Gaya &amp; Danmaku</span>
+        <div class="row" style="gap:6px;">
+          <button class="nav-btn" style="padding:2px 8px; font-size:10px; color:#cfd8dc;" onclick="openModal('gayaEditorModal')">テンプレ編集</button>
+          <button class="nav-btn" id="gayaDockToggleBtn" style="padding:2px 8px; font-size:10px;" onclick="toggleGayaDock()">畳む</button>
+        </div>
+      </div>
+      <div class="gaya-dock-body">
+        <div id="gayaScrollList" class="gaya-scroll"></div>
+        <div class="row" style="gap:6px;">
+          <input type="text" id="danmakuInput" placeholder="自由コメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
+          <button class="btn-primary" style="padding:8px 14px;" onclick="sendCustomDanmaku()">流す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 共通プリセット編集モーダル -->
+  <div id="presetEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('presetEditorModal')">
+    <div class="modal-box">
+      <h3>
+        <span>投票＆決定演出 共通プリセット編集</span>
+        <button class="nav-btn" onclick="closeModal('presetEditorModal')">閉じる</button>
+      </h3>
+      <p style="margin-top:0; font-size:12px;">ここで編集した項目は「06 / 投票」と「07 / マリカ風決定演出」の両方で共有されます。</p>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="newActivityPresetInput" placeholder="新しいプリセット（例：スナイパー縛り）" maxlength="24" onkeydown="if(event.key==='Enter') addActivityPreset()">
+        <button class="btn-primary" onclick="addActivityPreset()">追加</button>
+      </div>
+      <div id="activityPresetEditorList" class="viewer-grid" style="margin-bottom:14px;"></div>
+      <button class="btn-sub" onclick="resetActivityPresetsToDefault()">初期プリセットに戻す</button>
+    </div>
+  </div>
+
+  <!-- ホスト開始時：全画面アニメーション＆結果モーダル -->
+  <div id="stageOverlayModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3>
+        <span id="stageOverlayTitle">TEAM ASSIGNMENT</span>
+        <button class="nav-btn" onclick="closeModal('stageOverlayModal')">閉じる</button>
+      </h3>
+      <div class="stage-body">
+        <canvas id="stageAmidaCanvas" class="draw-canvas hidden" width="640" height="360"></canvas>
+        <div id="stageTeamResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- あみだ拡大描画モーダル -->
+  <div id="amidaExpandModal" class="modal-overlay fullscreen-modal hidden" onclick="if(event.target===this) closeModal('amidaExpandModal')">
+    <div class="modal-box">
+      <h3>
+        <span>あみだくじ 拡大描画モード</span>
+        <button class="nav-btn" onclick="closeModal('amidaExpandModal')">閉じる</button>
+      </h3>
+      <div class="status-note">※ フリーハンドで横線・Uターン線を描けます（離すと一番近い縦線にスナップ）</div>
+      <canvas id="amidaExpandCanvas" class="draw-canvas" width="640" height="380"></canvas>
+    </div>
+  </div>
+
+  <!-- お絵かき拡大モーダル -->
+  <div id="doodleExpandModal" class="modal-overlay fullscreen-modal hidden" onclick="if(event.target===this) closeModal('doodleExpandModal')">
+    <div class="modal-box">
+      <h3>
+        <span>拡大お絵かきモード</span>
+        <button class="nav-btn" onclick="closeModal('doodleExpandModal')">閉じる</button>
+      </h3>
+      <div class="toolbar">
+        <div class="row">
+          <button class="color-btn active" style="background:#ffffff;" onclick="setBrushColor('#ffffff', this)"></button>
+          <button class="color-btn" style="background:#f2a900;" onclick="setBrushColor('#f2a900', this)"></button>
+          <button class="color-btn" style="background:#ef5350;" onclick="setBrushColor('#ef5350', this)"></button>
+          <button class="color-btn" style="background:#29b6f6;" onclick="setBrushColor('#29b6f6', this)"></button>
+          <button class="color-btn" style="background:#66bb6a;" onclick="setBrushColor('#66bb6a', this)"></button>
+        </div>
+        <div class="row">
+          <button class="size-btn" onclick="setBrushSize(2, this)">細</button>
+          <button class="size-btn active" onclick="setBrushSize(4, this)">中</button>
+          <button class="size-btn" onclick="setBrushSize(8, this)">太</button>
+        </div>
+      </div>
+      <canvas id="doodleExpandCanvas" class="draw-canvas" width="520" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- 通り名ガチャ編集モーダル -->
+  <div id="roleEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('roleEditorModal')">
+    <div class="modal-box">
+      <h3>
+        <span>通り名ガチャの中身を編集</span>
+        <button class="nav-btn" onclick="closeModal('roleEditorModal')">閉じる</button>
+      </h3>
+      <p style="margin-top:0; font-size:12px;">初期プリセット9種を含め、自由に追加・削除できます。</p>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="newRoleInput" placeholder="新しい通り名を入力" maxlength="20" onkeydown="if(event.key==='Enter') addRoleItem()">
+        <button class="btn-primary" onclick="addRoleItem()">追加</button>
+      </div>
+      <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">
+        現在の登録数：<strong id="roleCountLabel" style="color:#fff;">0</strong> 件
+      </div>
+      <div id="roleEditorList" class="viewer-grid" style="margin-bottom:14px;"></div>
+      <button class="btn-sub" onclick="resetRolesToDefault()">初期プリセット（9種）に戻す</button>
+    </div>
+  </div>
+
+  <!-- 弾幕テンプレ編集モーダル -->
+  <div id="gayaEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('gayaEditorModal')">
+    <div class="modal-box">
+      <h3>
+        <span>弾幕テンプレの追加・削除</span>
+        <button class="nav-btn" onclick="closeModal('gayaEditorModal')">閉じる</button>
+      </h3>
+      <div class="row" style="margin-bottom:12px;">
+        <input type="text" id="newGayaTextInput" placeholder="テンプレ文言（例：ナイスカバー！）" maxlength="20" onkeydown="if(event.key==='Enter') addGayaPreset()">
+        <input type="color" id="newGayaColorInput" value="#f2a900" title="文字色">
+        <button class="btn-primary" onclick="addGayaPreset()">追加</button>
+      </div>
+      <div id="gayaEditorList" class="viewer-grid" style="margin-bottom:14px;"></div>
+      <button class="btn-sub" onclick="resetGayaPresetsToDefault()">初期テンプレに戻す</button>
+    </div>
+  </div>
+
+  <!-- 更新履歴モーダル -->
+  <div id="changelogModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('changelogModal')">
+    <div class="modal-box">
+      <h3>
+        <span>更新履歴</span>
+        <button class="nav-btn" onclick="closeModal('changelogModal')">閉じる</button>
+      </h3>
+      <div class="log-entry">
+        <div class="log-ver">v1.2.1β</div>
+        <ul>
+          <li>投票と決定演出で共有する共通プリセット編集機能を追加</li>
+          <li>HOST限定のマリカ風決定演出（高速切替→減速→LOCKED）を追加</li>
+        </ul>
+      </div>
+      <div class="log-entry">
+        <div class="log-ver">v1.2.0β</div>
+        <ul>
+          <li>ReQuiEm の大文字・小文字を保持</li>
+          <li>ホスト開始時の全画面アニメ＆結果表示＋自分のチーム強調表示</li>
+          <li>あみだくじをフリーハンドオンリー化（Uターン線・拡大描画・均等ゴール配分）</li>
+          <li>通り名ガチャ初期プリセットを9種に変更</li>
+          <li>弾幕テンプレの追加・削除（Firestore同期）</li>
+          <li>使い方モーダルにSVG図解を追加</li>
+        </ul>
+      </div>
+      <div class="log-entry">
+        <div class="log-ver">v1.1.2β</div>
+        <ul>
+          <li>ガヤ＆コメント弾幕バーを画面下部に固定（折りたたみ対応）</li>
+          <li>HOST開始時、あみだ／チーム結果へ自動スクロール</li>
+        </ul>
+      </div>
+      <div class="log-entry">
+        <div class="log-ver">v1.1.1β</div>
+        <ul>
+          <li>役割ガチャの中身を自由に追加・削除できる編集機能を追加</li>
+        </ul>
+      </div>
+      <div class="log-entry">
+        <div class="log-ver">v1.1.0β</div>
+        <ul>
+          <li>ニコニコ風コメント＆ガヤ弾幕を追加</li>
+          <li>今日の役割（二つ名）ガチャを追加</li>
+          <li>リアルタイム投票（2〜4択）を追加</li>
+        </ul>
+      </div>
+      <div class="log-entry">
+        <div class="log-ver">v1.0.0β</div>
+        <ul>
+          <li>初回リリース（ランダム決め・フリーハンドあみだ・お絵かき・画廊・ヘッダー画像対応）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 要望・画廊・使い方・エラーモーダル -->
+  <div id="requestModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('requestModal')">
+    <div class="modal-box">
+      <h3><span>機能追加要望</span><button class="nav-btn" onclick="closeModal('requestModal')">閉じる</button></h3>
+      <textarea id="requestTextInput" placeholder="要望内容を入力..."></textarea>
+      <button class="btn-primary" style="width:100%; margin-top:8px;" onclick="submitFeatureRequest()">要望を送信する</button>
+      <h4 style="margin-top:16px;">みんなの要望一覧</h4>
+      <div id="requestList"><span class="status-note">読み込み中...</span></div>
+    </div>
+  </div>
+
+  <div id="galleryModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('galleryModal')">
+    <div class="modal-box wide" style="max-width: 680px;">
+      <h3><span>画廊（Gallery）</span><button class="nav-btn" onclick="closeModal('galleryModal')">閉じる</button></h3>
+      <div id="galleryGrid" class="gallery-grid"><span class="status-note">読み込み中...</span></div>
+    </div>
+  </div>
+
+  <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
+    <div class="modal-box">
+      <h3><span>ReQuiEm Base 使い方ガイド（v1.2.1β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
+      <div style="margin:10px 0 14px; border:1px solid var(--border); border-radius:3px; background:#0d0f10; padding:8px;">
+        <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="ReQuiEm Base 使い方図解" style="display:block; height:auto;">
+          <rect x="1" y="1" width="558" height="208" rx="3" fill="#0d0f10" stroke="#2f3538" />
+          <rect x="14" y="16" width="166" height="122" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.2" />
+          <text x="24" y="36" fill="#f2a900" font-size="11" font-weight="800">01 / READY &amp; 通り名</text>
+          <rect x="24" y="46" width="146" height="24" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="32" y="62" fill="#eceff1" font-size="10">名前入力 → READY</text>
+          <rect x="24" y="78" width="94" height="22" rx="2" fill="#1f2326" stroke="#2f3538" />
+          <text x="31" y="93" fill="#f2a900" font-size="9" font-weight="700">通り名ガチャ</text>
+          <rect x="124" y="78" width="46" height="22" rx="2" fill="#1f2326" stroke="#2f3538" />
+          <text x="133" y="93" fill="#cfd8dc" font-size="9">編集</text>
+          <text x="24" y="122" fill="#8c969c" font-size="9">同じブラウザで次回も復元</text>
+          <path d="M186 77 L200 77" stroke="#f2a900" stroke-width="2" />
+          <polygon points="200,72 209,77 200,82" fill="#f2a900" />
+          <rect x="214" y="16" width="166" height="122" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.2" />
+          <text x="224" y="36" fill="#f2a900" font-size="11" font-weight="800">02 / HOST開始＆全画面</text>
+          <rect x="224" y="46" width="146" height="54" rx="2" fill="#0d0f10" stroke="#455a64" />
+          <line x1="254" y1="53" x2="254" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <line x1="297" y1="53" x2="297" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <line x1="340" y1="53" x2="340" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <path d="M254 66 Q275 60 297 70" fill="none" stroke="#f2a900" stroke-width="2" />
+          <text x="297" y="116" text-anchor="middle" fill="#eceff1" font-size="9">自分＝TEAM X を強調表示</text>
+          <text x="297" y="129" text-anchor="middle" fill="#8c969c" font-size="8.5">フリーハンド・Uターン・拡大対応</text>
+          <path d="M386 77 L400 77" stroke="#f2a900" stroke-width="2" />
+          <polygon points="400,72 409,77 400,82" fill="#f2a900" />
+          <rect x="414" y="16" width="132" height="122" rx="3" fill="#16191b" stroke="#4caf50" stroke-width="1.2" />
+          <text x="424" y="36" fill="#4caf50" font-size="11" font-weight="800">03 / 投票・マリカ演出</text>
+          <rect x="424" y="48" width="112" height="22" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="432" y="63" fill="#eceff1" font-size="9">共通プリセット投票</text>
+          <rect x="424" y="76" width="112" height="22" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="432" y="91" fill="#eceff1" font-size="9">HOST決定演出・画廊</text>
+          <text x="424" y="122" fill="#8c969c" font-size="8.5">弾幕ON/OFFは上部ボタン</text>
+          <rect x="14" y="150" width="532" height="46" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.5" />
+          <text x="26" y="168" fill="#f2a900" font-size="10" font-weight="800">画面下固定：ガヤ＆コメント弾幕バー</text>
+          <text x="26" y="185" fill="#cfd8dc" font-size="9.5">テンプレ連打 / 自由コメント / テンプレ追加削除 / 「畳む」で最小化</text>
+        </svg>
+      </div>
+      <ul>
+        <li><strong>06 / 投票 &amp; 07 / マリカ風決定演出：</strong> 共通プリセットから候補を追加できます。決定演出の実行は HOST 限定です。</li>
+      </ul>
+      <button class="btn-primary" style="width: 100%; margin-top: 14px;" onclick="closeModal('helpModal')">閉じる</button>
+    </div>
+  </div>
+
+  <div id="errorModal" class="modal-overlay hidden">
+    <div class="modal-box error-box">
+      <h3 style="color:#ff8a80;">異常な操作を検出しました</h3>
+      <p id="errorDetailText" style="font-size:12px; color:#ffcdd2;"></p>
+      <div id="errorCodeBadge" class="error-code-badge">RQB-0000</div>
+      <p>お手数ですが、<strong>この番号とともに EC にバグったことを伝えてください。</strong></p>
+      <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="closeModal('errorModal')">閉じる</button>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, collection, query, orderBy, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    const APP_VERSION = "v1.1.1β";
+    const APP_VERSION = "v1.2.1β";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -576,10 +973,23 @@
 
     const TEAM_COLORS = ["#f2a900", "#ff6b2b", "#29b6f6", "#66bb6a", "#ef5350", "#ab47bc", "#26c6da", "#d4e157"];
     const DEFAULT_ROLES = [
-      "特攻隊長", "物資運搬係", "芋スナイパー", "開幕デス担当",
-      "蘇生マシーン", "運転手(事故率高)", "グレネード魔", "物資漁りガチ勢",
-      "索敵レーダー", "デコイ(囮)担当", "最終安置の守護神", "回復乞食",
-      "伏せ撃ち職人", "ミリ残し製造機", "声だけ司令塔", "ドン勝請負人"
+      "スズメ", "酔っぱらい", "ポテチ", "酒乱",
+      "泣き上戸", "前後に動くよ", "左右に動くよ", "横に動くよ", "画伯"
+    ];
+    const DEFAULT_GAYA_PRESETS = [
+      { text: "ナイス！", color: "#4caf50" },
+      { text: "草", color: "#66bb6a" },
+      { text: "フラグ回収w", color: "#ff6b2b" },
+      { text: "ドン勝確定🍗", color: "#f2a900" },
+      { text: "神エイム🎯", color: "#29b6f6" },
+      { text: "待ってw", color: "#ef5350" },
+      { text: "GG!!", color: "#f2a900" },
+      { text: "🔥🔥🔥", color: "#ff6b2b" },
+      { text: "👏👏👏", color: "#ffffff" }
+    ];
+    const DEFAULT_ACTIVITY_PRESETS = [
+      "クラシック", "TDM / アリーナ", "カスタム / ルーム",
+      "Erangel", "Livik", "Sanhok / Miramar", "休憩・雑談"
     ];
     const PAD_X = 36, PAD_TOP = 30, PAD_BOT = 34;
 
@@ -598,6 +1008,9 @@
     let myName = localStorage.getItem("rqb_myName") || "";
     let myRole = localStorage.getItem("rqb_myRole") || "";
     let danmakuEnabled = true;
+    let prevRoomStatus = null;
+    let lastMkRunId = null;
+    let mkAnimTimer = null;
 
     let currentViewers = [];
     let currentHostId = null;
@@ -611,7 +1024,6 @@
     let shuffleTimer = null;
     let amidaAnimFrame = null;
     let pendingHeaderUploadSide = "left";
-
     let brushColor = "#ffffff";
     let brushSize = 4;
 
@@ -640,15 +1052,51 @@
       try {
         await addDoc(collection(db, "errorLogs"), {
           code, version: APP_VERSION, roomId, context, message: msg,
-          stack: err && err.stack ? String(err.stack).slice(0, 800) : "",
-          userId, userName: myName || "未登録",
-          createdAt: Date.now()
+          userId, userName: myName || "未登録", createdAt: Date.now()
         });
       } catch (e) {}
     }
     window.addEventListener("error", (e) => reportError("window.error", e.error || e.message));
     window.addEventListener("unhandledrejection", (e) => reportError("unhandledrejection", e.reason));
 
+    // ===== 弾幕 ＆ テンプレ =====
+    function getActiveGayaPresets() {
+      return Array.isArray(roomData.danmakuPresets) ? roomData.danmakuPresets : DEFAULT_GAYA_PRESETS;
+    }
+    function renderGayaPresets() {
+      const list = getActiveGayaPresets();
+      document.getElementById("gayaScrollList").innerHTML = list.map(p =>
+        `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}')">${escapeHtml(p.text)}</button>`
+      ).join("");
+      document.getElementById("gayaEditorList").innerHTML = list.length ? list.map((p, idx) => `
+        <span class="role-chip" style="border-color:${escapeAttr(p.color || "#2f3538")};">
+          <span style="color:${escapeAttr(p.color || "#fff")};">${escapeHtml(p.text)}</span>
+          <button class="role-chip-del" onclick="removeGayaPreset(${idx})" title="削除">×</button>
+        </span>
+      `).join("") : `<span class="status-note">テンプレが0件です。上から追加してください。</span>`;
+    }
+    window.addGayaPreset = async () => {
+      const inp = document.getElementById("newGayaTextInput");
+      const colorInp = document.getElementById("newGayaColorInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      await updateDoc(roomRef, { danmakuPresets: [...getActiveGayaPresets(), { text, color: colorInp.value || "#ffffff" }] });
+    };
+    window.removeGayaPreset = async (idx) => {
+      const next = [...getActiveGayaPresets()];
+      next.splice(idx, 1);
+      await updateDoc(roomRef, { danmakuPresets: next });
+    };
+    window.resetGayaPresetsToDefault = async () => {
+      if (confirm("弾幕テンプレを初期状態に戻しますか？")) await updateDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] });
+    };
+
+    window.toggleGayaDock = () => {
+      const dock = document.getElementById("gayaDock");
+      const btn = document.getElementById("gayaDockToggleBtn");
+      btn.textContent = dock.classList.toggle("collapsed") ? "開く" : "畳む";
+    };
     window.toggleDanmaku = () => {
       danmakuEnabled = !danmakuEnabled;
       document.getElementById("danmakuToggleBtn").textContent = `弾幕: ${danmakuEnabled ? "ON" : "OFF"}`;
@@ -676,970 +1124,688 @@
       el.className = "danmaku-item";
       el.textContent = v.text;
       el.style.color = v.color || "#ffffff";
-      el.style.top = (8 + Math.random() * 76) + "vh";
+      el.style.top = (8 + Math.random() * 70) + "vh";
       const dur = 4.2 + Math.random() * 2.2;
       el.style.animationDuration = dur + "s";
       layer.appendChild(el);
       setTimeout(() => el.remove(), dur * 1000 + 200);
     });
-    function getActiveRoles() {
-      return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES;
+
+    // ===== 共通プリセット（投票＆マリカ風決定演出） =====
+    function getActiveActivityPresets() {
+      return Array.isArray(roomData.activityPresets) ? roomData.activityPresets : DEFAULT_ACTIVITY_PRESETS;
     }
+    function renderActivityPresets() {
+      const presets = getActiveActivityPresets();
+      document.getElementById("pollPresetChips").innerHTML = presets.map(p =>
+        `<button class="preset-chip" onclick="appendPollOptionFromPreset('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`
+      ).join("");
+      document.getElementById("mkPresetChips").innerHTML = presets.map(p =>
+        `<button class="preset-chip" onclick="addMkCandidateValue('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`
+      ).join("");
+      document.getElementById("activityPresetEditorList").innerHTML = presets.length ? presets.map((p, idx) => `
+        <span class="role-chip">${escapeHtml(p)}<button class="role-chip-del" onclick="removeActivityPreset(${idx})">×</button></span>
+      `).join("") : `<span class="status-note">プリセットが0件です。</span>`;
+    }
+    window.appendPollOptionFromPreset = (val) => {
+      const inputs = [pollOpt1, pollOpt2, pollOpt3, pollOpt4];
+      const empty = inputs.find(i => !i.value.trim());
+      if (empty) empty.value = val;
+      else pollOpt4.value = val;
+    };
+    window.clearPollInputs = () => {
+      [pollQInput, pollOpt1, pollOpt2, pollOpt3, pollOpt4].forEach(i => i.value = "");
+    };
+    window.addActivityPreset = async () => {
+      const val = newActivityPresetInput.value.trim();
+      if (!val) return;
+      const cur = [...getActiveActivityPresets()];
+      if (cur.includes(val)) { alert("すでに登録されています。"); return; }
+      newActivityPresetInput.value = "";
+      await updateDoc(roomRef, { activityPresets: [...cur, val] });
+    };
+    window.removeActivityPreset = async (idx) => {
+      const cur = [...getActiveActivityPresets()];
+      cur.splice(idx, 1);
+      await updateDoc(roomRef, { activityPresets: cur });
+    };
+    window.resetActivityPresetsToDefault = async () => {
+      if (confirm("共通プリセットを初期状態に戻しますか？")) await updateDoc(roomRef, { activityPresets: [...DEFAULT_ACTIVITY_PRESETS] });
+    };
+
+    // ===== マリカ風 決定演出（HOST限定） =====
+    function getMkCandidates() {
+      return Array.isArray(roomData.mkCandidates) ? roomData.mkCandidates : [];
+    }
+    window.addMkCandidateValue = async (val) => {
+      if (currentHostId !== userId) return;
+      const cur = [...getMkCandidates()];
+      if (cur.includes(val)) return;
+      await updateDoc(roomRef, { mkCandidates: [...cur, val] });
+    };
+    window.addMkCandidate = async () => {
+      if (currentHostId !== userId) return;
+      const val = mkCustomInput.value.trim();
+      if (!val) return;
+      mkCustomInput.value = "";
+      await window.addMkCandidateValue(val);
+    };
+    window.removeMkCandidate = async (idx) => {
+      if (currentHostId !== userId) return;
+      const cur = [...getMkCandidates()];
+      cur.splice(idx, 1);
+      await updateDoc(roomRef, { mkCandidates: cur });
+    };
+    window.loadAllPresetsToMk = async () => {
+      if (currentHostId !== userId) return;
+      await updateDoc(roomRef, { mkCandidates: [...getActiveActivityPresets()] });
+    };
+    window.clearMkCandidates = async () => {
+      if (currentHostId !== userId) return;
+      await updateDoc(roomRef, { mkCandidates: [], mkPick: null });
+    };
+
+    function renderMarioKartBoard() {
+      const isMeHost = currentHostId === userId;
+      mkHostControls.classList.toggle("hidden", !isMeHost);
+      mkHostActions.classList.toggle("hidden", !isMeHost);
+      mkGuestNote.classList.toggle("hidden", isMeHost);
+
+      const candidates = getMkCandidates();
+      const pick = roomData.mkPick || null;
+      if (!candidates.length) {
+        mkCandidateGrid.innerHTML = `<span class="status-note">候補がまだありません。プリセットや手入力で追加してください。</span>`;
+        mkWinnerBox.classList.add("hidden");
+        return;
+      }
+
+      mkCandidateGrid.innerHTML = candidates.map((c, idx) => {
+        const delBtn = isMeHost ? `<button class="mk-tile-del" onclick="removeMkCandidate(${idx})" title="削除">×</button>` : "";
+        return `<div class="mk-tile" data-mk-idx="${idx}">${escapeHtml(c)}${delBtn}</div>`;
+      }).join("");
+
+      if (pick && pick.runId && pick.runId !== lastMkRunId && pick.candidates && pick.candidates.length >= 2) {
+        lastMkRunId = pick.runId;
+        playMarioKartAnimation(pick);
+      } else if (pick && pick.winner) {
+        const wIdx = candidates.indexOf(pick.winner);
+        if (wIdx >= 0) {
+          const el = mkCandidateGrid.querySelector(`[data-mk-idx="${wIdx}"]`);
+          if (el) el.classList.add("locked");
+        }
+        mkWinnerText.textContent = pick.winner;
+        mkWinnerBox.classList.remove("hidden");
+      } else {
+        mkWinnerBox.classList.add("hidden");
+      }
+    }
+
+    function playMarioKartAnimation(pick) {
+      if (mkAnimTimer) { clearTimeout(mkAnimTimer); mkAnimTimer = null; }
+      mkWinnerBox.classList.add("hidden");
+      const tiles = [...mkCandidateGrid.querySelectorAll(".mk-tile")];
+      const count = pick.candidates.length;
+      const totalSteps = Math.max(18, count * 5) + (pick.winnerIndex % count);
+      let step = 0;
+
+      const tick = () => {
+        tiles.forEach(t => t.classList.remove("active", "locked"));
+        const curIdx = step % count;
+        const targetVal = pick.candidates[curIdx];
+        const matchTile = tiles.find(t => t.dataset.mkIdx && pick.candidates[Number(t.dataset.mkIdx)] === targetVal) || tiles[curIdx];
+        if (matchTile) matchTile.classList.add("active");
+
+        step++;
+        if (step <= totalSteps) {
+          const ratio = step / totalSteps;
+          const delay = ratio < 0.55 ? 55 : ratio < 0.82 ? 130 : ratio < 0.94 ? 260 : 440;
+          mkAnimTimer = setTimeout(tick, delay);
+        } else {
+          tiles.forEach(t => t.classList.remove("active", "locked"));
+          const winTile = tiles.find(t => t.textContent && t.textContent.startsWith(pick.winner)) || tiles[pick.winnerIndex % tiles.length];
+          if (winTile) winTile.classList.add("locked");
+          mkWinnerText.textContent = pick.winner;
+          mkWinnerBox.classList.remove("hidden");
+          sendDanmaku(`次：${pick.winner}！`, "#f2a900");
+        }
+      };
+      tick();
+    }
+
+    window.startMarioKartPick = async () => {
+      if (currentHostId !== userId) return;
+      const candidates = getMkCandidates();
+      if (candidates.length < 2) { alert("候補を2つ以上追加してください。"); return; }
+      const winnerIndex = Math.floor(Math.random() * candidates.length);
+      const winner = candidates[winnerIndex];
+      await updateDoc(roomRef, {
+        mkPick: {
+          runId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          candidates,
+          winnerIndex,
+          winner
+        }
+      });
+    };
+
+    // ===== 通り名ガチャ =====
+    function getActiveRoles() { return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES; }
     function renderRoleEditor() {
       const roles = getActiveRoles();
       document.getElementById("roleCountLabel").textContent = roles.length;
-      const listEl = document.getElementById("roleEditorList");
-      if (roles.length === 0) {
-        listEl.innerHTML = `<span class="status-note">役割が1つもありません。上から追加してください。</span>`;
-        return;
-      }
-      listEl.innerHTML = roles.map((r, idx) => `
-        <span class="role-chip">
-          ${escapeHtml(r)}
-          <button class="role-chip-del" onclick="removeRoleItem(${idx})" title="削除">×</button>
-        </span>`).join("");
+      document.getElementById("roleEditorList").innerHTML = roles.length ? roles.map((r, idx) => `
+        <span class="role-chip">${escapeHtml(r)}<button class="role-chip-del" onclick="removeRoleItem(${idx})">×</button></span>
+      `).join("") : `<span class="status-note">通り名が0件です。</span>`;
     }
     window.addRoleItem = async () => {
-      try {
-        const inp = document.getElementById("newRoleInput");
-        const val = inp.value.trim();
-        if (!val) return;
-        const current = [...getActiveRoles()];
-        if (current.includes(val)) { alert("同じ役割がすでに登録されています。"); return; }
-        inp.value = "";
-        current.push(val);
-        await updateDoc(roomRef, { roles: current });
-      } catch (e) { reportError("addRoleItem", e); }
+      const val = newRoleInput.value.trim();
+      if (!val) return;
+      const cur = [...getActiveRoles()];
+      if (cur.includes(val)) { alert("すでに登録されています。"); return; }
+      newRoleInput.value = "";
+      await updateDoc(roomRef, { roles: [...cur, val] });
     };
     window.removeRoleItem = async (idx) => {
-      try {
-        const current = [...getActiveRoles()];
-        if (idx < 0 || idx >= current.length) return;
-        current.splice(idx, 1);
-        await updateDoc(roomRef, { roles: current });
-      } catch (e) { reportError("removeRoleItem", e); }
+      const cur = [...getActiveRoles()];
+      cur.splice(idx, 1);
+      await updateDoc(roomRef, { roles: cur });
     };
     window.resetRolesToDefault = async () => {
-      try {
-        if (!confirm("役割リストを初期プリセット（16種）に戻しますか？")) return;
-        await updateDoc(roomRef, { roles: [...DEFAULT_ROLES] });
-      } catch (e) { reportError("resetRolesToDefault", e); }
+      if (confirm("初期プリセット（9種）に戻しますか？")) await updateDoc(roomRef, { roles: [...DEFAULT_ROLES] });
     };
 
-    function updateMyRoleUI() {
-      document.getElementById("myRoleDisplay").textContent = myRole || "未設定";
-    }
+    function updateMyRoleUI() { document.getElementById("myRoleDisplay").textContent = myRole || "未設定"; }
     updateMyRoleUI();
 
     function syncMyPresence() {
       if (!myName) return;
-      const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
-      set(myStatusRef, { userId, name: myName, role: myRole || "", joinedAt: Date.now() });
+      set(ref(rtdb, `presence/${roomId}/${userId}`), { userId, name: myName, role: myRole || "", joinedAt: Date.now() });
     }
     function setupPresence(name) {
       if (!name) return;
-      document.getElementById("myNameInput").value = name;
-      document.getElementById("currentNameStatus").textContent = `ONLINE AS: ${name}`;
-      document.getElementById("currentNameStatus").style.color = "var(--online)";
+      myNameInput.value = name;
+      currentNameStatus.textContent = `ONLINE AS: ${name}`;
+      currentNameStatus.style.color = "var(--online)";
       const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
       onValue(ref(rtdb, ".info/connected"), (snap) => {
-        if (snap.val() === true) {
-          onDisconnect(myStatusRef).remove();
-          syncMyPresence();
-        }
+        if (snap.val() === true) { onDisconnect(myStatusRef).remove(); syncMyPresence(); }
       });
     }
     window.saveMyName = () => {
-      const name = document.getElementById("myNameInput").value.trim();
+      const name = myNameInput.value.trim();
       if (!name) return;
-      myName = name;
-      localStorage.setItem("rqb_myName", name);
-      setupPresence(name);
+      myName = name; localStorage.setItem("rqb_myName", name); setupPresence(name);
     };
     window.rollMyRole = () => {
       const roles = getActiveRoles();
-      if (roles.length === 0) {
-        alert("ガチャの中身が空です。「中身を編集」から役割を追加してください。");
-        return;
-      }
-      const picked = roles[Math.floor(Math.random() * roles.length)];
-      myRole = picked;
+      if (!roles.length) { alert("通り名が空です。"); return; }
+      myRole = roles[Math.floor(Math.random() * roles.length)];
       localStorage.setItem("rqb_myRole", myRole);
-      updateMyRoleUI();
-      syncMyPresence();
-      if (myName) sendDanmaku(`${myName} の役割：【${myRole}】`, "#f2a900");
+      updateMyRoleUI(); syncMyPresence();
+      if (myName) sendDanmaku(`${myName} の通り名：【${myRole}】`, "#f2a900");
     };
-    window.clearMyRole = () => {
-      myRole = "";
-      localStorage.removeItem("rqb_myRole");
-      updateMyRoleUI();
-      syncMyPresence();
-    };
+    window.clearMyRole = () => { myRole = ""; localStorage.removeItem("rqb_myRole"); updateMyRoleUI(); syncMyPresence(); };
     if (myName) setupPresence(myName);
 
     onValue(roomPresenceRef, (snap) => {
       const data = snap.val() || {};
       currentViewers = Object.entries(data).map(([id, v]) => ({ userId: id, name: v.name, role: v.role || "" }));
-      document.getElementById("viewerCount").textContent = currentViewers.length;
+      viewerCount.textContent = currentViewers.length;
       renderViewerList();
     });
 
     function renderViewerList() {
-      const listEl = document.getElementById("viewerList");
       const excluded = roomData.excluded || [];
-      const isMeHost = (currentHostId === userId);
-      if (currentViewers.length === 0) {
-        listEl.innerHTML = `<span class="status-note">接続待機中...</span>`;
-        return;
-      }
-      listEl.innerHTML = currentViewers.map(v => {
+      const isMeHost = currentHostId === userId;
+      if (!currentViewers.length) { viewerList.innerHTML = `<span class="status-note">接続待機中...</span>`; return; }
+      viewerList.innerHTML = currentViewers.map(v => {
         const isEx = excluded.includes(v.userId);
         const roleHtml = v.role ? `<span class="role-tag">${escapeHtml(v.role)}</span>` : "";
-        return `<span class="viewer-chip ${isEx ? 'excluded' : ''}" onclick="${isMeHost ? `toggleExclude('${v.userId}')` : ''}">
-          <span class="dot"></span>${escapeHtml(v.name)}${roleHtml}${isEx ? ' (外)' : ''}
+        return `<span class="viewer-chip ${isEx ? "excluded" : ""}" onclick="${isMeHost ? `toggleExclude('${v.userId}')` : ""}">
+          <span class="dot"></span>${escapeHtml(v.name)}${roleHtml}${isEx ? " (外)" : ""}
         </span>`;
       }).join("");
     }
-
-    window.toggleExclude = async (targetUserId) => {
-      try {
-        if (currentHostId !== userId) return;
-        const excluded = roomData.excluded || [];
-        if (excluded.includes(targetUserId)) await updateDoc(roomRef, { excluded: arrayRemove(targetUserId) });
-        else await updateDoc(roomRef, { excluded: arrayUnion(targetUserId) });
-      } catch (e) { reportError("toggleExclude", e); }
+    window.toggleExclude = async (uid) => {
+      if (currentHostId !== userId) return;
+      const ex = roomData.excluded || [];
+      await updateDoc(roomRef, { excluded: ex.includes(uid) ? arrayRemove(uid) : arrayUnion(uid) });
     };
     window.addManualMember = async () => {
-      try {
-        const input = document.getElementById("manualNameInput");
-        const name = input.value.trim();
-        if (!name) return;
-        input.value = "";
-        await updateDoc(roomRef, { manualMembers: arrayUnion(name) });
-      } catch (e) { reportError("addManualMember", e); }
+      const name = manualNameInput.value.trim();
+      if (!name) return;
+      manualNameInput.value = "";
+      await updateDoc(roomRef, { manualMembers: arrayUnion(name) });
     };
-    window.removeManualMember = async (name) => {
-      try { await updateDoc(roomRef, { manualMembers: arrayRemove(name) }); }
-      catch (e) { reportError("removeManualMember", e); }
-    };
+    window.removeManualMember = async (name) => { await updateDoc(roomRef, { manualMembers: arrayRemove(name) }); };
     function renderManualMembers() {
-      const manual = roomData.manualMembers || [];
-      document.getElementById("manualMemberList").innerHTML = manual.map(name => `
-        <span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(name)}')">
-          ${escapeHtml(name)}<span class="chip-x">×</span>
-        </span>`).join("");
+      manualMemberList.innerHTML = (roomData.manualMembers || []).map(name =>
+        `<span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(name)}')">${escapeHtml(name)}<span class="chip-x">×</span></span>`
+      ).join("");
     }
 
+    // ===== HOST =====
     onValue(hostRef, (snap) => {
-      const hostData = snap.val();
-      const statusLabel = document.getElementById("hostStatusLabel");
-      const claimBtn = document.getElementById("claimHostBtn");
-      const otherNote = document.getElementById("otherHostNote");
-      const controls = document.getElementById("hostControls");
-      const badge = document.getElementById("hostBadge");
-      const pollCreator = document.getElementById("pollHostCreator");
-      const pollCloseBtn = document.getElementById("pollCloseBtn");
-      if (!hostData) {
-        currentHostId = null;
-        statusLabel.textContent = "HOST不在";
-        statusLabel.style.color = "var(--text-muted)";
-        claimBtn.classList.remove("hidden");
-        otherNote.classList.add("hidden");
-        controls.classList.add("hidden");
-        badge.classList.add("hidden");
-        pollCreator.classList.add("hidden");
-        pollCloseBtn.classList.add("hidden");
+      const d = snap.val();
+      if (!d) {
+        currentHostId = null; hostStatusLabel.textContent = "HOST不在"; hostStatusLabel.style.color = "var(--text-muted)";
+        claimHostBtn.classList.remove("hidden");
+        [otherHostNote, hostControls, hostBadge, pollHostCreator, pollCloseBtn].forEach(el => el.classList.add("hidden"));
       } else {
-        currentHostId = hostData.userId;
-        const isMe = (currentHostId === userId);
-        statusLabel.textContent = `HOST: ${hostData.name}`;
-        statusLabel.style.color = "var(--pubg-yellow)";
-        claimBtn.classList.add("hidden");
-        otherNote.classList.toggle("hidden", isMe);
-        controls.classList.toggle("hidden", !isMe);
-        badge.classList.toggle("hidden", !isMe);
-        pollCreator.classList.toggle("hidden", !isMe);
-        pollCloseBtn.classList.toggle("hidden", !isMe);
+        currentHostId = d.userId; const isMe = currentHostId === userId;
+        hostStatusLabel.textContent = `HOST: ${d.name}`; hostStatusLabel.style.color = "var(--pubg-yellow)";
+        claimHostBtn.classList.add("hidden");
+        otherHostNote.classList.toggle("hidden", isMe);
+        [hostControls, hostBadge, pollHostCreator, pollCloseBtn].forEach(el => el.classList.toggle("hidden", !isMe));
       }
       renderViewerList();
+      renderMarioKartBoard();
     });
     window.claimHost = () => {
-      if (!myName) { alert("先に「01 / Player ID」で名前を登録してください。"); return; }
+      if (!myName) { alert("先に名前を登録してください。"); return; }
       onDisconnect(hostRef).remove();
       set(hostRef, { userId, name: myName });
     };
     window.releaseHost = () => set(hostRef, null);
 
-    window.fillPollPreset = (type) => {
-      if (type === "mode") {
-        document.getElementById("pollQInput").value = "次なにやる？";
-        document.getElementById("pollOpt1").value = "クラシック";
-        document.getElementById("pollOpt2").value = "TDM / アリーナ";
-        document.getElementById("pollOpt3").value = "カスタム / ルーム";
-        document.getElementById("pollOpt4").value = "休憩・雑談";
-      } else if (type === "map") {
-        document.getElementById("pollQInput").value = "次のマップどこ行く？";
-        document.getElementById("pollOpt1").value = "Erangel";
-        document.getElementById("pollOpt2").value = "Livik";
-        document.getElementById("pollOpt3").value = "Sanhok / Miramar";
-        document.getElementById("pollOpt4").value = "Nusa / その他";
-      }
-    };
+    // ===== 投票 =====
     window.startPoll = async () => {
-      try {
-        const q = document.getElementById("pollQInput").value.trim() || "次なにやる？";
-        const opts = [
-          document.getElementById("pollOpt1").value.trim(),
-          document.getElementById("pollOpt2").value.trim(),
-          document.getElementById("pollOpt3").value.trim(),
-          document.getElementById("pollOpt4").value.trim()
-        ].filter(Boolean);
-        if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; }
-        await remove(pollVotesRef);
-        await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: Date.now() } });
-      } catch (e) { reportError("startPoll", e); }
+      const q = pollQInput.value.trim() || "次なにやる？";
+      const opts = [pollOpt1.value, pollOpt2.value, pollOpt3.value, pollOpt4.value].map(s => s.trim()).filter(Boolean);
+      if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; }
+      await remove(pollVotesRef);
+      await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: Date.now() } });
     };
-    window.closePoll = async () => {
-      try {
-        await remove(pollVotesRef);
-        await updateDoc(roomRef, { poll: null });
-      } catch (e) { reportError("closePoll", e); }
-    };
-    window.castPollVote = (optIdx) => {
-      if (!roomData.poll) return;
-      set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx: optIdx, name: myName || "匿名" });
-    };
-    onValue(pollVotesRef, (snap) => {
-      pollVotes = snap.val() || {};
-      renderPoll();
-    });
+    window.closePoll = async () => { await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); };
+    window.castPollVote = (idx) => { if (roomData.poll) set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx, name: myName || "匿名" }); };
+    onValue(pollVotesRef, (snap) => { pollVotes = snap.val() || {}; renderPoll(); });
     function renderPoll() {
       const poll = roomData.poll;
-      const activeArea = document.getElementById("pollActiveArea");
-      const emptyNote = document.getElementById("pollEmptyNote");
-      const totalEl = document.getElementById("pollTotalVotes");
-      if (!poll || !poll.options) {
-        activeArea.classList.add("hidden");
-        emptyNote.classList.remove("hidden");
-        totalEl.textContent = "";
-        return;
-      }
-      activeArea.classList.remove("hidden");
-      emptyNote.classList.add("hidden");
-      document.getElementById("pollQuestionTitle").textContent = poll.question;
-
-      const votesArr = Object.values(pollVotes);
-      const total = votesArr.length;
-      totalEl.textContent = `計 ${total} 票`;
+      if (!poll || !poll.options) { pollActiveArea.classList.add("hidden"); pollEmptyNote.classList.remove("hidden"); pollTotalVotes.textContent = ""; return; }
+      pollActiveArea.classList.remove("hidden"); pollEmptyNote.classList.add("hidden");
+      pollQuestionTitle.textContent = poll.question;
+      const votes = Object.values(pollVotes); const total = votes.length;
+      pollTotalVotes.textContent = `計 ${total} 票`;
       const myVote = pollVotes[userId] ? pollVotes[userId].idx : -1;
-
-      document.getElementById("pollOptionsList").innerHTML = poll.options.map((opt, idx) => {
-        const count = votesArr.filter(v => v.idx === idx).length;
-        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
-        const isMine = (myVote === idx);
-        return `<button class="poll-option-btn ${isMine ? 'voted' : ''}" onclick="castPollVote(${idx})">
+      pollOptionsList.innerHTML = poll.options.map((opt, idx) => {
+        const cnt = votes.filter(v => v.idx === idx).length;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        const mine = myVote === idx;
+        return `<button class="poll-option-btn ${mine ? "voted" : ""}" onclick="castPollVote(${idx})">
           <div class="poll-bar" style="width:${pct}%;"></div>
-          <div class="poll-content">
-            <span>${isMine ? "✓ " : ""}${escapeHtml(opt)}</span>
-            <span>${count}票 (${pct}%)</span>
-          </div>
+          <div class="poll-content"><span>${mine ? "✓ " : ""}${escapeHtml(opt)}</span><span>${cnt}票 (${pct}%)</span></div>
         </button>`;
       }).join("");
     }
-    window.setMode = async (mode) => {
-      try { await updateDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null }); }
-      catch (e) { reportError("setMode", e); }
-    };
-    window.changeTeamCount = (d) => {
-      const inp = document.getElementById("teamCount");
-      inp.value = Math.max(2, Math.min(20, (parseInt(inp.value) || 2) + d));
-      onTeamCountChange();
-    };
-    window.onTeamCountChange = async () => {
-      try {
-        if (currentHostId !== userId) return;
-        const val = Math.max(2, Math.min(20, parseInt(document.getElementById("teamCount").value) || 2));
-        await updateDoc(roomRef, { teamCount: val });
-      } catch (e) { reportError("onTeamCountChange", e); }
-    };
+
+    // ===== チーム・あみだ設定 =====
+    window.setMode = async (mode) => { await updateDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null }); };
+    window.changeTeamCount = (d) => { teamCount.value = Math.max(2, Math.min(20, (parseInt(teamCount.value) || 2) + d)); onTeamCountChange(); };
+    window.onTeamCountChange = async () => { if (currentHostId === userId) await updateDoc(roomRef, { teamCount: Math.max(2, Math.min(20, parseInt(teamCount.value) || 2)) }); };
     window.changeAmidaSlots = async (d) => {
-      try {
-        const inp = document.getElementById("amidaSlotCount");
-        const prev = parseInt(inp.value) || 4;
-        const val = Math.max(2, Math.min(16, prev + d));
-        if (val === prev) return;
-        inp.value = val;
-        await remove(amidaStrokesRef);
-        await remove(amidaLiveRef);
-        await updateDoc(roomRef, { amidaSlotCount: val, status: "idle", amidaData: null, teams: null });
-      } catch (e) { reportError("changeAmidaSlots", e); }
+      const prev = parseInt(amidaSlotCount.value) || 4;
+      const val = Math.max(2, Math.min(16, prev + d));
+      if (val === prev) return;
+      amidaSlotCount.value = val;
+      await remove(amidaStrokesRef); await remove(amidaLiveRef);
+      await updateDoc(roomRef, { amidaSlotCount: val, status: "idle", amidaData: null, teams: null });
     };
 
-    window.setBrushColor = (color, btn) => {
-      brushColor = color;
-      document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    };
-    window.setBrushSize = (size, btn) => {
-      brushSize = size;
-      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    };
+    window.setBrushColor = (color, btn) => { brushColor = color; document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); };
+    window.setBrushSize = (size, btn) => { brushSize = size; document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); };
 
     function getCanvasPoint(canvas, e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: Math.round((e.clientX - rect.left) * (canvas.width / rect.width)),
-        y: Math.round((e.clientY - rect.top) * (canvas.height / rect.height))
-      };
+      const r = canvas.getBoundingClientRect();
+      return { x: Math.round((e.clientX - r.left) * (canvas.width / r.width)), y: Math.round((e.clientY - r.top) * (canvas.height / r.height)) };
     }
     function drawPolyline(ctx, pts, color, width) {
       if (!pts || pts.length < 2) return;
-      ctx.strokeStyle = color; ctx.lineWidth = width;
-      ctx.lineCap = "round"; ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
       ctx.stroke();
     }
     function drawAuthorTag(ctx, pt, name) {
       if (!pt || !name) return;
-      ctx.save();
-      ctx.font = "bold 11px sans-serif";
-      const tw = ctx.measureText(name).width;
+      ctx.save(); ctx.font = "bold 11px sans-serif"; const tw = ctx.measureText(name).width;
       const bx = Math.min(Math.max(4, pt.x + 8), ctx.canvas.width - tw - 12);
       const by = Math.max(16, pt.y - 8);
-      ctx.fillStyle = "rgba(0,0,0,0.8)";
-      ctx.fillRect(bx - 3, by - 11, tw + 6, 15);
-      ctx.fillStyle = "#f2a900";
-      ctx.fillText(name, bx, by);
-      ctx.restore();
+      ctx.fillStyle = "rgba(0,0,0,0.8)"; ctx.fillRect(bx - 3, by - 11, tw + 6, 15);
+      ctx.fillStyle = "#f2a900"; ctx.fillText(name, bx, by); ctx.restore();
     }
 
+    // ===== あみだくじ =====
     const amidaCanvas = document.getElementById("amidaCanvas");
-    let amidaDrawing = false, amidaCurrentPts = [], lastAmidaSync = 0;
+    const amidaExpandCanvas = document.getElementById("amidaExpandCanvas");
+    const stageAmidaCanvas = document.getElementById("stageAmidaCanvas");
+    let amidaDrawing = false, amidaCurrentPts = [], lastAmidaSync = 0, activeAmidaDrawCanvas = amidaCanvas;
 
     function getNearestLaneX(x, slotCount, W) {
       const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
       let bestCol = 0, bestDist = Infinity;
-      for (let c = 0; c < slotCount; c++) {
-        const d = Math.abs(x - (PAD_X + c * stepX));
-        if (d < bestDist) { bestDist = d; bestCol = c; }
-      }
+      for (let c = 0; c < slotCount; c++) { const d = Math.abs(x - (PAD_X + c * stepX)); if (d < bestDist) { bestDist = d; bestCol = c; } }
       return { col: bestCol, x: PAD_X + bestCol * stepX };
     }
-
-    amidaCanvas.addEventListener("pointerdown", (e) => {
-      if ((roomData.mode || "random") !== "amida") return;
-      if (roomData.status === "amida_run" || roomData.status === "done") return;
-      const pt = getCanvasPoint(amidaCanvas, e);
-      const maskTop = amidaCanvas.height * 0.52;
-      if (pt.y < PAD_TOP || pt.y > maskTop) return;
-      amidaDrawing = true; amidaCurrentPts = [pt];
-      amidaCanvas.setPointerCapture(e.pointerId);
-    });
-    amidaCanvas.addEventListener("pointermove", (e) => {
-      if (!amidaDrawing) return;
-      const pt = getCanvasPoint(amidaCanvas, e);
-      pt.y = Math.max(PAD_TOP + 2, Math.min(amidaCanvas.height * 0.52 - 2, pt.y));
-      amidaCurrentPts.push(pt);
-      drawAmidaPreview();
-      if (Date.now() - lastAmidaSync > 60) {
-        lastAmidaSync = Date.now();
-        set(ref(rtdb, `amidaLive/${roomId}/${userId}`), { points: amidaCurrentPts, by: myName || "メンバー" });
-      }
-    });
-    function finishAmidaStroke() {
-      if (!amidaDrawing) return;
-      amidaDrawing = false;
-      remove(ref(rtdb, `amidaLive/${roomId}/${userId}`));
-      if (amidaCurrentPts.length < 2) { amidaCurrentPts = []; return; }
-      const slotCount = roomData.amidaSlotCount || 4;
-      const startPt = amidaCurrentPts[0], endPt = amidaCurrentPts[amidaCurrentPts.length - 1];
-      const sLane = getNearestLaneX(startPt.x, slotCount, amidaCanvas.width);
-      const eLane = getNearestLaneX(endPt.x, slotCount, amidaCanvas.width);
-      const snappedPts = [{ x: sLane.x, y: startPt.y }, ...amidaCurrentPts, { x: eLane.x, y: endPt.y }];
-      if (sLane.col !== eLane.col) push(amidaStrokesRef, { points: snappedPts });
-      amidaCurrentPts = [];
-      drawAmidaPreview();
+    function attachAmidaEvents(canvas) {
+      canvas.addEventListener("pointerdown", (e) => {
+        if ((roomData.mode || "random") !== "amida" || roomData.status === "amida_run" || roomData.status === "done") return;
+        activeAmidaDrawCanvas = canvas; amidaDrawing = true; amidaCurrentPts = [getCanvasPoint(canvas, e)]; canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!amidaDrawing || activeAmidaDrawCanvas !== canvas) return;
+        amidaCurrentPts.push(getCanvasPoint(canvas, e)); drawAmidaPreview();
+        if (Date.now() - lastAmidaSync > 60) { lastAmidaSync = Date.now(); set(ref(rtdb, `amidaLive/${roomId}/${userId}`), { points: amidaCurrentPts, by: myName || "メンバー" }); }
+      });
+      const finish = () => {
+        if (!amidaDrawing || activeAmidaDrawCanvas !== canvas) return;
+        amidaDrawing = false; remove(ref(rtdb, `amidaLive/${roomId}/${userId}`));
+        if (amidaCurrentPts.length >= 2) {
+          const slotCount = roomData.amidaSlotCount || 4, W = canvas.width, H = canvas.height;
+          const sLane = getNearestLaneX(amidaCurrentPts[0].x, slotCount, W);
+          const eLane = getNearestLaneX(amidaCurrentPts[amidaCurrentPts.length - 1].x, slotCount, W);
+          const normPts = [{ x: sLane.x / W, y: amidaCurrentPts[0].y / H }, ...amidaCurrentPts.map(p => ({ x: p.x / W, y: p.y / H })), { x: eLane.x / W, y: amidaCurrentPts[amidaCurrentPts.length - 1].y / H }];
+          push(amidaStrokesRef, { points: normPts, by: myName || "メンバー" });
+        }
+        amidaCurrentPts = []; drawAmidaPreview();
+      };
+      canvas.addEventListener("pointerup", finish); canvas.addEventListener("pointercancel", finish);
     }
-    amidaCanvas.addEventListener("pointerup", finishAmidaStroke);
-    amidaCanvas.addEventListener("pointercancel", finishAmidaStroke);
-
+    attachAmidaEvents(amidaCanvas); attachAmidaEvents(amidaExpandCanvas);
     onValue(amidaSlotsRef, (snap) => { amidaSlots = snap.val() || {}; renderAmidaSlots(); drawAmidaPreview(); });
     onValue(amidaStrokesRef, (snap) => { amidaStrokes = snap.val() || {}; drawAmidaPreview(); });
     onValue(amidaLiveRef, (snap) => { amidaLive = snap.val() || {}; drawAmidaPreview(); });
 
-    function drawAmidaPreview() {
-      if ((roomData.mode || "random") !== "amida") return;
-      if (roomData.status === "amida_run" || roomData.status === "done") return;
-      if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
-      const ctx = amidaCanvas.getContext("2d");
-      const W = amidaCanvas.width, H = amidaCanvas.height;
+    function scaleStrokePoints(pts, W, H) { return (pts || []).map(p => (p.x <= 1 && p.y <= 1) ? { x: p.x * W, y: p.y * H } : p); }
+    function drawAmidaPreviewOn(canvas) {
+      const ctx = canvas.getContext("2d"); const W = canvas.width, H = canvas.height;
       const slotCount = roomData.amidaSlotCount || 4;
       const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
-      const maskTop = H * 0.52;
-      ctx.clearRect(0, 0, W, H);
-      ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
+      ctx.clearRect(0, 0, W, H); ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
       for (let c = 0; c < slotCount; c++) {
         const x = PAD_X + c * stepX;
         ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
-        ctx.fillStyle = amidaSlots[c] ? "#fff" : "#555";
-        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillStyle = amidaSlots[c] ? "#fff" : "#555"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
         ctx.fillText(amidaSlots[c] ? amidaSlots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
+        ctx.fillStyle = "#f2a900"; ctx.fillText("?", x, H - 12);
       }
-      Object.values(amidaStrokes).forEach(s => drawPolyline(ctx, s.points, "#f2a900", 3));
-      Object.entries(amidaLive).forEach(([uid, s]) => {
-        if (uid !== userId && s.points) {
-          drawPolyline(ctx, s.points, "rgba(242,169,0,0.65)", 3);
-          drawAuthorTag(ctx, s.points[s.points.length - 1], s.by);
-        }
-      });
-      if (amidaDrawing && amidaCurrentPts.length > 1) drawPolyline(ctx, amidaCurrentPts, "#fff", 3);
-      ctx.fillStyle = "#16191b"; ctx.fillRect(10, maskTop, W - 20, H - PAD_BOT - maskTop);
-      ctx.strokeStyle = "#2f3538"; ctx.lineWidth = 1; ctx.strokeRect(10, maskTop, W - 20, H - PAD_BOT - maskTop);
-      ctx.fillStyle = "#f2a900"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText("? ? ?  SECRET RANDOM ZONE  ? ? ?", W / 2, maskTop + (H - PAD_BOT - maskTop) / 2 + 5);
+      Object.values(amidaStrokes).forEach(s => drawPolyline(ctx, scaleStrokePoints(s.points, W, H), "#f2a900", 3));
+      Object.entries(amidaLive).forEach(([uid, s]) => { if (uid !== userId && s.points) { const pts = scaleStrokePoints(s.points, W, H); drawPolyline(ctx, pts, "rgba(242,169,0,0.65)", 3); drawAuthorTag(ctx, pts[pts.length - 1], s.by); } });
+      if (amidaDrawing && activeAmidaDrawCanvas === canvas && amidaCurrentPts.length > 1) drawPolyline(ctx, amidaCurrentPts, "#fff", 3);
     }
-
+    function drawAmidaPreview() {
+      if ((roomData.mode || "random") !== "amida" || roomData.status === "amida_run" || roomData.status === "done") return;
+      if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
+      drawAmidaPreviewOn(amidaCanvas); drawAmidaPreviewOn(amidaExpandCanvas);
+    }
     function renderAmidaSlots() {
-      const count = roomData.amidaSlotCount || 4;
-      const grid = document.getElementById("amidaSlotGrid");
-      const leaveBtn = document.getElementById("amidaLeaveBtn");
-      let iAmIn = false, html = "";
+      const count = roomData.amidaSlotCount || 4; let iAmIn = false, html = "";
       for (let i = 0; i < count; i++) {
-        const slot = amidaSlots[i];
-        const isMine = slot && slot.userId === userId;
-        if (isMine) iAmIn = true;
-        html += `<button class="amida-slot-btn ${isMine ? "mine" : (slot ? "taken" : "")}" onclick="pickAmidaSlot(${i})">
-          <div>#${i + 1}</div><div style="margin-top:4px; font-size:11px;">${slot ? escapeHtml(slot.name) : "空き"}</div>
-        </button>`;
+        const slot = amidaSlots[i]; const isMine = slot && slot.userId === userId; if (isMine) iAmIn = true;
+        html += `<button class="amida-slot-btn ${isMine ? "mine" : (slot ? "taken" : "")}" onclick="pickAmidaSlot(${i})"><div>#${i + 1}</div><div style="margin-top:4px;font-size:11px;">${slot ? escapeHtml(slot.name) : "空き"}</div></button>`;
       }
-      grid.innerHTML = html;
-      leaveBtn.classList.toggle("hidden", !iAmIn || roomData.status === "amida_run");
+      amidaSlotGrid.innerHTML = html; amidaLeaveBtn.classList.toggle("hidden", !iAmIn || roomData.status === "amida_run");
     }
-    window.pickAmidaSlot = (slotIdx) => {
+    window.pickAmidaSlot = (idx) => {
       if (!myName) { alert("先に名前を登録してください。"); return; }
       if (roomData.status === "amida_run") return;
-      const existing = amidaSlots[slotIdx];
-      if (existing && existing.userId !== userId) return;
-      Object.entries(amidaSlots).forEach(([idx, val]) => {
-        if (val && val.userId === userId && parseInt(idx) !== slotIdx) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
-      });
-      if (existing && existing.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${slotIdx}`));
-      else set(ref(rtdb, `amidaSlots/${roomId}/${slotIdx}`), { userId, name: myName });
+      const ex = amidaSlots[idx]; if (ex && ex.userId !== userId) return;
+      Object.entries(amidaSlots).forEach(([k, v]) => { if (v && v.userId === userId && parseInt(k) !== idx) remove(ref(rtdb, `amidaSlots/${roomId}/${k}`)); });
+      if (ex && ex.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
+      else set(ref(rtdb, `amidaSlots/${roomId}/${idx}`), { userId, name: myName });
     };
-    window.leaveAmidaSlot = () => {
-      Object.entries(amidaSlots).forEach(([idx, val]) => {
-        if (val && val.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
-      });
-    };
-    window.resetAmidaAll = () => {
-      if (confirm("あみだくじの枠とフリーハンド線をすべてリセットしますか？")) {
-        remove(amidaSlotsRef); remove(amidaStrokesRef); remove(amidaLiveRef);
-      }
-    };
+    window.leaveAmidaSlot = () => Object.entries(amidaSlots).forEach(([k, v]) => { if (v && v.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${k}`)); });
+    window.resetAmidaAll = () => { if (confirm("あみだの枠と線をリセットしますか？")) { remove(amidaSlotsRef); remove(amidaStrokesRef); remove(amidaLiveRef); } };
+    window.openExpandedAmida = () => { openModal("amidaExpandModal"); drawAmidaPreviewOn(amidaExpandCanvas); };
 
-    function buildAmidaPaths(slotCount, strokes, hiddenRungs, W, H) {
+    function buildAmidaPaths(slotCount, strokes, W, H) {
       const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
-      const maskTop = H * 0.52;
-      const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
-
-      const bridges = [];
+      const bridges = [], loopsByCol = Array.from({ length: slotCount }, () => []);
       if (strokes) {
         Object.values(strokes).forEach(s => {
-          const pts = s.points;
-          if (!pts || pts.length < 2) return;
-          const sLane = getNearestLaneX(pts[0].x, slotCount, W);
-          const eLane = getNearestLaneX(pts[pts.length - 1].x, slotCount, W);
-          if (sLane.col === eLane.col) return;
-          const startPt = { x: sLane.x, y: pts[0].y };
-          const endPt = { x: eLane.x, y: pts[pts.length - 1].y };
-          const leftToRight = sLane.col < eLane.col;
-          const orderedPts = leftToRight ? [startPt, ...pts, endPt] : [endPt, ...[...pts].reverse(), startPt];
-          bridges.push({
-            leftCol: Math.min(sLane.col, eLane.col),
-            rightCol: Math.max(sLane.col, eLane.col),
-            y: Math.min(startPt.y, endPt.y),
-            pts: orderedPts
-          });
+          const pts = scaleStrokePoints(s.points, W, H); if (!pts || pts.length < 2) return;
+          const sLane = getNearestLaneX(pts[0].x, slotCount, W), eLane = getNearestLaneX(pts[pts.length - 1].x, slotCount, W);
+          if (sLane.col === eLane.col) { loopsByCol[sLane.col].push(pts); return; }
+          bridges.push({ leftCol: Math.min(sLane.col, eLane.col), rightCol: Math.max(sLane.col, eLane.col), y: Math.min(pts[0].y, pts[pts.length - 1].y), pts: sLane.col < eLane.col ? pts : [...pts].reverse() });
         });
       }
       bridges.sort((a, b) => a.y - b.y);
-
       const results = [];
       for (let startCol = 0; startCol < slotCount; startCol++) {
         let curCol = startCol, curY = PAD_TOP;
         const pathPts = [{ x: PAD_X + curCol * stepX, y: PAD_TOP }];
         for (const b of bridges) {
           if (b.y < curY - 2) continue;
-          if (curCol === b.leftCol) {
-            pathPts.push({ x: PAD_X + curCol * stepX, y: b.pts[0].y }, ...b.pts);
-            curCol = b.rightCol; curY = b.pts[b.pts.length - 1].y;
-          } else if (curCol === b.rightCol) {
-            const rev = [...b.pts].reverse();
-            pathPts.push({ x: PAD_X + curCol * stepX, y: rev[0].y }, ...rev);
-            curCol = b.leftCol; curY = rev[rev.length - 1].y;
-          }
+          if (curCol === b.leftCol) { pathPts.push({ x: PAD_X + curCol * stepX, y: b.pts[0].y }, ...b.pts); curCol = b.rightCol; curY = b.pts[b.pts.length - 1].y; }
+          else if (curCol === b.rightCol) { const rev = [...b.pts].reverse(); pathPts.push({ x: PAD_X + curCol * stepX, y: rev[0].y }, ...rev); curCol = b.leftCol; curY = rev[rev.length - 1].y; }
         }
-        let x = PAD_X + curCol * stepX;
-        pathPts.push({ x, y: maskTop });
-        for (let r = 0; r < hiddenRungs.length; r++) {
-          const nextY = maskTop + (r + 1) * stepY;
-          pathPts.push({ x, y: nextY });
-          if (hiddenRungs[r].includes(curCol)) { curCol++; x = PAD_X + curCol * stepX; pathPts.push({ x, y: nextY }); }
-          else if (hiddenRungs[r].includes(curCol - 1)) { curCol--; x = PAD_X + curCol * stepX; pathPts.push({ x, y: nextY }); }
-        }
-        pathPts.push({ x, y: H - PAD_BOT });
+        loopsByCol[curCol].forEach(lp => pathPts.push(...lp));
+        pathPts.push({ x: PAD_X + curCol * stepX, y: H - PAD_BOT });
         results.push({ startCol, endCol: curCol, pts: pathPts });
       }
       return results;
     }
 
+    // ===== お絵かき =====
     const doodleCanvas = document.getElementById("doodleCanvas");
     const doodleExpandCanvas = document.getElementById("doodleExpandCanvas");
     let doodleDrawing = false, doodleCurrentPts = [], lastDoodleSync = 0;
-
     function attachDoodleEvents(canvas) {
-      canvas.addEventListener("pointerdown", (e) => {
-        doodleDrawing = true;
-        doodleCurrentPts = [getCanvasPoint(canvas, e)];
-        canvas.setPointerCapture(e.pointerId);
-      });
+      canvas.addEventListener("pointerdown", (e) => { doodleDrawing = true; doodleCurrentPts = [getCanvasPoint(canvas, e)]; canvas.setPointerCapture(e.pointerId); });
       canvas.addEventListener("pointermove", (e) => {
-        if (!doodleDrawing) return;
-        doodleCurrentPts.push(getCanvasPoint(canvas, e));
-        renderDoodleAll();
-        if (Date.now() - lastDoodleSync > 60) {
-          lastDoodleSync = Date.now();
-          set(ref(rtdb, `doodleLive/${roomId}/${userId}`), {
-            points: doodleCurrentPts, color: brushColor, size: brushSize, by: myName || "メンバー"
-          });
-        }
+        if (!doodleDrawing) return; doodleCurrentPts.push(getCanvasPoint(canvas, e)); renderDoodleAll();
+        if (Date.now() - lastDoodleSync > 60) { lastDoodleSync = Date.now(); set(ref(rtdb, `doodleLive/${roomId}/${userId}`), { points: doodleCurrentPts, color: brushColor, size: brushSize, by: myName || "メンバー" }); }
       });
       const finish = () => {
-        if (!doodleDrawing) return;
-        doodleDrawing = false;
-        remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
-        if (doodleCurrentPts.length > 1) {
-          push(doodleStrokesRef, { points: doodleCurrentPts, color: brushColor, size: brushSize, by: myName || "メンバー" });
-        }
-        doodleCurrentPts = [];
-        renderDoodleAll();
+        if (!doodleDrawing) return; doodleDrawing = false; remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
+        if (doodleCurrentPts.length > 1) push(doodleStrokesRef, { points: doodleCurrentPts, color: brushColor, size: brushSize, by: myName || "メンバー" });
+        doodleCurrentPts = []; renderDoodleAll();
       };
-      canvas.addEventListener("pointerup", finish);
-      canvas.addEventListener("pointercancel", finish);
+      canvas.addEventListener("pointerup", finish); canvas.addEventListener("pointercancel", finish);
     }
-    attachDoodleEvents(doodleCanvas);
-    attachDoodleEvents(doodleExpandCanvas);
-
+    attachDoodleEvents(doodleCanvas); attachDoodleEvents(doodleExpandCanvas);
     onValue(doodleStrokesRef, (snap) => { doodleStrokes = snap.val() || {}; renderDoodleAll(); });
     onValue(doodleLiveRef, (snap) => { doodleLive = snap.val() || {}; renderDoodleAll(); });
-
-    function getDoodleAuthors() {
-      const setNames = new Set();
-      Object.values(doodleStrokes).forEach(s => { if (s.by) setNames.add(s.by); });
-      return Array.from(setNames);
-    }
+    function getDoodleAuthors() { const s = new Set(); Object.values(doodleStrokes).forEach(v => v.by && s.add(v.by)); return [...s]; }
     function renderDoodleOn(canvas) {
-      const ctx = canvas.getContext("2d");
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const ctx = canvas.getContext("2d"); ctx.clearRect(0, 0, canvas.width, canvas.height);
       Object.values(doodleStrokes).forEach(s => drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4));
-      Object.entries(doodleLive).forEach(([uid, s]) => {
-        if (uid !== userId && s.points) {
-          drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4);
-          drawAuthorTag(ctx, s.points[s.points.length - 1], s.by);
-        }
-      });
-      if (doodleDrawing && doodleCurrentPts.length > 1) {
-        drawPolyline(ctx, doodleCurrentPts, brushColor, brushSize);
-        drawAuthorTag(ctx, doodleCurrentPts[doodleCurrentPts.length - 1], myName || "自分");
-      }
+      Object.entries(doodleLive).forEach(([uid, s]) => { if (uid !== userId && s.points) { drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4); drawAuthorTag(ctx, s.points[s.points.length - 1], s.by); } });
+      if (doodleDrawing && doodleCurrentPts.length > 1) { drawPolyline(ctx, doodleCurrentPts, brushColor, brushSize); drawAuthorTag(ctx, doodleCurrentPts[doodleCurrentPts.length - 1], myName || "自分"); }
     }
-    function renderDoodleAll() {
-      renderDoodleOn(doodleCanvas);
-      renderDoodleOn(doodleExpandCanvas);
-      const authors = getDoodleAuthors();
-      document.getElementById("doodleAuthorsNote").textContent =
-        authors.length > 0 ? `描いた人：${authors.join("、")}` : "描いた人：まだいません";
-    }
+    function renderDoodleAll() { renderDoodleOn(doodleCanvas); renderDoodleOn(doodleExpandCanvas); const authors = getDoodleAuthors(); doodleAuthorsNote.textContent = authors.length ? `描いた人：${authors.join("、")}` : "描いた人：まだいません"; }
     window.openExpandedDoodle = () => { openModal("doodleExpandModal"); renderDoodleAll(); };
-    window.clearDoodle = () => {
-      if (confirm("お絵かきボードを全消去しますか？")) { remove(doodleStrokesRef); remove(doodleLiveRef); }
-    };
-
+    window.clearDoodle = () => { if (confirm("全消去しますか？")) { remove(doodleStrokesRef); remove(doodleLiveRef); } };
     window.applyToHeader = async (side) => {
-      try {
-        const dataUrl = doodleCanvas.toDataURL("image/png");
-        const authors = getDoodleAuthors();
-        const byText = authors.length > 0 ? authors.join(", ") : (myName || "メンバー");
-        const key = side === "left" ? "headerArtLeft" : "headerArtRight";
-        await updateDoc(roomRef, { [key]: { image: dataUrl, by: byText, savedAt: Date.now() } });
-        alert(`ヘッダーの${side === "left" ? "左" : "右"}に反映しました！`);
-      } catch (e) { reportError("applyToHeader", e); }
+      const authors = getDoodleAuthors();
+      await updateDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: { image: doodleCanvas.toDataURL("image/png"), by: authors.join(", ") || myName || "メンバー", savedAt: Date.now() } });
+      alert("ヘッダーに反映しました！");
     };
-    window.triggerHeaderUpload = (side) => {
-      pendingHeaderUploadSide = side;
-      const inp = document.getElementById("headerImageInput");
-      inp.value = "";
-      inp.click();
-    };
-    document.getElementById("headerImageInput").addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+    window.triggerHeaderUpload = (side) => { pendingHeaderUploadSide = side; headerImageInput.value = ""; headerImageInput.click(); };
+    headerImageInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = async () => {
-          try {
-            const maxW = 320;
-            const scale = img.width > maxW ? (maxW / img.width) : 1;
-            const c = document.createElement("canvas");
-            c.width = Math.round(img.width * scale);
-            c.height = Math.round(img.height * scale);
-            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-            const dataUrl = c.toDataURL("image/png");
-            const key = pendingHeaderUploadSide === "left" ? "headerArtLeft" : "headerArtRight";
-            await updateDoc(roomRef, { [key]: { image: dataUrl, by: myName || "メンバー", savedAt: Date.now() } });
-            alert(`画像をヘッダーの${pendingHeaderUploadSide === "left" ? "左" : "右"}にアップロードしました！`);
-          } catch (err) { reportError("headerImageUpload", err); }
+          const maxW = 320, scale = img.width > maxW ? maxW / img.width : 1;
+          const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          await updateDoc(roomRef, { [pendingHeaderUploadSide === "left" ? "headerArtLeft" : "headerArtRight"]: { image: c.toDataURL("image/png"), by: myName || "メンバー", savedAt: Date.now() } });
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     });
-    window.clearHeaderArtSlot = async (side) => {
-      try {
-        if (!confirm(`ヘッダーの${side === "left" ? "左" : "右"}のアートを外しますか？`)) return;
-        const key = side === "left" ? "headerArtLeft" : "headerArtRight";
-        await updateDoc(roomRef, { [key]: null });
-      } catch (e) { reportError("clearHeaderArtSlot", e); }
-    };
+    window.clearHeaderArtSlot = async (side) => { if (confirm("外しますか？")) await updateDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: null }); };
     function renderHeaderSlot(elId, art, side) {
       const el = document.getElementById(elId);
-      if (art && art.image) {
-        el.innerHTML = `<div class="header-art-box">
-          <img class="header-art-img" src="${art.image}" alt="Header Art">
-          <div class="header-art-meta">Art By: ${escapeHtml(art.by || "メンバー")}</div>
-          <button class="header-art-del" onclick="clearHeaderArtSlot('${side}')">外す</button>
-        </div>`;
-      } else { el.innerHTML = ""; }
+      el.innerHTML = art && art.image ? `<div class="header-art-box"><img class="header-art-img" src="${art.image}" alt="Art"><div class="header-art-meta">Art By: ${escapeHtml(art.by || "メンバー")}</div><button class="header-art-del" onclick="clearHeaderArtSlot('${side}')">外す</button></div>` : "";
     }
-    window.submitFeatureRequest = async () => {
-      try {
-        const inp = document.getElementById("requestTextInput");
-        const text = inp.value.trim();
-        if (!text) return;
-        inp.value = "";
-        await addDoc(requestColRef, { text, by: myName || "匿名", createdAt: Date.now() });
-      } catch (e) { reportError("submitFeatureRequest", e); }
-    };
-    window.deleteFeatureRequest = async (docId) => {
-      try {
-        if (!confirm("この要望を削除しますか？")) return;
-        await deleteDoc(doc(db, "rooms", roomId, "featureRequests", docId));
-      } catch (e) { reportError("deleteFeatureRequest", e); }
-    };
+
+    // ===== 要望・画廊 =====
+    window.submitFeatureRequest = async () => { const text = requestTextInput.value.trim(); if (!text) return; requestTextInput.value = ""; await addDoc(requestColRef, { text, by: myName || "匿名", createdAt: Date.now() }); };
+    window.deleteFeatureRequest = async (id) => { if (confirm("削除しますか？")) await deleteDoc(doc(db, "rooms", roomId, "featureRequests", id)); };
     onSnapshot(query(requestColRef, orderBy("createdAt", "desc")), (snap) => {
-      const el = document.getElementById("requestList");
-      if (snap.empty) { el.innerHTML = `<span class="status-note">まだ要望はありません。</span>`; return; }
-      el.innerHTML = snap.docs.map(d => {
-        const v = d.data();
-        const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
-        return `<div class="req-item">
-          <div class="req-text">${escapeHtml(v.text || "")}</div>
-          <div class="req-meta">
-            <span>投稿: ${escapeHtml(v.by || "匿名")} / ${dt}</span>
-            <button class="header-art-del" onclick="deleteFeatureRequest('${d.id}')">削除</button>
-          </div>
-        </div>`;
+      requestList.innerHTML = snap.empty ? `<span class="status-note">まだ要望はありません。</span>` : snap.docs.map(d => {
+        const v = d.data(); const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
+        return `<div class="req-item"><div class="req-text">${escapeHtml(v.text || "")}</div><div class="req-meta"><span>${escapeHtml(v.by || "匿名")} / ${dt}</span><button class="header-art-del" onclick="deleteFeatureRequest('${d.id}')">削除</button></div></div>`;
       }).join("");
-    }, (e) => reportError("requestSnapshot", e));
-
-    window.saveToGallery = async () => {
-      try {
-        const dataUrl = doodleCanvas.toDataURL("image/png");
-        const authors = getDoodleAuthors();
-        const byText = authors.length > 0 ? authors.join(", ") : (myName || "メンバー");
-        await addDoc(galleryColRef, { image: dataUrl, by: byText, createdAt: Date.now() });
-        alert("画廊に保存しました！");
-      } catch (e) { reportError("saveToGallery", e); }
-    };
-    window.deleteGalleryItem = async (docId) => {
-      try {
-        if (!confirm("この作品を画廊から削除しますか？")) return;
-        await deleteDoc(doc(db, "rooms", roomId, "gallery", docId));
-      } catch (e) { reportError("deleteGalleryItem", e); }
-    };
+    });
+    window.saveToGallery = async () => { const authors = getDoodleAuthors(); await addDoc(galleryColRef, { image: doodleCanvas.toDataURL("image/png"), by: authors.join(", ") || myName || "メンバー", createdAt: Date.now() }); alert("画廊に保存しました！"); };
+    window.deleteGalleryItem = async (id) => { if (confirm("削除しますか？")) await deleteDoc(doc(db, "rooms", roomId, "gallery", id)); };
     onSnapshot(query(galleryColRef, orderBy("createdAt", "desc")), (snap) => {
-      const grid = document.getElementById("galleryGrid");
-      if (snap.empty) { grid.innerHTML = `<span class="status-note">まだ保存された作品はありません。</span>`; return; }
-      grid.innerHTML = snap.docs.map(d => {
-        const v = d.data();
-        const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
-        return `<div class="gallery-item">
-          <img src="${v.image}" alt="Art">
-          <div class="gallery-meta">Art By: ${escapeHtml(v.by || "メンバー")}<br>${dt}</div>
-          <div class="row">
-            <a href="${v.image}" download="requiem-art-${d.id}.png" style="flex:1; text-decoration:none;">
-              <button class="btn-primary" style="width:100%; padding:6px; font-size:11px;">保存</button>
-            </a>
-            <button class="btn-reset" style="width:auto; margin-top:0; padding:6px 8px; font-size:11px;" onclick="deleteGalleryItem('${d.id}')">削除</button>
-          </div>
-        </div>`;
+      galleryGrid.innerHTML = snap.empty ? `<span class="status-note">作品はありません。</span>` : snap.docs.map(d => {
+        const v = d.data(); const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
+        return `<div class="gallery-item"><img src="${v.image}" alt="Art"><div class="gallery-meta">${escapeHtml(v.by || "メンバー")}<br>${dt}</div><div class="row"><a href="${v.image}" download="requiem-${d.id}.png" style="flex:1;text-decoration:none;"><button class="btn-primary" style="width:100%;padding:6px;font-size:11px;">保存</button></a><button class="btn-reset" style="width:auto;margin-top:0;padding:6px 8px;font-size:11px;" onclick="deleteGalleryItem('${d.id}')">削除</button></div></div>`;
       }).join("");
-    }, (e) => reportError("gallerySnapshot", e));
+    });
 
+    // ===== ルーム監視 ＆ 全画面ステージ =====
     onSnapshot(roomRef, (docSnap) => {
       if (!docSnap.exists()) {
         setDoc(roomRef, {
           mode: "random", status: "idle", teamCount: 2, amidaSlotCount: 4,
-          excluded: [], manualMembers: [], teams: null, poll: null, roles: [...DEFAULT_ROLES]
+          excluded: [], manualMembers: [], teams: null, poll: null,
+          roles: [...DEFAULT_ROLES], danmakuPresets: [...DEFAULT_GAYA_PRESETS],
+          activityPresets: [...DEFAULT_ACTIVITY_PRESETS], mkCandidates: [...DEFAULT_ACTIVITY_PRESETS], mkPick: null
         });
         return;
       }
       roomData = docSnap.data();
       const mode = roomData.mode || "random";
-
       renderHeaderSlot("headerArtLeftSlot", roomData.headerArtLeft, "left");
       renderHeaderSlot("headerArtRightSlot", roomData.headerArtRight, "right");
-      renderPoll();
-      renderRoleEditor();
+      renderPoll(); renderRoleEditor(); renderGayaPresets(); renderActivityPresets(); renderMarioKartBoard();
 
-      document.getElementById("tabRandom").classList.toggle("active", mode === "random");
-      document.getElementById("tabAmida").classList.toggle("active", mode === "amida");
-      document.getElementById("hostRandomArea").classList.toggle("hidden", mode !== "random");
-      document.getElementById("hostAmidaArea").classList.toggle("hidden", mode !== "amida");
-      document.getElementById("amidaPanel").classList.toggle("hidden", mode !== "amida");
-      if (document.activeElement.id !== "teamCount") document.getElementById("teamCount").value = roomData.teamCount || 2;
-      if (document.activeElement.id !== "amidaSlotCount") document.getElementById("amidaSlotCount").value = roomData.amidaSlotCount || 4;
+      tabRandom.classList.toggle("active", mode === "random");
+      tabAmida.classList.toggle("active", mode === "amida");
+      hostRandomArea.classList.toggle("hidden", mode !== "random");
+      hostAmidaArea.classList.toggle("hidden", mode !== "amida");
+      amidaPanel.classList.toggle("hidden", mode !== "amida");
+      if (document.activeElement.id !== "teamCount") teamCount.value = roomData.teamCount || 2;
+      if (document.activeElement.id !== "amidaSlotCount") amidaSlotCount.value = roomData.amidaSlotCount || 4;
 
       renderViewerList(); renderManualMembers(); renderAmidaSlots();
 
-      if (roomData.status === "shuffling") playShuffleAnimation(roomData.pool || []);
-      else if ((roomData.status === "amida_run" || roomData.status === "done") && mode === "amida" && roomData.amidaData) {
-        stopShuffleAnimation();
-        drawFinalAmida(roomData.amidaData);
-        if (roomData.status === "done" && roomData.teams) renderTeams(roomData.teams);
+      const startedNow = (roomData.status === "shuffling" && prevRoomStatus !== "shuffling") || (roomData.status === "amida_run" && prevRoomStatus !== "amida_run");
+      if (startedNow) { openModal("stageOverlayModal"); (mode === "amida" ? amidaPanel : teamResultCard).scrollIntoView({ behavior: "smooth", block: "center" }); }
+      prevRoomStatus = roomData.status;
+
+      if (roomData.status === "shuffling") {
+        stageAmidaCanvas.classList.add("hidden"); stageOverlayTitle.textContent = "RANDOM ORGANIZING..."; playShuffleAnimation(roomData.pool || []);
+      } else if ((roomData.status === "amida_run" || roomData.status === "done") && mode === "amida" && roomData.amidaData) {
+        stopShuffleAnimation(); stageAmidaCanvas.classList.remove("hidden"); stageOverlayTitle.textContent = "AMIDA RUN"; drawFinalAmida(roomData.amidaData);
+        if (roomData.status === "done" && roomData.teams) renderTeams(roomData.teams); else stageTeamResult.innerHTML = "";
       } else if (roomData.status === "done" && roomData.teams) {
-        stopShuffleAnimation(); renderTeams(roomData.teams);
+        stopShuffleAnimation(); stageAmidaCanvas.classList.add("hidden"); stageOverlayTitle.textContent = "TEAM ASSIGNMENT"; renderTeams(roomData.teams);
       } else {
-        stopShuffleAnimation(); drawAmidaPreview();
-        document.getElementById("teamResult").innerHTML = `<span class="status-note">代表者が開始するまでお待ちください...</span>`;
+        stopShuffleAnimation(); closeModal("stageOverlayModal"); stageAmidaCanvas.classList.add("hidden"); stageTeamResult.innerHTML = "";
+        drawAmidaPreview(); teamResult.innerHTML = `<span class="status-note">代表者が開始するまでお待ちください...</span>`;
       }
     }, (e) => reportError("roomSnapshot", e));
 
-    window.startRandomShuffle = async () => {
-      try {
-        const excluded = roomData.excluded || [];
-        const activeOnline = currentViewers.filter(v => !excluded.includes(v.userId)).map(v => v.name);
-        const manual = roomData.manualMembers || [];
-        const pool = [...activeOnline, ...manual];
-        if (pool.length < 2) { alert("対象メンバーが2人以上になるようにしてください。"); return; }
-        const count = Math.max(2, parseInt(document.getElementById("teamCount").value) || 2);
-        if (count > pool.length) { alert("チーム数がメンバー数を超えています。"); return; }
+    function buildBalancedGoals(slotCount, teamCountVal) {
+      const goals = [];
+      for (let i = 0; i < slotCount; i++) goals.push(`TEAM ${(i % teamCountVal) + 1}`);
+      for (let i = goals.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [goals[i], goals[j]] = [goals[j], goals[i]]; }
+      return goals;
+    }
 
-        await updateDoc(roomRef, { status: "shuffling", pool, teams: null });
-        const shuffled = [...pool];
-        for (let i = shuffled.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        const teamsObj = {};
-        for (let i = 0; i < count; i++) teamsObj[`TEAM ${i + 1}`] = [];
-        shuffled.forEach((m, idx) => teamsObj[`TEAM ${(idx % count) + 1}`].push(m));
-        setTimeout(async () => {
-          try { await updateDoc(roomRef, { status: "done", teams: teamsObj, updatedAt: Date.now() }); }
-          catch (e) { reportError("startRandomShuffle.finish", e); }
-        }, 2000);
-      } catch (e) { reportError("startRandomShuffle", e); }
+    window.startRandomShuffle = async () => {
+      const excluded = roomData.excluded || [];
+      const pool = [...currentViewers.filter(v => !excluded.includes(v.userId)).map(v => v.name), ...(roomData.manualMembers || [])];
+      if (pool.length < 2) { alert("対象メンバーが2人以上必要です。"); return; }
+      const count = Math.max(2, parseInt(teamCount.value) || 2);
+      if (count > pool.length) { alert("チーム数がメンバー数を超えています。"); return; }
+      await updateDoc(roomRef, { status: "shuffling", pool, teams: null });
+      const shuffled = [...pool];
+      for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+      const teamsObj = {}; for (let i = 0; i < count; i++) teamsObj[`TEAM ${i + 1}`] = [];
+      shuffled.forEach((m, idx) => teamsObj[`TEAM ${(idx % count) + 1}`].push(m));
+      setTimeout(() => updateDoc(roomRef, { status: "done", teams: teamsObj, updatedAt: Date.now() }), 2000);
     };
 
     window.startAmida = async () => {
-      try {
-        const slotCount = roomData.amidaSlotCount || 4;
-        const teamCount = roomData.teamCount || 2;
-        const participants = [];
-        for (let i = 0; i < slotCount; i++) {
-          if (amidaSlots[i]) participants.push({ idx: i, name: amidaSlots[i].name });
-        }
-        if (participants.length < 2) { alert("あみだくじに2人以上参加してから開始してください。"); return; }
-
-        const hiddenRungs = [];
-        for (let r = 0; r < 5; r++) {
-          const rowRungs = []; let c = 0;
-          while (c < slotCount - 1) {
-            if (Math.random() < 0.55) { rowRungs.push(c); c += 2; } else c += 1;
-          }
-          hiddenRungs.push(rowRungs);
-        }
-
-        const goals = [];
-        for (let i = 0; i < slotCount; i++) goals.push(`TEAM ${(i % teamCount) + 1}`);
-        for (let i = goals.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [goals[i], goals[j]] = [goals[j], goals[i]];
-        }
-
-        const strokeCount = Object.keys(amidaStrokes || {}).length;
-        const animDuration = Math.min(12000, 4500 + strokeCount * 450);
-
-        await updateDoc(roomRef, {
-          status: "amida_run",
-          amidaData: {
-            slotCount,
-            hiddenRungsJson: JSON.stringify(hiddenRungs),
-            goals,
-            slots: amidaSlots,
-            strokes: amidaStrokes,
-            animDuration
-          },
-          teams: null
-        });
-
-        const computed = buildAmidaPaths(slotCount, amidaStrokes, hiddenRungs, amidaCanvas.width, amidaCanvas.height);
-        const teamsObj = {};
-        for (let i = 0; i < teamCount; i++) teamsObj[`TEAM ${i + 1}`] = [];
-        participants.forEach(p => {
-          const route = computed.find(r => r.startCol === p.idx);
-          const endCol = route ? route.endCol : p.idx;
-          teamsObj[goals[endCol]].push(p.name);
-        });
-
-        setTimeout(async () => {
-          try { await updateDoc(roomRef, { status: "done", teams: teamsObj }); }
-          catch (e) { reportError("startAmida.finish", e); }
-        }, animDuration + 600);
-      } catch (e) { reportError("startAmida", e); }
+      const slotCount = roomData.amidaSlotCount || 4, teamCountVal = roomData.teamCount || 2;
+      const participants = []; for (let i = 0; i < slotCount; i++) if (amidaSlots[i]) participants.push({ idx: i, name: amidaSlots[i].name });
+      if (participants.length < 2) { alert("2人以上参加してください。"); return; }
+      const goals = buildBalancedGoals(slotCount, teamCountVal);
+      const animDuration = Math.min(12000, 4200 + Object.keys(amidaStrokes || {}).length * 400);
+      await updateDoc(roomRef, { status: "amida_run", amidaData: { slotCount, goals, slots: amidaSlots, strokes: amidaStrokes, animDuration }, teams: null });
+      const computed = buildAmidaPaths(slotCount, amidaStrokes, stageAmidaCanvas.width, stageAmidaCanvas.height);
+      const teamsObj = {}; for (let i = 0; i < teamCountVal; i++) teamsObj[`TEAM ${i + 1}`] = [];
+      participants.forEach(p => { const route = computed.find(r => r.startCol === p.idx); teamsObj[goals[route ? route.endCol : p.idx]].push(p.name); });
+      setTimeout(() => updateDoc(roomRef, { status: "done", teams: teamsObj }), animDuration + 600);
     };
 
     function drawFinalAmida(data) {
-      try {
-        if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
-        const ctx = amidaCanvas.getContext("2d");
-        const W = amidaCanvas.width, H = amidaCanvas.height;
-        const { slotCount, hiddenRungsJson, goals, slots, strokes } = data;
-        const hiddenRungs = JSON.parse(hiddenRungsJson || "[]");
-        const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
-        const maskTop = H * 0.52;
-        const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
-
-        const computed = buildAmidaPaths(slotCount, strokes, hiddenRungs, W, H);
-        const paths = [];
-        let pIdx = 0;
+      if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
+      const ctx = stageAmidaCanvas.getContext("2d"), W = stageAmidaCanvas.width, H = stageAmidaCanvas.height;
+      const { slotCount, goals, slots, strokes } = data;
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const computed = buildAmidaPaths(slotCount, strokes, W, H), paths = [];
+      let pIdx = 0;
+      for (let c = 0; c < slotCount; c++) {
+        if (!slots[c]) continue;
+        const color = TEAM_COLORS[pIdx++ % TEAM_COLORS.length];
+        const pts = (computed.find(r => r.startCol === c) || {}).pts || [{ x: PAD_X + c * stepX, y: PAD_TOP }, { x: PAD_X + c * stepX, y: H - PAD_BOT }];
+        const cumDist = [0]; let totalDist = 0;
+        for (let i = 1; i < pts.length; i++) { totalDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); cumDist.push(totalDist); }
+        paths.push({ name: slots[c].name.slice(0, 6), color, pts, cumDist, totalDist });
+      }
+      function drawFrame(progress) {
+        ctx.clearRect(0, 0, W, H); ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
         for (let c = 0; c < slotCount; c++) {
-          if (!slots[c]) continue;
-          const color = TEAM_COLORS[pIdx % TEAM_COLORS.length];
-          const route = computed.find(r => r.startCol === c);
-          const pts = route ? route.pts : [{ x: PAD_X + c * stepX, y: PAD_TOP }, { x: PAD_X + c * stepX, y: H - PAD_BOT }];
-          const cumDist = [0]; let totalDist = 0;
-          for (let i = 1; i < pts.length; i++) {
-            totalDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-            cumDist.push(totalDist);
-          }
-          paths.push({ name: slots[c].name.slice(0, 6), color, pts, cumDist, totalDist });
-          pIdx++;
+          const x = PAD_X + c * stepX; ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
+          ctx.fillStyle = slots[c] ? "#fff" : "#555"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
+          ctx.fillStyle = "#f2a900"; ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
         }
-
-        function drawFrame(progress) {
-          ctx.clearRect(0, 0, W, H);
-          ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
-          for (let c = 0; c < slotCount; c++) {
-            const x = PAD_X + c * stepX;
-            ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
-            ctx.fillStyle = slots[c] ? "#fff" : "#555";
-            ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-            ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
-            ctx.fillStyle = "#f2a900";
-            ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
+        if (strokes) Object.values(strokes).forEach(s => drawPolyline(ctx, scaleStrokePoints(s.points, W, H), "rgba(242,169,0,0.45)", 2));
+        paths.forEach(p => {
+          const target = p.totalDist * progress; ctx.strokeStyle = p.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.pts[0].x, p.pts[0].y);
+          let hx = p.pts[0].x, hy = p.pts[0].y;
+          for (let i = 1; i < p.pts.length; i++) {
+            if (p.cumDist[i] <= target) { ctx.lineTo(p.pts[i].x, p.pts[i].y); hx = p.pts[i].x; hy = p.pts[i].y; }
+            else { const seg = p.cumDist[i] - p.cumDist[i - 1], ratio = seg > 0 ? (target - p.cumDist[i - 1]) / seg : 0; hx = p.pts[i - 1].x + (p.pts[i].x - p.pts[i - 1].x) * ratio; hy = p.pts[i - 1].y + (p.pts[i].y - p.pts[i - 1].y) * ratio; ctx.lineTo(hx, hy); break; }
           }
-          if (strokes) Object.values(strokes).forEach(s => drawPolyline(ctx, s.points, "rgba(242,169,0,0.4)", 2));
-          ctx.strokeStyle = "#607d8b"; ctx.lineWidth = 2;
-          for (let r = 0; r < hiddenRungs.length; r++) {
-            const y = maskTop + (r + 1) * stepY;
-            hiddenRungs[r].forEach(c => {
-              ctx.beginPath(); ctx.moveTo(PAD_X + c * stepX, y); ctx.lineTo(PAD_X + (c + 1) * stepX, y); ctx.stroke();
-            });
-          }
-
-          paths.forEach(p => {
-            const targetDist = p.totalDist * progress;
-            ctx.strokeStyle = p.color; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(p.pts[0].x, p.pts[0].y);
-            let headX = p.pts[0].x, headY = p.pts[0].y;
-            for (let i = 1; i < p.pts.length; i++) {
-              if (p.cumDist[i] <= targetDist) {
-                ctx.lineTo(p.pts[i].x, p.pts[i].y);
-                headX = p.pts[i].x; headY = p.pts[i].y;
-              } else {
-                const segDist = p.cumDist[i] - p.cumDist[i - 1];
-                const ratio = segDist > 0 ? (targetDist - p.cumDist[i - 1]) / segDist : 0;
-                headX = p.pts[i - 1].x + (p.pts[i].x - p.pts[i - 1].x) * ratio;
-                headY = p.pts[i - 1].y + (p.pts[i].y - p.pts[i - 1].y) * ratio;
-                ctx.lineTo(headX, headY);
-                break;
-              }
-            }
-            ctx.stroke();
-
-            ctx.save();
-            ctx.font = "bold 10px sans-serif";
-            const tw = ctx.measureText(p.name).width;
-            ctx.fillStyle = p.color;
-            ctx.fillRect(headX - tw / 2 - 4, headY - 8, tw + 8, 16);
-            ctx.fillStyle = "#000";
-            ctx.textAlign = "center"; ctx.textBaseline = "middle";
-            ctx.fillText(p.name, headX, headY);
-            ctx.restore();
-          });
-        }
-
-        if (roomData.status === "amida_run") {
-          const duration = data.animDuration || 4500;
-          const startTime = performance.now();
-          function step(now) {
-            const progress = Math.min(1, (now - startTime) / duration);
-            drawFrame(progress);
-            if (progress < 1 && roomData.status === "amida_run") amidaAnimFrame = requestAnimationFrame(step);
-            else amidaAnimFrame = null;
-          }
-          amidaAnimFrame = requestAnimationFrame(step);
-        } else { drawFrame(1); }
-      } catch (e) { reportError("drawFinalAmida", e); }
+          ctx.stroke(); ctx.save(); ctx.font = "bold 10px sans-serif"; const tw = ctx.measureText(p.name).width;
+          ctx.fillStyle = p.color; ctx.fillRect(hx - tw / 2 - 4, hy - 8, tw + 8, 16);
+          ctx.fillStyle = "#000"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(p.name, hx, hy); ctx.restore();
+        });
+      }
+      if (roomData.status === "amida_run") {
+        const dur = data.animDuration || 4200, start = performance.now();
+        const step = (now) => { const p = Math.min(1, (now - start) / dur); drawFrame(p); if (p < 1 && roomData.status === "amida_run") amidaAnimFrame = requestAnimationFrame(step); };
+        amidaAnimFrame = requestAnimationFrame(step);
+      } else drawFrame(1);
     }
 
     function playShuffleAnimation(pool) {
       stopShuffleAnimation();
-      document.getElementById("teamResult").innerHTML = `
-        <div class="shuffling-box">
-          <div class="shuffling-label">ORGANIZING TEAMS...</div>
-          <div class="shuffling-name" id="slotName">-</div>
-        </div>`;
+      const html = `<div class="shuffling-box"><div class="shuffling-label">ORGANIZING TEAMS...</div><div class="shuffling-name" id="slotName">-</div></div>`;
+      teamResult.innerHTML = html; stageTeamResult.innerHTML = html;
       const names = pool.length ? pool : ["???"];
-      shuffleTimer = setInterval(() => {
-        const el = document.getElementById("slotName");
-        if (el) el.textContent = names[Math.floor(Math.random() * names.length)];
-      }, 65);
+      shuffleTimer = setInterval(() => { const pick = names[Math.floor(Math.random() * names.length)]; document.querySelectorAll("#slotName").forEach(el => el.textContent = pick); }, 65);
     }
     function stopShuffleAnimation() { if (shuffleTimer) { clearInterval(shuffleTimer); shuffleTimer = null; } }
+
     function renderTeams(teamsObj) {
       const entries = Object.entries(teamsObj).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
-      document.getElementById("teamResult").innerHTML = `<div class="team-grid">` +
-        entries.map(([name, members], idx) => `
-          <div class="team-card" style="--team-color:${TEAM_COLORS[idx % TEAM_COLORS.length]}">
-            <div class="team-header"><span>${escapeHtml(name)}</span><span>${members.length}</span></div>
-            ${members.map(m => `<div class="team-member">${escapeHtml(m)}</div>`).join("")}
-          </div>`).join("") + `</div>`;
+      const myTeamEntry = entries.find(([, members]) => myName && members.includes(myName));
+      const bannerHtml = myName ? `<div class="my-team-banner">あなたは <span>${escapeHtml(myTeamEntry ? myTeamEntry[0] : "対象外")}</span> になりました！</div>` : "";
+      const gridHtml = `<div class="team-grid">` + entries.map(([name, members], idx) => {
+        const isMineTeam = myTeamEntry && myTeamEntry[0] === name;
+        return `<div class="team-card ${isMineTeam ? "is-mine" : ""}" style="--team-color:${TEAM_COLORS[idx % TEAM_COLORS.length]}">
+          <div class="team-header"><span>${escapeHtml(name)}</span><span>${members.length}</span></div>
+          ${members.map(m => `<div class="team-member ${myName && m === myName ? "mine" : ""}">${escapeHtml(m)}</div>`).join("")}
+        </div>`;
+      }).join("") + `</div>`;
+      teamResult.innerHTML = bannerHtml + gridHtml; stageTeamResult.innerHTML = bannerHtml + gridHtml;
     }
-    window.resetResults = async () => {
-      try {
-        if (!confirm("結果をリセットしますか？")) return;
-        await updateDoc(roomRef, { status: "idle", teams: null, amidaData: null });
-      } catch (e) { reportError("resetResults", e); }
-    };
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
+
+    window.resetResults = async () => { if (confirm("結果をリセットしますか？")) await updateDoc(roomRef, { status: "idle", teams: null, amidaData: null }); };
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
   </script>
 </body>
