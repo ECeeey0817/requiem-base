@@ -635,6 +635,7 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
+          <li>あみだくじで斜め線を引いた際に同じゴールへ合流してしまう不具合を修正（接続高さを中心Yに統一）</li>
           <li>あみだくじの横線確定時に始点・終点が左端へ飛ぶ／ズレる不具合を修正</li>
           <li>Match Shuffle・投票締め切り時の結果コメントをHOSTのみ送信に変更（人数分の重複を防止）</li>
           <li>各セクションタイトルに日本語の説明（カッコ書き）を追加（08は「落書きコーナー」）</li>
@@ -1324,7 +1325,48 @@
     window.leaveAmidaSlot = () => Object.entries(amidaSlots).forEach(([k, v]) => { if (v && v.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${k}`)); });
     window.resetAmidaAll = () => { if (confirm("あみだの枠と線をリセットしますか？")) { remove(amidaSlotsRef); remove(amidaStrokesRef); remove(amidaLiveRef); } };
     window.openExpandedAmida = () => { openModal("amidaExpandModal"); requestAnimationFrame(() => { syncFullscreenCanvasSize(amidaExpandCanvas); drawAmidaPreviewOn(amidaExpandCanvas); }); };
-    function buildAmidaPaths(slotCount, strokes, W, H) { const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0, bridges = [], loopsByCol = Array.from({ length: slotCount }, () => []); if (strokes) Object.values(strokes).forEach(s => { const pts = scaleStrokePoints(s.points, W, H); if (!pts || pts.length < 2) return; const sLane = getNearestLaneX(pts[0].x, slotCount, W), eLane = getNearestLaneX(pts[pts.length - 1].x, slotCount, W); if (sLane.col === eLane.col) { loopsByCol[sLane.col].push(pts); return; } bridges.push({ leftCol: Math.min(sLane.col, eLane.col), rightCol: Math.max(sLane.col, eLane.col), y: Math.min(pts[0].y, pts[pts.length - 1].y), pts: sLane.col < eLane.col ? pts : [...pts].reverse() }); }); bridges.sort((a, b) => a.y - b.y); const results = []; for (let startCol = 0; startCol < slotCount; startCol++) { let curCol = startCol, curY = PAD_TOP; const pathPts = [{ x: PAD_X + curCol * stepX, y: PAD_TOP }]; for (const b of bridges) { if (b.y < curY - 2) continue; if (curCol === b.leftCol) { pathPts.push({ x: PAD_X + curCol * stepX, y: b.pts[0].y }, ...b.pts); curCol = b.rightCol; curY = b.pts[b.pts.length - 1].y; } else if (curCol === b.rightCol) { const rev = [...b.pts].reverse(); pathPts.push({ x: PAD_X + curCol * stepX, y: rev[0].y }, ...rev); curCol = b.leftCol; curY = rev[rev.length - 1].y; } } loopsByCol[curCol].forEach(lp => pathPts.push(...lp)); pathPts.push({ x: PAD_X + curCol * stepX, y: H - PAD_BOT }); results.push({ startCol, endCol: curCol, pts: pathPts }); } return results; }
+    function buildAmidaPaths(slotCount, strokes, W, H) {
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const bridges = [];
+      const loopsByCol = Array.from({ length: slotCount }, () => []);
+      if (strokes) Object.values(strokes).forEach(s => {
+        const pts = scaleStrokePoints(s.points, W, H);
+        if (!pts || pts.length < 2) return;
+        const sLane = getNearestLaneX(pts[0].x, slotCount, W);
+        const eLane = getNearestLaneX(pts[pts.length - 1].x, slotCount, W);
+        if (sLane.col === eLane.col) { loopsByCol[sLane.col].push(pts); return; }
+        const midY = (pts[0].y + pts[pts.length - 1].y) / 2;
+        bridges.push({
+          leftCol: Math.min(sLane.col, eLane.col),
+          rightCol: Math.max(sLane.col, eLane.col),
+          y: midY,
+          pts: sLane.col < eLane.col ? pts : [...pts].reverse()
+        });
+      });
+      bridges.sort((a, b) => a.y - b.y);
+      const results = [];
+      for (let startCol = 0; startCol < slotCount; startCol++) {
+        let curCol = startCol, curY = PAD_TOP;
+        const pathPts = [{ x: PAD_X + curCol * stepX, y: PAD_TOP }];
+        for (const b of bridges) {
+          if (b.y < curY - 2) continue;
+          if (curCol === b.leftCol) {
+            pathPts.push({ x: PAD_X + curCol * stepX, y: b.pts[0].y }, ...b.pts);
+            curCol = b.rightCol;
+            curY = b.y;
+          } else if (curCol === b.rightCol) {
+            const rev = [...b.pts].reverse();
+            pathPts.push({ x: PAD_X + curCol * stepX, y: rev[0].y }, ...rev);
+            curCol = b.leftCol;
+            curY = b.y;
+          }
+        }
+        loopsByCol[curCol].forEach(lp => pathPts.push(...lp));
+        pathPts.push({ x: PAD_X + curCol * stepX, y: H - PAD_BOT });
+        results.push({ startCol, endCol: curCol, pts: pathPts });
+      }
+      return results;
+    }
 
     window.submitFeatureRequest = async () => { const text = requestTextInput.value.trim(); if (!text) return; requestTextInput.value = ""; await addDoc(requestColRef, { text, by: myName || "匿名", createdAt: Date.now() }); };
     window.deleteFeatureRequest = async (id) => { if (confirm("削除しますか？")) await deleteDoc(doc(db, "rooms", roomId, "featureRequests", id)); };
