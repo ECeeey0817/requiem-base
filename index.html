@@ -69,11 +69,12 @@
       to { transform: translateX(calc(-100vw - 120%)); }
     }
     @keyframes danmakuCustomMove {
-      0% { transform: translateX(0) translateY(0); }
-      25% { transform: translateX(calc(-25vw - 20%)) translateY(-9px); }
-      50% { transform: translateX(calc(-50vw - 45%)) translateY(7px); }
-      75% { transform: translateX(calc(-75vw - 75%)) translateY(-6px); }
-      100% { transform: translateX(calc(-100vw - 120%)) translateY(0); }
+      0%   { transform: translateX(0) translateY(0) rotate(0deg); }
+      15%  { transform: translateX(calc(-15vw - 10%)) translateY(-26px) rotate(-2deg); }
+      35%  { transform: translateX(calc(-35vw - 30%)) translateY(24px) rotate(2deg); }
+      55%  { transform: translateX(calc(-55vw - 50%)) translateY(-28px) rotate(-2deg); }
+      75%  { transform: translateX(calc(-75vw - 75%)) translateY(22px) rotate(1.5deg); }
+      100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
     }
 
     /* 下部固定ガヤ＆コメントバー */
@@ -570,11 +571,6 @@
         <button class="btn-primary" style="flex:1;" onclick="applyToHeader('right')">落書きをヘッダー右に</button>
       </div>
       <div class="row" style="margin-top: 8px;">
-        <button class="btn-sub" style="flex:1; margin-top:0; color:#f2a900; border-color:rgba(242,169,0,0.4);" onclick="triggerHeaderUpload('left')">画像をヘッダー左にUP</button>
-        <button class="btn-sub" style="flex:1; margin-top:0; color:#f2a900; border-color:rgba(242,169,0,0.4);" onclick="triggerHeaderUpload('right')">画像をヘッダー右にUP</button>
-        <input type="file" id="headerImageInput" accept="image/*" class="hidden">
-      </div>
-      <div class="row" style="margin-top: 8px;">
         <button class="btn-sub" style="flex:1; margin-top:0; color:#fff; border-color:#546e7a;" onclick="saveToGallery()">画廊に保存</button>
         <button class="btn-reset" style="flex:1; margin-top:0;" onclick="clearDoodle()">全消去</button>
       </div>
@@ -598,7 +594,7 @@
       <div class="gaya-dock-body">
         <div id="gayaScrollList" class="gaya-scroll"></div>
         <div class="row" style="gap:6px;">
-          <input type="text" id="danmakuInput" placeholder="目立つコメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
+          <input type="text" id="danmakuInput" placeholder="フリーコメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
           <button class="btn-primary" style="padding:8px 14px;" onclick="sendCustomDanmaku()">流す</button>
         </div>
       </div>
@@ -725,33 +721,11 @@
         <div class="log-ver">v1.2.4β</div>
         <ul>
           <li>投票の締め切り機能と結果弾幕を追加</li>
-          <li>フリー入力コメントの強調表示に対応</li>
+          <li>フリーコメントの波打ち演出を強化</li>
           <li>通り名ガチャを1日1回制限・当日ロックに変更</li>
           <li>お絵かき・ロゴ装飾に Undo を追加</li>
           <li>拡大表示を閉じたときの比率崩れを修正</li>
           <li>ヘッダ画像の拡大と枠外メタ表示に対応</li>
-        </ul>
-      </div>
-      <div class="log-entry">
-        <div class="log-ver">v1.2.3β</div>
-        <ul>
-          <li>お絵かき・ロゴ装飾に12色パレットと消しゴムを追加</li>
-          <li>ロゴ装飾の拡大表示に対応</li>
-        </ul>
-      </div>
-      <div class="log-entry">
-        <div class="log-ver">v1.2.2β</div>
-        <ul>
-          <li>ガヤ連打時のダブルタップ拡大を防止</li>
-          <li>ロゴ装飾エディタと初期ロゴ復帰を追加</li>
-          <li>あみだ・お絵かきの拡大同期を改善</li>
-        </ul>
-      </div>
-      <div class="log-entry">
-        <div class="log-ver">v1.2.1β</div>
-        <ul>
-          <li>共通プリセット編集と Match Shuffle を追加</li>
-          <li>アニメーションを改善</li>
         </ul>
       </div>
     </div>
@@ -775,7 +749,7 @@
       <h3><span>使い方（v1.2.4β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
       <ul>
         <li>投票は締め切り（分）を指定でき、終了時に結果が弾幕で流れます。</li>
-        <li>フリー入力コメントは大きく波打つ弾幕で流れます。</li>
+        <li>フリーコメントは大きく波打つ弾幕で流れます。</li>
         <li>通り名ガチャは1日1回。設定した日は外せません（翌日から外す・回す可）。</li>
       </ul>
       <button class="btn-primary" style="width: 100%; margin-top: 14px;" onclick="closeModal('helpModal')">閉じる</button>
@@ -839,7 +813,7 @@
     let amidaSlots = {}, amidaStrokes = {}, amidaLive = {};
     let doodleStrokes = {}, doodleLive = {}, myDoodleStrokeKeys = [];
     let pollVotes = {}, shuffleTimer = null, amidaAnimFrame = null;
-    let pendingHeaderUploadSide = "left", brushColor = "#ffffff", brushSize = 4, doodleEraserMode = false;
+    let brushColor = "#ffffff", brushSize = 4, doodleEraserMode = false;
     let logoBrushColor = "#f2a900", logoBrushSize = 7, logoEraserMode = false, logoExpanded = false, logoNormStrokes = [], logoCurrentStroke = null;
 
     const roomRef = doc(db, "rooms", roomId);
@@ -901,20 +875,13 @@
       ctx.strokeText("TEAM ORGANIZER", W / 2, H / 2 + 36 * scale); ctx.restore();
     }
     function syncLogoCanvasSize() {
-      const wrap = logoPaintCanvas.parentElement; if (!wrap) return;
-      const r = wrap.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
-      let w = Math.max(320, Math.round(r.width || 520));
-      let h = Math.round(w * (140 / 520));
-      if (logoExpanded) {
-        const maxH = Math.max(160, Math.round(r.height || h));
-        if (h > maxH) { h = maxH; w = Math.round(h * (520 / 140)); }
-      }
-      const tw = Math.round(w * dpr), th = Math.round(h * dpr);
+      const ratio = 520 / 140;
+      const r = logoPaintCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(320, Math.round((r.width || 520) * dpr));
+      const h = Math.round(w / ratio);
       [logoGuideCanvas, logoPaintCanvas].forEach((c) => {
-        if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; }
-        c.style.width = logoExpanded ? `${w}px` : "100%";
-        c.style.height = logoExpanded ? `${h}px` : "100%";
-        c.style.margin = logoExpanded ? "0 auto" : "0";
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
       });
       drawLogoOutlineGuide(); redrawLogoPaint();
     }
@@ -934,8 +901,9 @@
     window.openLogoEditor = () => { openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
     window.closeLogoEditor = () => {
       logoExpanded = false; logoEditorModal.classList.remove("fullscreen-modal"); logoExpandBtn.textContent = "拡大";
-      [logoGuideCanvas, logoPaintCanvas].forEach((c) => { c.width = 520; c.height = 140; c.style.width = ""; c.style.height = ""; c.style.margin = ""; });
+      [logoGuideCanvas, logoPaintCanvas].forEach((c) => { c.width = 520; c.height = 140; });
       closeModal("logoEditorModal");
+      requestAnimationFrame(() => requestAnimationFrame(() => { drawLogoOutlineGuide(); redrawLogoPaint(); }));
     };
     window.toggleLogoExpand = () => {
       logoExpanded = logoEditorModal.classList.toggle("fullscreen-modal"); logoExpandBtn.textContent = logoExpanded ? "縮小" : "拡大";
@@ -965,7 +933,7 @@
       else { customLogoImg.removeAttribute("src"); customLogoMeta.textContent = ""; customLogoBox.classList.add("hidden"); defaultLogoBox.classList.remove("hidden"); }
     }
 
-    // ===== 弾幕（フリー入力強調） =====
+    // ===== 弾幕（フリーコメント強調） =====
     function getActiveGayaPresets() { return Array.isArray(roomData.danmakuPresets) ? roomData.danmakuPresets : DEFAULT_GAYA_PRESETS; }
     function renderGayaPresets() {
       const list = getActiveGayaPresets();
@@ -996,7 +964,7 @@
       el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
       el.textContent = v.text;
       el.style.color = v.color || "#ffffff";
-      el.style.top = (isCustom ? 14 + Math.random() * 48 : 8 + Math.random() * 70) + "vh";
+      el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
       const dur = isCustom ? (6.4 + Math.random() * 1.6) : (4.2 + Math.random() * 2.2);
       el.style.animationDuration = dur + "s";
       danmakuLayer.appendChild(el);
@@ -1129,11 +1097,7 @@
       const poll = roomData.poll;
       if (!poll || !poll.deadlineAt) { pollCountdownLabel.textContent = "無期限"; return; }
       const remMs = poll.deadlineAt - Date.now();
-      if (remMs <= 0) {
-        pollCountdownLabel.textContent = "締め切り中...";
-        finalizePoll();
-        return;
-      }
+      if (remMs <= 0) { pollCountdownLabel.textContent = "締め切り中..."; finalizePoll(); return; }
       const totalSec = Math.ceil(remMs / 1000);
       const m = Math.floor(totalSec / 60), s = totalSec % 60;
       pollCountdownLabel.textContent = `残り ${m}:${String(s).padStart(2, "0")}`;
@@ -1159,7 +1123,16 @@
     window.changeAmidaSlots = async (d) => { const prev = parseInt(amidaSlotCount.value) || 4, val = Math.max(2, Math.min(16, prev + d)); if (val === prev) return; amidaSlotCount.value = val; await remove(amidaStrokesRef); await remove(amidaLiveRef); await updateDoc(roomRef, { amidaSlotCount: val, status: "idle", amidaData: null, teams: null }); };
     function getCanvasPoint(canvas, e) { const r = canvas.getBoundingClientRect(); return { x: Math.round((e.clientX - r.left) * (canvas.width / Math.max(1, r.width))), y: Math.round((e.clientY - r.top) * (canvas.height / Math.max(1, r.height))) }; }
     function normPoint(canvas, e) { const r = canvas.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))), y: Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height))) }; }
-    function syncFullscreenCanvasSize(canvas) { const r = canvas.getBoundingClientRect(); if (r.width > 0 && r.height > 0) { const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } } }
+    function syncFullscreenCanvasSize(canvas) {
+      const ratio = (canvas.id === "logoPaintCanvas" || canvas.id === "logoGuideCanvas") ? (520 / 140) : (520 / 220);
+      const r = canvas.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(r.width * dpr);
+        const h = Math.round(w / ratio);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      }
+    }
     function toNormPts(pts, W, H) { return (pts || []).map(p => ({ x: p.x > 1 ? p.x / W : p.x, y: p.y > 1 ? p.y / H : p.y })); }
     function drawNormPolyline(ctx, pts, color, width) { if (!pts || pts.length < 2) return; const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(npts[0].x * W, npts[0].y * H); for (let i = 1; i < npts.length; i++) ctx.lineTo(npts[i].x * W, npts[i].y * H); ctx.stroke(); }
     function drawPolyline(ctx, pts, color, width) { if (!pts || pts.length < 2) return; ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.stroke(); }
@@ -1245,7 +1218,7 @@
       if (doodleDrawing && doodleCurrentPts.length > 1) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size); const last = doodleCurrentPts[doodleCurrentPts.length - 1]; drawAuthorTag(ctx, { x: last.x * W, y: last.y * H }, myName || "自分"); }
     }
     function renderDoodleAll() { renderDoodleOn(doodleCanvas); renderDoodleOn(doodleExpandCanvas); const authors = getDoodleAuthors(); doodleAuthorsNote.textContent = authors.length ? `描いた人：${authors.join("、")}` : "描いた人：まだいません"; }
-    window.openExpandedDoodle = () => { openModal("doodleExpandModal"); requestAnimationFrame(() => { syncFullscreenCanvasSize(doodleExpandCanvas); renderDoodleAll(); }); };
+    window.openExpandedDoodle = () => { openModal("doodleExpandModal"); requestAnimationFrame(() => requestAnimationFrame(() => { syncFullscreenCanvasSize(doodleExpandCanvas); renderDoodleAll(); })); };
     window.closeExpandedDoodle = () => {
       closeModal("doodleExpandModal");
       [doodleExpandCanvas, doodleCanvas].forEach((c) => { c.style.width = ""; c.style.height = ""; c.width = 520; c.height = 220; });
@@ -1253,8 +1226,6 @@
     };
     window.clearDoodle = () => { if (confirm("全消去しますか？")) { myDoodleStrokeKeys = []; remove(doodleStrokesRef); remove(doodleLiveRef); } };
     window.applyToHeader = async (side) => { const authors = getDoodleAuthors(); await updateDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: { image: doodleCanvas.toDataURL("image/png"), by: authors.join(", ") || myName || "メンバー", savedAt: Date.now() } }); alert("ヘッダーに反映しました！"); };
-    window.triggerHeaderUpload = (side) => { pendingHeaderUploadSide = side; headerImageInput.value = ""; headerImageInput.click(); };
-    headerImageInput.addEventListener("change", (e) => { const file = e.target.files && e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { const img = new Image(); img.onload = async () => { const maxW = 320, scale = img.width > maxW ? maxW / img.width : 1, c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); await updateDoc(roomRef, { [pendingHeaderUploadSide === "left" ? "headerArtLeft" : "headerArtRight"]: { image: c.toDataURL("image/png"), by: myName || "メンバー", savedAt: Date.now() } }); }; img.src = reader.result; }; reader.readAsDataURL(file); });
     window.clearHeaderArtSlot = async (side) => { if (confirm("外しますか？")) await updateDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: null }); };
     function renderHeaderSlot(elId, art, side) {
       document.getElementById(elId).innerHTML = art && art.image
