@@ -63,7 +63,7 @@
       100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
     }
 
-    /* 下部固定ガヤ＆コメントバー */
+    /* 下部固定コメントバー */
     #gayaDock {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
       background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
@@ -204,6 +204,10 @@
     .log-entry { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); padding: 12px; border-radius: 2px; margin-bottom: 10px; }
     .log-ver { font-size: 14px; font-weight: 900; color: var(--pubg-yellow); margin-bottom: 4px; }
 
+    .help-step-box { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); border-radius: 3px; padding: 10px 12px; margin-bottom: 10px; }
+    .help-step-box h4 { margin: 0 0 6px !important; font-size: 13px; color: var(--pubg-yellow) !important; }
+    .help-step-box p, .help-step-box li { font-size: 12.5px; color: #cfd8dc; line-height: 1.65; margin: 4px 0; }
+
     footer { text-align: center; margin-top: 20px; padding: 14px 0 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); letter-spacing: 0.8px; }
     footer strong { color: var(--pubg-yellow); }
 
@@ -261,7 +265,7 @@
       <div class="header-top-actions">
         <span class="version-badge" id="appVersionBadge">v1.2.8β</span>
         <div class="row" style="gap:6px;">
-          <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">弾幕: ON</button>
+          <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメント: ON</button>
           <button class="nav-btn" onclick="openLogoEditor()">ロゴ装飾</button>
           <button class="nav-btn" onclick="openModal('changelogModal')">更新情報</button>
           <button class="nav-btn" onclick="openModal('requestModal')">要望</button>
@@ -288,7 +292,7 @@
 
     <!-- 01 / プレイヤー名 ＆ 通り名ガチャ -->
     <div class="card">
-      <div class="card-title">01 / Player ID &amp; Title Gacha</div>
+      <div class="card-title">01 / Player ID &amp; Title Gacha（名前登録・通り名ガチャ）</div>
       <div class="row">
         <input type="text" id="myNameInput" placeholder="プレイヤー名を入力">
         <button class="btn-primary" onclick="saveMyName()">READY</button>
@@ -312,7 +316,7 @@
     <!-- 02 / ロビー -->
     <div class="card">
       <div class="card-title">
-        <span>02 / Lobby (Online)</span>
+        <span>02 / Lobby (Online)（ロビー・参加者一覧）</span>
         <span style="color: var(--online);"><span id="viewerCount">0</span> ONLINE</span>
       </div>
       <div id="viewerList" class="viewer-grid"><span class="status-note">接続待機中...</span></div>
@@ -322,7 +326,7 @@
     <!-- 03 / HOSTパネル -->
     <div id="hostPanel" class="card host-card">
       <div class="card-title">
-        <span>03 / Host Control</span>
+        <span>03 / Host Control（代表者パネル）</span>
         <span id="hostStatusLabel" style="font-size: 11px; color: var(--text-muted);">確認中...</span>
       </div>
       <div id="hostActionArea">
@@ -371,7 +375,7 @@
     <!-- 04 / あみだくじ -->
     <div id="amidaPanel" class="card hidden">
       <div class="card-title">
-        <span>04 / Amida Selection</span>
+        <span>04 / Amida Selection（あみだくじ）</span>
         <button class="nav-btn" onclick="openExpandedAmida()">拡大して描く</button>
       </div>
       <div id="amidaSlotGrid" class="amida-slots"></div>
@@ -383,7 +387,7 @@
     <!-- 05 / チーム結果 -->
     <div id="teamResultCard" class="card">
       <div class="card-title">
-        <span>05 / Team Assignment</span>
+        <span>05 / Team Assignment（チーム分け結果）</span>
         <button class="nav-btn" onclick="openModal('stageOverlayModal')">全画面表示</button>
       </div>
       <div id="teamResult"><span class="status-note">代表者が開始するまでお待ちください...</span></div>
@@ -463,7 +467,7 @@
     <!-- 08 / お絵かき待機ゾーン -->
     <div class="card">
       <div class="card-title">
-        <span>08 / Drawing Lounge</span>
+        <span>08 / Drawing Lounge（落書きコーナー）</span>
         <div class="row" style="gap:6px;">
           <button class="nav-btn" onclick="undoDoodle()">Undo</button>
           <button class="nav-btn" onclick="openExpandedDoodle()">拡大して描く</button>
@@ -495,11 +499,11 @@
     </footer>
   </div>
 
-  <!-- 下部固定ガヤ＆コメントバー -->
+  <!-- 下部固定コメントバー -->
   <div id="gayaDock">
     <div class="gaya-dock-inner">
       <div class="gaya-dock-head">
-        <span class="gaya-dock-title">Gaya &amp; Danmaku</span>
+        <span class="gaya-dock-title">Comment</span>
         <div class="row" style="gap:6px;">
           <button class="nav-btn" style="padding:2px 8px; font-size:10px; color:#cfd8dc;" onclick="openModal('gayaEditorModal')">テンプレ編集</button>
           <button class="nav-btn" id="gayaDockToggleBtn" style="padding:2px 8px; font-size:10px;" onclick="toggleGayaDock()">畳む</button>
@@ -615,7 +619,7 @@
   </div>
   <div id="gayaEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('gayaEditorModal')">
     <div class="modal-box">
-      <h3><span>弾幕テンプレの追加・削除</span><button class="nav-btn" onclick="closeModal('gayaEditorModal')">閉じる</button></h3>
+      <h3><span>コメントテンプレの追加・削除</span><button class="nav-btn" onclick="closeModal('gayaEditorModal')">閉じる</button></h3>
       <div class="row" style="margin-bottom:12px;">
         <input type="text" id="newGayaTextInput" placeholder="テンプレ文言" maxlength="20" onkeydown="if(event.key==='Enter') addGayaPreset()">
         <input type="color" id="newGayaColorInput" value="#f2a900">
@@ -631,8 +635,11 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
+          <li>各セクションタイトルに日本語の説明（カッコ書き）を追加（08は「落書きコーナー」）</li>
+          <li>上部の「弾幕: ON/OFF」を「コメント: ON/OFF」、下部バーを「Comment」表記に変更</li>
+          <li>お絵かき（通常・拡大）で1点打ち（点々）が同期後に消える不具合を修正</li>
           <li>ロゴ装飾の1点打ち（点々）をヘッダーへ確実に反映するよう合成処理を修正</li>
-          <li>SVG図解付きの使い方ガイドを維持</li>
+          <li>使い方ガイドを初めての人でも分かる手順付きに拡充（SVG図解は維持）</li>
         </ul>
       </div>
       <div class="log-entry">
@@ -660,10 +667,12 @@
     </div>
   </div>
 
-  <!-- 使い方ガイド（SVG図解＋ツール全体の使い方・維持版） -->
+  <!-- 使い方ガイド（SVG図解＋初めてでも分かる詳細ガイド） -->
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
       <h3><span>ReQuiEm Base 使い方ガイド（v1.2.8β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
+      <p style="margin-top:0;">みんなでチーム分けや次ゲームの投票・お絵かきをリアルタイムで楽しむためのツールです。<strong>使ったことがなくても、下の順番どおりに触ればすぐ使えます。</strong></p>
+
       <div style="margin:10px 0 14px; border:1px solid var(--border); border-radius:3px; background:#0d0f10; padding:8px;">
         <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="ReQuiEm Base 使い方図解" style="display:block; height:auto;">
           <rect x="1" y="1" width="558" height="208" rx="3" fill="#0d0f10" stroke="#2f3538" />
@@ -697,21 +706,52 @@
           <text x="432" y="91" fill="#eceff1" font-size="9">Match Shuffle・画廊</text>
           <text x="424" y="122" fill="#8c969c" font-size="8.5">締切で結果弾幕が流れる</text>
           <rect x="14" y="150" width="532" height="46" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.5" />
-          <text x="26" y="168" fill="#f2a900" font-size="10" font-weight="800">画面下固定：ガヤ＆フリーコメント弾幕バー</text>
+          <text x="26" y="168" fill="#f2a900" font-size="10" font-weight="800">画面下固定：Comment（コメント）バー</text>
           <text x="26" y="185" fill="#cfd8dc" font-size="9.5">テンプレ連打（ズーム防止） / フリーコメ波打ち / 「畳む」で最小化</text>
         </svg>
       </div>
-      <ul>
-        <li><strong>01 / プレイヤー名＆通り名ガチャ：</strong> 名前を登録してロビーに参加。通り名ガチャは1日1回で、設定した日は外せません（翌日から外す・回す可）。</li>
-        <li><strong>02 / ロビー：</strong> オンラインメンバーを表示。HOSTはタップでランダム対象から外す／戻すが可能。</li>
-        <li><strong>03-05 / HOST操作＆チーム分け：</strong> ランダム決め・あみだくじ（フリーハンド・Uターン・均等ゴール）に対応し、開始時は全画面で結果を表示。</li>
-        <li><strong>06-07 / 投票＆Match Shuffle：</strong> 共通プリセットを共有。投票は締め切り（分）を指定でき、終了時に結果が弾幕で流れます。</li>
-        <li><strong>08 / お絵かき＆ロゴ装飾：</strong> 12色パレット・消しゴム・Undo・1点打ち・2本指パン/ピンチズームに対応。落書きはヘッダー左右や画廊へ反映可能。</li>
-        <li><strong>下部ガヤ＆弾幕バー：</strong> テンプレ連打でも拡大せず、フリーコメントは大きく波打って流れます。</li>
-      </ul>
-      <button class="btn-primary" style="width: 100%; margin-top: 14px;" onclick="closeModal('helpModal')">閉じる</button>
+
+      <div class="help-step-box">
+        <h4>STEP 1｜まず参加する（全員）</h4>
+        <ol style="padding-left:18px; margin:4px 0;">
+          <li><strong>「01 / Player ID」</strong>に自分のニックネームを入力して、黄色の <strong>「READY」</strong> を押します。</li>
+          <li><strong>「02 / Lobby」</strong>に自分の名前が緑の点付きで表示されれば準備完了です。</li>
+          <li>おまけで <strong>「通り名ガチャ」</strong> を回すと、今日だけの二つ名が名前の横に付きます（1日1回まで・その日は外せません。翌日から回し直せます）。</li>
+        </ol>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 2｜チーム分けをする（代表者＝HOST 1人だけ操作）</h4>
+        <p>参加者の中から1人だけ <strong>「03 / Host Control」→「自分が代表者になって操作する」</strong> を押します。</p>
+        <ul>
+          <li><strong>ランダム決め：</strong> チーム数を「−／＋」で選び、<strong>「START / ランダム決定」</strong> を押すだけ。ロビーにいない人は「手動追加」、お休み中の人はロビーの名前をタップして「(外)」にできます。</li>
+          <li><strong>あみだくじ：</strong> まず全員で <strong>「04 / Amida Selection」</strong> の空き枠（#1など）をタップして並びます。画面をなぞると横線やUターン線をみんなで描き足せます。準備ができたらHOSTが <strong>「START / あみだ開始」</strong> を押すと、全員の画面で一斉にアニメーションが流れます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 3｜次なにやる？を決める（06 投票 ／ 07 抽選）</h4>
+        <ul>
+          <li><strong>06 / Next Poll（リアルタイム投票）：</strong> HOSTが質問と選択肢を入れて「投票を開始する」を押します。「分後に自動締め切り」に数字を入れると、時間切れで結果が自動で画面に流れます。</li>
+          <li><strong>07 / Match Shuffle：</strong> 候補を並べてHOSTが <strong>「START / モード抽選」</strong> を押すと、スロット風に光が回って1つに決まります。</li>
+          <li>共通プリセットは <strong>「プリセット編集」</strong> から自由に追加・削除できます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 4｜お絵かき・ロゴ装飾・コメントで遊ぶ</h4>
+        <ul>
+          <li><strong>08 / Drawing Lounge（落書きコーナー）：</strong> みんなで1枚のキャンバスに同時お絵かきできます。12色・消しゴム・細中太・<strong>「Undo（1つ戻す）」</strong>・<strong>1回タップの点々打ち</strong> に対応。「ヘッダー左／右」に飾ったり「画廊に保存」できます。</li>
+          <li><strong>ロゴ装飾（画面右上）：</strong> 輪郭だけの「ReQuiEm Base」ロゴを自由に塗って、ヘッダーのタイトル画像に反映できます。いつでも「初期ロゴに戻す」で元に戻せます。</li>
+          <li><strong>拡大＆2本指操作：</strong> 「拡大して描く」で大きく開けます。拡大中は <strong>1本指で描画・2本指ドラッグで移動・2本指ピンチで拡大縮小</strong> が可能です。</li>
+          <li><strong>画面下の Comment バー：</strong> ボタンを連打して画面にコメントを流せます。右の「フリーコメント」から打った文字は大きく波打って目立ちます。邪魔なときは <strong>「畳む」</strong> や上部の <strong>「コメント: OFF」</strong> で隠せます。</li>
+        </ul>
+      </div>
+
+      <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
   </div>
+
   <div id="errorModal" class="modal-overlay hidden">
     <div class="modal-box error-box">
       <h3 style="color:#ff8a80;">異常な操作を検出しました</h3>
@@ -874,7 +914,7 @@
       canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
     }
 
-    // ===== ロゴ装飾エディタ（描画・保存の座標一致＋点々確実反映） =====
+    // ===== ロゴ装飾エディタ =====
     const logoGuideCanvas = document.getElementById("logoGuideCanvas"), logoPaintCanvas = document.getElementById("logoPaintCanvas");
     let logoDrawing = false;
     const isLogoMultiTouch = attachTwoFingerPanZoom(logoPaintCanvas, "logo", () => { drawLogoOutlineGuide(); redrawLogoPaint(); });
@@ -910,7 +950,7 @@
       const all = includeCurrent && logoCurrentStroke ? [...logoNormStrokes, logoCurrentStroke] : logoNormStrokes;
       all.forEach((s) => {
         if (!s || !s.pts || s.pts.length < 1) return;
-        const isDot = s.isDot || s.pts.length === 1 || (s.pts.length === 2 && s.pts[0].x === s.pts[1].x && s.pts[0].y === s.pts[1].y);
+        const isDot = s.isDot || s.pts.length === 1 || (s.pts.length === 2 && Math.hypot(s.pts[1].x - s.pts[0].x, s.pts[1].y - s.pts[0].y) < 0.001);
         ctx.save();
         ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
         const lw = (s.erase ? s.size * 2.2 : s.size) * scale;
@@ -1003,7 +1043,7 @@
       if (logoCurrentStroke && logoCurrentStroke.pts.length >= 1) {
         if (logoCurrentStroke.isDot || logoCurrentStroke.pts.length === 1) {
           logoCurrentStroke.isDot = true;
-          logoCurrentStroke.pts = [logoCurrentStroke.pts[0], logoCurrentStroke.pts[0]];
+          logoCurrentStroke.pts = [logoCurrentStroke.pts[0], { x: Math.min(1, logoCurrentStroke.pts[0].x + 0.0005), y: logoCurrentStroke.pts[0].y }];
         }
         logoNormStrokes.push(logoCurrentStroke);
       }
@@ -1036,7 +1076,7 @@
       }
     }
 
-    // ===== お絵かき =====
+    // ===== お絵かき（点々修正済み） =====
     const doodleCanvas = document.getElementById("doodleCanvas"), doodleExpandCanvas = document.getElementById("doodleExpandCanvas");
     let doodleDrawing = false, doodleCurrentPts = [], lastDoodleSync = 0;
     const isDoodleMultiTouch = attachTwoFingerPanZoom(doodleExpandCanvas, "doodle", () => renderDoodleAll());
@@ -1049,9 +1089,17 @@
     renderDoodlePalettes();
     function getActiveStrokeStyle() { return doodleEraserMode ? { color: "#0d0f10", size: brushSize * 2.4 } : { color: brushColor, size: brushSize }; }
     function toNormPts(pts, W, H) { return (pts || []).map(p => ({ x: p.x > 1 ? p.x / W : p.x, y: p.y > 1 ? p.y / H : p.y })); }
-    function drawNormPolyline(ctx, pts, color, width) {
-      if (!pts || pts.length < 1) return; const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H);
-      if (npts.length === 1) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(npts[0].x * W, npts[0].y * H, Math.max(1.5, width / 2), 0, Math.PI * 2); ctx.fill(); return; }
+    function drawNormPolyline(ctx, pts, color, width, isDotFlag = false) {
+      if (!pts || pts.length < 1) return;
+      const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H);
+      const isDot = isDotFlag || npts.length === 1 || (npts.length === 2 && Math.hypot(npts[1].x - npts[0].x, npts[1].y - npts[0].y) < 0.001);
+      if (isDot) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(npts[0].x * W, npts[0].y * H, Math.max(2, width / 2), 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
       ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.beginPath(); ctx.moveTo(npts[0].x * W, npts[0].y * H); for (let i = 1; i < npts.length; i++) ctx.lineTo(npts[i].x * W, npts[i].y * H); ctx.stroke();
     }
@@ -1070,12 +1118,19 @@
         if (Date.now() - lastDoodleSync > 60) { lastDoodleSync = Date.now(); const st = getActiveStrokeStyle(); set(ref(rtdb, `doodleLive/${roomId}/${userId}`), { points: doodleCurrentPts, color: st.color, size: st.size, by: myName || "メンバー" }); }
       });
       const finish = () => {
-        if (!doodleDrawing) return; doodleDrawing = false; remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
+        if (!doodleDrawing) return;
+        doodleDrawing = false;
+        remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
         if (doodleCurrentPts.length >= 1) {
-          const pts = doodleCurrentPts.length === 1 ? [doodleCurrentPts[0], doodleCurrentPts[0]] : doodleCurrentPts;
-          const st = getActiveStrokeStyle(); const newRef = push(doodleStrokesRef, { points: pts, color: st.color, size: st.size, by: myName || "メンバー", uid: userId }); myDoodleStrokeKeys.push(newRef.key);
+          const p0 = doodleCurrentPts[0];
+          const isDot = doodleCurrentPts.length === 1 || doodleCurrentPts.every(p => Math.hypot(p.x - p0.x, p.y - p0.y) < 0.004);
+          const pts = isDot ? [p0, { x: Math.min(1, p0.x + 0.0005), y: p0.y }] : doodleCurrentPts;
+          const st = getActiveStrokeStyle();
+          const newRef = push(doodleStrokesRef, { points: pts, color: st.color, size: st.size, isDot, by: myName || "メンバー", uid: userId });
+          myDoodleStrokeKeys.push(newRef.key);
         }
-        doodleCurrentPts = []; renderDoodleAll();
+        doodleCurrentPts = [];
+        renderDoodleAll();
       };
       canvas.addEventListener("pointerup", finish); canvas.addEventListener("pointercancel", finish);
     }
@@ -1087,8 +1142,8 @@
     function renderDoodleOn(canvas, isExpand) {
       const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height; ctx.clearRect(0, 0, W, H); ctx.save();
       if (isExpand) applyViewTransformToCtx(ctx, W, H, viewTransform.doodle);
-      Object.values(doodleStrokes).forEach(s => drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4));
-      Object.entries(doodleLive).forEach(([uid, s]) => { if (uid !== userId && s.points) { drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4); const npts = toNormPts(s.points, W, H); drawAuthorTag(ctx, { x: npts[npts.length - 1].x * W, y: npts[npts.length - 1].y * H }, s.by); } });
+      Object.values(doodleStrokes).forEach(s => drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4, !!s.isDot));
+      Object.entries(doodleLive).forEach(([uid, s]) => { if (uid !== userId && s.points) { drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4, !!s.isDot); const npts = toNormPts(s.points, W, H); drawAuthorTag(ctx, { x: npts[npts.length - 1].x * W, y: npts[npts.length - 1].y * H }, s.by); } });
       if (doodleDrawing && doodleCurrentPts.length >= 1) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size); const last = doodleCurrentPts[doodleCurrentPts.length - 1]; drawAuthorTag(ctx, { x: last.x * W, y: last.y * H }, myName || "自分"); }
       ctx.restore();
     }
@@ -1113,14 +1168,18 @@
     window.clearHeaderArtSlot = async (side) => { if (confirm("外しますか？")) await updateDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: null }); };
     function renderHeaderSlot(elId, art, side) { document.getElementById(elId).innerHTML = art && art.image ? `<div class="header-art-frame"><img class="header-art-img" src="${art.image}" alt="Art"></div><div class="header-art-outside"><span class="header-art-meta">Art By: ${escapeHtml(art.by || "メンバー")}</span><button class="header-art-del" onclick="clearHeaderArtSlot('${side}')">外す</button></div>` : ""; }
 
-    // ===== 弾幕・プリセット・投票・あみだ・ルーム監視 =====
+    // ===== コメント・プリセット・投票・あみだ・ルーム監視 =====
     function getActiveGayaPresets() { return Array.isArray(roomData.danmakuPresets) ? roomData.danmakuPresets : DEFAULT_GAYA_PRESETS; }
     function renderGayaPresets() { const list = getActiveGayaPresets(); gayaScrollList.innerHTML = list.map(p => `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`).join(""); gayaEditorList.innerHTML = list.length ? list.map((p, idx) => `<span class="role-chip" style="border-color:${escapeAttr(p.color || "#2f3538")};"><span style="color:${escapeAttr(p.color || "#fff")};">${escapeHtml(p.text)}</span><button class="role-chip-del" onclick="removeGayaPreset(${idx})" title="削除">×</button></span>`).join("") : `<span class="status-note">テンプレが0件です。</span>`; }
     window.addGayaPreset = async () => { const text = newGayaTextInput.value.trim(); if (!text) return; newGayaTextInput.value = ""; await updateDoc(roomRef, { danmakuPresets: [...getActiveGayaPresets(), { text, color: newGayaColorInput.value || "#ffffff" }] }); };
     window.removeGayaPreset = async (idx) => { const next = [...getActiveGayaPresets()]; next.splice(idx, 1); await updateDoc(roomRef, { danmakuPresets: next }); };
-    window.resetGayaPresetsToDefault = async () => { if (confirm("弾幕テンプレを初期状態に戻しますか？")) await updateDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] }); };
+    window.resetGayaPresetsToDefault = async () => { if (confirm("コメントテンプレを初期状態に戻しますか？")) await updateDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] }); };
     window.toggleGayaDock = () => { gayaDockToggleBtn.textContent = gayaDock.classList.toggle("collapsed") ? "開く" : "畳む"; };
-    window.toggleDanmaku = () => { danmakuEnabled = !danmakuEnabled; danmakuToggleBtn.textContent = `弾幕: ${danmakuEnabled ? "ON" : "OFF"}`; if (!danmakuEnabled) danmakuLayer.innerHTML = ""; };
+    window.toggleDanmaku = () => {
+      danmakuEnabled = !danmakuEnabled;
+      danmakuToggleBtn.textContent = `コメント: ${danmakuEnabled ? "ON" : "OFF"}`;
+      if (!danmakuEnabled) danmakuLayer.innerHTML = "";
+    };
     window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => { if (!text) return; const r = push(danmakuRef); set(r, { text, color, kind, by: myName || "", ts: Date.now() }); setTimeout(() => remove(r), 9000); };
     window.sendCustomDanmaku = () => { const text = danmakuInput.value.trim(); if (!text) return; danmakuInput.value = ""; sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom"); };
     onChildAdded(danmakuRef, (snap) => { if (!danmakuEnabled) return; const v = snap.val(); if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return; const isCustom = v.kind === "custom"; const el = document.createElement("div"); el.className = isCustom ? "danmaku-item custom" : "danmaku-item"; el.textContent = v.text; el.style.color = v.color || "#ffffff"; el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh"; const dur = isCustom ? (6.4 + Math.random() * 1.6) : (4.2 + Math.random() * 2.2); el.style.animationDuration = dur + "s"; danmakuLayer.appendChild(el); setTimeout(() => el.remove(), dur * 1000 + 250); });
