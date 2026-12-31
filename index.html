@@ -385,7 +385,7 @@
             </div>
           </div>
           <div class="row" style="margin-bottom: 8px;">
-            <input type="text" id="amidaManualNameInput" placeholder="あみだにいない人を追加">
+            <input type="text" id="amidaManualNameInput" placeholder="あみだにいない人を追加（スタート時に空き枠へ自動配置）">
             <button class="btn-primary" onclick="addAmidaManualMember()">追加</button>
           </div>
           <div id="amidaManualMemberList" class="viewer-grid" style="margin-bottom: 6px;"></div>
@@ -699,6 +699,7 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
+          <li>あみだくじのスタート時に、手動追加メンバーを空き枠へ自動配置するよう修正</li>
           <li>お絵かき（通常・拡大）とロゴ装飾に「色相・明度スライダー」と現在色プレビューを追加</li>
           <li>画廊の「保存」「表示」が効かない不具合を修正</li>
           <li>あみだくじに「いない人を追加」「いる人を外す（除外モード）」機能を追加</li>
@@ -732,8 +733,8 @@
         <p>12色パレットに加えて、色相と明度のスライダーで細かく色を調整できます。</p>
       </div>
       <div class="help-step-box">
-        <h4>画廊（Gallery）</h4>
-        <p>「表示」で拡大確認、「保存」でPNGダウンロードができます。</p>
+        <h4>あみだくじの手動追加</h4>
+        <p>「あみだにいない人を追加」で登録したメンバーは、スタート時に空き枠へ自動で入ります。</p>
       </div>
       <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
@@ -858,21 +859,14 @@
         if (hue !== null) logoHue = Math.max(0, Math.min(360, Number(hue) || 0));
         if (lightness !== null) logoLight = Math.max(8, Math.min(96, Number(lightness) || 55));
         const hex = hslToHex(logoHue, 95, logoLight);
-        logoEraserMode = false;
-        logoBrushColor = hex;
-        syncLogoToolbarUI();
-        syncHslUI("logo", hex);
+        logoEraserMode = false; logoBrushColor = hex; syncLogoToolbarUI(); syncHslUI("logo", hex);
       } else {
         if (hue !== null) doodleHue = Math.max(0, Math.min(360, Number(hue) || 0));
         if (lightness !== null) doodleLight = Math.max(8, Math.min(96, Number(lightness) || 55));
         const hex = hslToHex(doodleHue, 95, doodleLight);
-        doodleEraserMode = false;
-        brushColor = hex;
-        syncDoodleToolbarUI();
-        syncHslUI("doodle", hex);
+        doodleEraserMode = false; brushColor = hex; syncDoodleToolbarUI(); syncHslUI("doodle", hex);
       }
     };
-
     syncHslUI("doodle", brushColor);
     syncHslUI("logo", logoBrushColor);
 
@@ -1269,6 +1263,9 @@
     window.removeAmidaManualMember = async (name) => {
       if (currentHostId !== userId) return;
       await updateDoc(roomRef, { amidaManualMembers: arrayRemove(name), amidaExcluded: arrayRemove(name) });
+      Object.entries(amidaSlots).forEach(([k, v]) => {
+        if (v && v.manual && v.name === name) remove(ref(rtdb, `amidaSlots/${roomId}/${k}`));
+      });
     };
     function renderAmidaManualMembers() {
       const list = roomData.amidaManualMembers || [], ex = roomData.amidaExcluded || [], isMeHost = currentHostId === userId;
@@ -1469,15 +1466,49 @@
     };
 
     window.startAmida = async () => {
-      const slotCount = roomData.amidaSlotCount || 4, teamCountVal = roomData.teamCount || 2, ex = roomData.amidaExcluded || [];
+      const slotCount = roomData.amidaSlotCount || 4;
+      const teamCountVal = roomData.teamCount || 2;
+      const ex = roomData.amidaExcluded || [];
+      const manuals = (roomData.amidaManualMembers || []).filter(name => !ex.includes(name));
+
+      const nextSlots = { ...amidaSlots };
+      const alreadyNames = new Set(Object.values(nextSlots).filter(Boolean).map(v => v.name));
+      const toPlace = manuals.filter(name => !alreadyNames.has(name));
+
+      let placeIdx = 0;
+      for (let i = 0; i < slotCount && placeIdx < toPlace.length; i++) {
+        if (!nextSlots[i]) {
+          const name = toPlace[placeIdx++];
+          nextSlots[i] = { userId: `manual_${name}`, name, manual: true };
+          await set(ref(rtdb, `amidaSlots/${roomId}/${i}`), nextSlots[i]);
+        }
+      }
+      if (placeIdx < toPlace.length) {
+        alert("空き枠が足りません。レーン数を増やすか、除外を解除してください。");
+        return;
+      }
+
       const participants = [];
-      for (let i = 0; i < slotCount; i++) { const slot = amidaSlots[i]; if (slot && slot.name && !ex.includes(slot.name)) participants.push({ idx: i, name: slot.name }); }
+      for (let i = 0; i < slotCount; i++) {
+        const slot = nextSlots[i];
+        if (slot && slot.name && !ex.includes(slot.name)) participants.push({ idx: i, name: slot.name });
+      }
       if (participants.length < 2) { alert("除外されていない参加者が2人以上必要です。"); return; }
-      const goals = buildBalancedGoals(slotCount, teamCountVal), animDuration = Math.min(12000, 4200 + Object.keys(amidaStrokes || {}).length * 400);
-      await updateDoc(roomRef, { status: "amida_run", amidaData: { slotCount, goals, slots: amidaSlots, excluded: ex, strokes: amidaStrokes, animDuration }, teams: null });
-      const computed = buildAmidaPaths(slotCount, amidaStrokes, stageAmidaCanvas.width, stageAmidaCanvas.height), teamsObj = {};
+
+      const goals = buildBalancedGoals(slotCount, teamCountVal);
+      const animDuration = Math.min(12000, 4200 + Object.keys(amidaStrokes || {}).length * 400);
+      await updateDoc(roomRef, {
+        status: "amida_run",
+        amidaData: { slotCount, goals, slots: nextSlots, excluded: ex, strokes: amidaStrokes, animDuration },
+        teams: null
+      });
+      const computed = buildAmidaPaths(slotCount, amidaStrokes, stageAmidaCanvas.width, stageAmidaCanvas.height);
+      const teamsObj = {};
       for (let i = 0; i < teamCountVal; i++) teamsObj[`TEAM ${i + 1}`] = [];
-      participants.forEach(p => { const route = computed.find(r => r.startCol === p.idx); teamsObj[goals[route ? route.endCol : p.idx]].push(p.name); });
+      participants.forEach(p => {
+        const route = computed.find(r => r.startCol === p.idx);
+        teamsObj[goals[route ? route.endCol : p.idx]].push(p.name);
+      });
       setTimeout(() => updateDoc(roomRef, { status: "done", teams: teamsObj }), animDuration + 600);
     };
 
