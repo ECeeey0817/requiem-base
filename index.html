@@ -37,7 +37,7 @@
 
     header {
       text-align: center;
-      padding: 18px 0 20px;
+      padding: 18px 0 18px;
       border-bottom: 1px solid var(--border);
       margin-bottom: 16px;
       position: relative;
@@ -66,6 +66,28 @@
       display: inline-block; margin-top: 8px; padding: 3px 10px;
       font-size: 11px; font-weight: 800; letter-spacing: 1px;
       color: #000; background: var(--pubg-yellow); border-radius: 2px;
+    }
+    /* ヘッダー採用アート */
+    .header-art-wrap {
+      margin-top: 12px;
+      border: 1px solid rgba(242, 169, 0, 0.45);
+      background: #0d0f10;
+      border-radius: 3px;
+      padding: 4px;
+      display: inline-block;
+      max-width: 100%;
+    }
+    .header-art-img {
+      display: block;
+      max-width: 100%;
+      max-height: 90px;
+      margin: 0 auto;
+      border-radius: 2px;
+    }
+    .header-art-meta {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
     }
 
     .card {
@@ -109,7 +131,6 @@
       text-transform: uppercase; cursor: pointer; transition: opacity 0.15s;
     }
     button:active { opacity: 0.8; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
     .btn-shuffle {
@@ -148,8 +169,7 @@
       display: inline-flex; align-items: center; gap: 6px;
       background: #1f2421; border: 1px solid #3a4f3c;
       color: #e2f1e3; padding: 6px 11px; border-radius: 2px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-      user-select: none;
+      font-size: 13px; font-weight: 700; cursor: pointer; user-select: none;
     }
     .viewer-chip.excluded {
       background: #1a1a1a; border-color: #444; color: #777;
@@ -215,11 +235,30 @@
     .amida-slot-btn.taken {
       background: #1f2421; border-color: #3a4f3c; color: #a7f3d0;
     }
-    #amidaCanvas {
-      width: 100%; height: 300px; background: #0d0f10;
-      border: 1px solid var(--border); border-radius: 2px; display: block;
-      margin-top: 10px; touch-action: manipulation; cursor: pointer;
+    canvas.draw-canvas {
+      width: 100%; background: #0d0f10;
+      border: 1px solid var(--border); border-radius: 2px;
+      display: block; margin-top: 8px;
+      touch-action: none; cursor: crosshair;
     }
+
+    /* お絵かきツールバー */
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      align-items: center; justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .color-btn {
+      width: 24px; height: 24px; border-radius: 50%;
+      border: 2px solid transparent; padding: 0; cursor: pointer;
+    }
+    .color-btn.active { border-color: #fff; transform: scale(1.15); }
+    .size-btn {
+      padding: 4px 8px; font-size: 11px;
+      background: #0d0f10; border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 2px;
+    }
+    .size-btn.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
 
     /* 使い方モーダル */
     .modal-overlay {
@@ -253,6 +292,11 @@
       <h1 class="brand-title">ReQuiEm <span>Base</span></h1>
       <div class="brand-sub">Team Organizer</div>
       <div id="hostBadge" class="badge-host hidden">HOST / 代表者モード</div>
+      <!-- 採用されたヘッダーアート -->
+      <div id="headerArtWrap" class="header-art-wrap hidden">
+        <img id="headerArtImg" class="header-art-img" alt="Header Art">
+        <div id="headerArtMeta" class="header-art-meta"></div>
+      </div>
     </header>
 
     <!-- ① プレイヤー名登録 -->
@@ -306,7 +350,6 @@
           </div>
         </div>
 
-        <!-- ランダム用 -->
         <div id="hostRandomArea">
           <div class="row" style="margin-bottom: 8px;">
             <input type="text" id="manualNameInput" placeholder="ロビーにいない人を追加">
@@ -316,7 +359,6 @@
           <button class="btn-shuffle" onclick="startRandomShuffle()">START / ランダム決定</button>
         </div>
 
-        <!-- あみだ用 -->
         <div id="hostAmidaArea" class="hidden">
           <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
             <span style="font-size: 13px; color: var(--text-muted);">参加枠（レーン）数</span>
@@ -327,7 +369,7 @@
             </div>
           </div>
           <button class="btn-shuffle" onclick="startAmida()">START / あみだ開始</button>
-          <button class="btn-sub" onclick="resetAmidaAll()">あみだの枠と横線をリセット</button>
+          <button class="btn-sub" onclick="resetAmidaAll()">あみだの枠とフリーハンド線をリセット</button>
         </div>
 
         <button class="btn-reset" onclick="resetResults()">結果をリセット</button>
@@ -339,12 +381,12 @@
     <div id="amidaPanel" class="card hidden">
       <div class="card-title">
         <span>04 / Amida Selection</span>
-        <span style="font-size: 11px; color: var(--text-muted);">枠選択＆横線追加</span>
+        <span style="font-size: 11px; color: var(--text-muted);">枠選択＆フリーハンド横線</span>
       </div>
       <div id="amidaSlotGrid" class="amida-slots"></div>
       <button id="amidaLeaveBtn" class="btn-sub hidden" onclick="leaveAmidaSlot()">自分の選択を取り消す（置き直し）</button>
-      <div class="status-note">※ 上半分の線の間をタップすると横線を引けます（下半分は目隠し＆自動でランダム生成されます）</div>
-      <canvas id="amidaCanvas" width="520" height="300"></canvas>
+      <div class="status-note">※ 上半分を指でなぞるとリアルタイムで横線が描けます（離すと一番近い縦線に自動で繋がります）</div>
+      <canvas id="amidaCanvas" class="draw-canvas" width="520" height="320"></canvas>
     </div>
 
     <!-- ⑤ チーム結果 -->
@@ -354,6 +396,34 @@
         <span class="status-note">代表者が開始するまでお待ちください...</span>
       </div>
     </div>
+
+    <!-- ⑥ お絵かき待機ゾーン -->
+    <div class="card">
+      <div class="card-title">
+        <span>06 / Drawing Lounge</span>
+        <span style="font-size: 11px; color: var(--text-muted);">みんなで落書き待機</span>
+      </div>
+      <div class="toolbar">
+        <div class="row">
+          <button class="color-btn active" style="background:#ffffff;" onclick="setBrushColor('#ffffff', this)"></button>
+          <button class="color-btn" style="background:#f2a900;" onclick="setBrushColor('#f2a900', this)"></button>
+          <button class="color-btn" style="background:#ef5350;" onclick="setBrushColor('#ef5350', this)"></button>
+          <button class="color-btn" style="background:#29b6f6;" onclick="setBrushColor('#29b6f6', this)"></button>
+          <button class="color-btn" style="background:#66bb6a;" onclick="setBrushColor('#66bb6a', this)"></button>
+        </div>
+        <div class="row">
+          <button class="size-btn" onclick="setBrushSize(2, this)">細</button>
+          <button class="size-btn active" onclick="setBrushSize(4, this)">中</button>
+          <button class="size-btn" onclick="setBrushSize(8, this)">太</button>
+        </div>
+      </div>
+      <canvas id="doodleCanvas" class="draw-canvas" width="520" height="200"></canvas>
+      <div class="row" style="margin-top: 8px;">
+        <button class="btn-primary" style="flex:1;" onclick="applyToHeader()">ヘッダーに反映（24時間）</button>
+        <button class="btn-sub" style="width:auto; margin-top:0;" onclick="clearDoodle()">全消去</button>
+      </div>
+      <button id="clearHeaderArtBtn" class="btn-reset hidden" onclick="clearHeaderArt()">ヘッダーの落書きを外す</button>
+    </div>
   </div>
 
   <!-- 使い方モーダル -->
@@ -362,20 +432,20 @@
       <h3>ReQuiEm Base 使い方ガイド</h3>
       <h4>基本の流れ</h4>
       <ul>
-        <li><strong>01 / Player ID：</strong> 自分のプレイヤー名を入力して <code>READY</code> を押します。名前を登録するとロビーに表示されます。</li>
+        <li><strong>01 / Player ID：</strong> プレイヤー名を入力して <code>READY</code> を押します。</li>
         <li><strong>代表者（HOST）：</strong> その日操作する1人だけが「自分が代表者になって操作する」を押します。画面を閉じると自動で解除されます。</li>
       </ul>
-      <h4>ランダム決めモード</h4>
+      <h4>あみだくじ（フリーハンド横線）</h4>
       <ul>
-        <li>ロビーにいるオンラインメンバーを対象にランダムでチーム分けします。</li>
-        <li>観戦だけしたい人は、HOSTがロビーの名前をタップして<strong>除外／復帰</strong>できます。</li>
-        <li>この画面を開いていない人は、HOSTが<strong>手動追加</strong>できます。</li>
+        <li>参加したい人だけが番号（#1〜）をタップしてエントリーします（置き直しOK）。</li>
+        <li>上半分を<strong>指やペンで自由になぞると、描いている途中の軌跡も全員にリアルタイム表示</strong>されます。</li>
+        <li>指を離したとき、端が縦線に届いていなければ<strong>一番近い縦線へ自動で繋がります</strong>。</li>
+        <li>下半分は <code>???</code> で隠れており、開始時に自動でランダム生成されるため公平です。</li>
       </ul>
-      <h4>あみだくじモード</h4>
+      <h4>お絵かき待機ゾーン＆ヘッダー反映</h4>
       <ul>
-        <li>参加したい人だけが空いている番号（#1〜）をタップしてエントリーします。何度でも<strong>置き直し・取り消し</strong>ができます。</li>
-        <li>開始前、<strong>上半分（見えている部分）の縦線の間をタップすると、全員の画面に横線を引けます。</strong></li>
-        <li>下半分は <code>???</code> で隠れており、HOSTが <code>START</code> を押した瞬間に自動でランダムな横線が生成されます（なので横線を引きまくって盛り上がっても公平です！）。</li>
+        <li>試合前の待機中に、みんなでリアルタイムにお絵かきできます。</li>
+        <li><strong>「ヘッダーに反映（24時間）」</strong>を押すと、描いた絵がサイト上部のヘッダーに24時間表示されます。</li>
       </ul>
       <button class="btn-primary" style="width: 100%; margin-top: 16px;" onclick="toggleHelp(false)">閉じる</button>
     </div>
@@ -384,7 +454,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onDisconnect, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -401,8 +471,8 @@
     const rtdb = getDatabase(app);
 
     const TEAM_COLORS = ["#f2a900", "#ff6b2b", "#29b6f6", "#66bb6a", "#ef5350", "#ab47bc", "#26c6da", "#d4e157"];
-    const VISIBLE_ROWS = 4; // 参加者が横線を引ける上半分
-    const HIDDEN_ROWS = 5;  // 自動ランダム生成される下半分
+    const HEADER_ART_TTL_MS = 24 * 60 * 60 * 1000; // 24時間
+    const PAD_X = 36, PAD_TOP = 30, PAD_BOT = 34;
 
     const params = new URLSearchParams(window.location.search);
     const roomId = params.get("room") || "default";
@@ -417,17 +487,36 @@
     let currentHostId = null;
     let roomData = {};
     let amidaSlots = {};
-    let userRungs = {}; // { "row_col": true }
+    let amidaStrokes = {};     // 確定したフリーハンド横線
+    let amidaLive = {};        // 描いている途中の軌跡
+    let doodleStrokes = {};    // 確定したお絵かき線
+    let doodleLive = {};       // お絵かきの描いてる途中の軌跡
     let shuffleTimer = null;
+
+    let brushColor = "#ffffff";
+    let brushSize = 4;
 
     const roomRef = doc(db, "rooms", roomId);
     const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
     const hostRef = ref(rtdb, `host/${roomId}`);
     const amidaSlotsRef = ref(rtdb, `amidaSlots/${roomId}`);
-    const userRungsRef = ref(rtdb, `amidaRungs/${roomId}`);
+    const amidaStrokesRef = ref(rtdb, `amidaStrokes/${roomId}`);
+    const amidaLiveRef = ref(rtdb, `amidaLive/${roomId}`);
+    const doodleStrokesRef = ref(rtdb, `doodleStrokes/${roomId}`);
+    const doodleLiveRef = ref(rtdb, `doodleLive/${roomId}`);
 
     window.toggleHelp = (show) => {
       document.getElementById("helpModal").classList.toggle("hidden", !show);
+    };
+    window.setBrushColor = (color, btn) => {
+      brushColor = color;
+      document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+    window.setBrushSize = (size, btn) => {
+      brushSize = size;
+      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
     };
 
     function setupPresence(name) {
@@ -435,7 +524,6 @@
       document.getElementById("myNameInput").value = name;
       document.getElementById("currentNameStatus").textContent = `ONLINE AS: ${name}`;
       document.getElementById("currentNameStatus").style.color = "var(--online)";
-
       const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
       onValue(ref(rtdb, ".info/connected"), (snap) => {
         if (snap.val() === true) {
@@ -444,7 +532,6 @@
         }
       });
     }
-
     window.saveMyName = () => {
       const name = document.getElementById("myNameInput").value.trim();
       if (!name) return;
@@ -454,7 +541,6 @@
     };
     if (myName) setupPresence(myName);
 
-    // オンライン一覧監視
     onValue(roomPresenceRef, (snap) => {
       const data = snap.val() || {};
       currentViewers = Object.entries(data).map(([id, v]) => ({ userId: id, name: v.name }));
@@ -487,7 +573,6 @@
         await updateDoc(roomRef, { excluded: arrayUnion(targetUserId) });
       }
     };
-
     window.addManualMember = async () => {
       const input = document.getElementById("manualNameInput");
       const name = input.value.trim();
@@ -514,7 +599,6 @@
       const otherNote = document.getElementById("otherHostNote");
       const controls = document.getElementById("hostControls");
       const badge = document.getElementById("hostBadge");
-
       if (!hostData) {
         currentHostId = null;
         statusLabel.textContent = "HOST不在";
@@ -535,7 +619,6 @@
       }
       renderViewerList();
     });
-
     window.claimHost = () => {
       if (!myName) { alert("先に「01 / Player ID」で名前を登録してください。"); return; }
       onDisconnect(hostRef).remove();
@@ -563,23 +646,161 @@
       await updateDoc(roomRef, { amidaSlotCount: val });
     };
 
-    // あみだスロット & ユーザー横線監視
+    // ===== 共通：座標取得 =====
+    function getCanvasPoint(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.round((e.clientX - rect.left) * (canvas.width / rect.width)),
+        y: Math.round((e.clientY - rect.top) * (canvas.height / rect.height))
+      };
+    }
+
+    // ===== あみだくじ（フリーハンド＋リアルタイム軌跡＋自動スナップ） =====
+    const amidaCanvas = document.getElementById("amidaCanvas");
+    let amidaDrawing = false;
+    let amidaCurrentPts = [];
+    let lastAmidaSync = 0;
+
+    function getNearestLaneX(x, slotCount, W) {
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      let bestCol = 0, bestDist = Infinity;
+      for (let c = 0; c < slotCount; c++) {
+        const lx = PAD_X + c * stepX;
+        const d = Math.abs(x - lx);
+        if (d < bestDist) { bestDist = d; bestCol = c; }
+      }
+      return { col: bestCol, x: PAD_X + bestCol * stepX };
+    }
+
+    amidaCanvas.addEventListener("pointerdown", (e) => {
+      if ((roomData.mode || "random") !== "amida") return;
+      if (roomData.status === "amida_run" || roomData.status === "done") return;
+      const pt = getCanvasPoint(amidaCanvas, e);
+      const maskTop = amidaCanvas.height * 0.52;
+      if (pt.y < PAD_TOP || pt.y > maskTop) return; // 上半分のみ描画OK
+      amidaDrawing = true;
+      amidaCurrentPts = [pt];
+      amidaCanvas.setPointerCapture(e.pointerId);
+    });
+
+    amidaCanvas.addEventListener("pointermove", (e) => {
+      if (!amidaDrawing) return;
+      const pt = getCanvasPoint(amidaCanvas, e);
+      const maskTop = amidaCanvas.height * 0.52;
+      pt.y = Math.max(PAD_TOP + 2, Math.min(maskTop - 2, pt.y));
+      amidaCurrentPts.push(pt);
+      drawAmidaPreview();
+      // リアルタイム軌跡を送信（適度に間引く）
+      const now = Date.now();
+      if (now - lastAmidaSync > 60) {
+        lastAmidaSync = now;
+        set(ref(rtdb, `amidaLive/${roomId}/${userId}`), { points: amidaCurrentPts });
+      }
+    });
+
+    function finishAmidaStroke() {
+      if (!amidaDrawing) return;
+      amidaDrawing = false;
+      remove(ref(rtdb, `amidaLive/${roomId}/${userId}`));
+      if (amidaCurrentPts.length < 2) { amidaCurrentPts = []; return; }
+
+      const slotCount = roomData.amidaSlotCount || 4;
+      const startPt = amidaCurrentPts[0];
+      const endPt = amidaCurrentPts[amidaCurrentPts.length - 1];
+      const sLane = getNearestLaneX(startPt.x, slotCount, amidaCanvas.width);
+      const eLane = getNearestLaneX(endPt.x, slotCount, amidaCanvas.width);
+
+      // 始点・終点を一番近い縦線へスナップして接続
+      const snappedPts = [
+        { x: sLane.x, y: startPt.y },
+        ...amidaCurrentPts,
+        { x: eLane.x, y: endPt.y }
+      ];
+      if (sLane.col !== eLane.col) {
+        push(amidaStrokesRef, { points: snappedPts });
+      }
+      amidaCurrentPts = [];
+      drawAmidaPreview();
+    }
+    amidaCanvas.addEventListener("pointerup", finishAmidaStroke);
+    amidaCanvas.addEventListener("pointercancel", finishAmidaStroke);
+
     onValue(amidaSlotsRef, (snap) => {
       amidaSlots = snap.val() || {};
       renderAmidaSlots();
       drawAmidaPreview();
     });
-    onValue(userRungsRef, (snap) => {
-      userRungs = snap.val() || {};
+    onValue(amidaStrokesRef, (snap) => {
+      amidaStrokes = snap.val() || {};
       drawAmidaPreview();
     });
+    onValue(amidaLiveRef, (snap) => {
+      amidaLive = snap.val() || {};
+      drawAmidaPreview();
+    });
+
+    function drawPolyline(ctx, pts, color, width) {
+      if (!pts || pts.length < 2) return;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+
+    function drawAmidaPreview() {
+      if ((roomData.mode || "random") !== "amida") return;
+      if (roomData.status === "amida_run" || roomData.status === "done") return;
+      const ctx = amidaCanvas.getContext("2d");
+      const W = amidaCanvas.width, H = amidaCanvas.height;
+      const slotCount = roomData.amidaSlotCount || 4;
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const maskTop = H * 0.52;
+
+      ctx.clearRect(0, 0, W, H);
+      // 縦線
+      ctx.strokeStyle = "#455a64";
+      ctx.lineWidth = 2;
+      for (let c = 0; c < slotCount; c++) {
+        const x = PAD_X + c * stepX;
+        ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
+        ctx.fillStyle = amidaSlots[c] ? "#fff" : "#555";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(amidaSlots[c] ? amidaSlots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
+      }
+
+      // 確定したフリーハンド横線
+      Object.values(amidaStrokes).forEach(s => drawPolyline(ctx, s.points, "#f2a900", 3));
+      // 他人の描いてる途中の軌跡
+      Object.entries(amidaLive).forEach(([uid, s]) => {
+        if (uid !== userId) drawPolyline(ctx, s.points, "rgba(242,169,0,0.65)", 3);
+      });
+      // 自分の描いてる途中の軌跡
+      if (amidaDrawing && amidaCurrentPts.length > 1) {
+        drawPolyline(ctx, amidaCurrentPts, "#fff", 3);
+      }
+
+      // 下半分の目隠し
+      ctx.fillStyle = "#16191b";
+      ctx.fillRect(10, maskTop, W - 20, H - PAD_BOT - maskTop);
+      ctx.strokeStyle = "#2f3538";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10, maskTop, W - 20, H - PAD_BOT - maskTop);
+      ctx.fillStyle = "#f2a900";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("? ? ?  SECRET RANDOM ZONE  ? ? ?", W / 2, maskTop + (H - PAD_BOT - maskTop) / 2 + 5);
+    }
 
     function renderAmidaSlots() {
       const count = roomData.amidaSlotCount || 4;
       const grid = document.getElementById("amidaSlotGrid");
       const leaveBtn = document.getElementById("amidaLeaveBtn");
-      let iAmIn = false;
-      let html = "";
+      let iAmIn = false, html = "";
       for (let i = 0; i < count; i++) {
         const slot = amidaSlots[i];
         const isMine = slot && slot.userId === userId;
@@ -616,105 +837,122 @@
       });
     };
     window.resetAmidaAll = () => {
-      if (confirm("あみだくじの枠と横線をすべてリセットしますか？")) {
+      if (confirm("あみだくじの枠とフリーハンド線をすべてリセットしますか？")) {
         remove(amidaSlotsRef);
-        remove(userRungsRef);
+        remove(amidaStrokesRef);
+        remove(amidaLiveRef);
       }
     };
 
-    // Canvasタップで上半分の横線を追加・削除
-    document.getElementById("amidaCanvas").addEventListener("click", (e) => {
-      if ((roomData.mode || "random") !== "amida") return;
-      if (roomData.status === "amida_run" || roomData.status === "done") return;
-      const canvas = e.target;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
-      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    // ===== お絵かき待機ゾーン（リアルタイム同期＆ヘッダー反映） =====
+    const doodleCanvas = document.getElementById("doodleCanvas");
+    let doodleDrawing = false;
+    let doodleCurrentPts = [];
+    let lastDoodleSync = 0;
 
-      const slotCount = roomData.amidaSlotCount || 4;
-      if (slotCount < 2) return;
-      const padX = 36, padTop = 30, padBot = 34;
-      const totalRows = VISIBLE_ROWS + HIDDEN_ROWS;
-      const stepX = (canvas.width - padX * 2) / (slotCount - 1);
-      const stepY = (canvas.height - padTop - padBot) / (totalRows + 1);
-
-      const col = Math.floor((x - padX) / stepX);
-      const row = Math.round((y - padTop) / stepY) - 1;
-
-      if (col >= 0 && col < slotCount - 1 && row >= 0 && row < VISIBLE_ROWS) {
-        const key = `${row}_${col}`;
-        if (userRungs[key]) {
-          remove(ref(rtdb, `amidaRungs/${roomId}/${key}`));
-        } else {
-          // 隣り合う横線を防ぐ
-          if (userRungs[`${row}_${col - 1}`] || userRungs[`${row}_${col + 1}`]) return;
-          set(ref(rtdb, `amidaRungs/${roomId}/${key}`), true);
-        }
+    doodleCanvas.addEventListener("pointerdown", (e) => {
+      doodleDrawing = true;
+      doodleCurrentPts = [getCanvasPoint(doodleCanvas, e)];
+      doodleCanvas.setPointerCapture(e.pointerId);
+    });
+    doodleCanvas.addEventListener("pointermove", (e) => {
+      if (!doodleDrawing) return;
+      doodleCurrentPts.push(getCanvasPoint(doodleCanvas, e));
+      renderDoodle();
+      const now = Date.now();
+      if (now - lastDoodleSync > 60) {
+        lastDoodleSync = now;
+        set(ref(rtdb, `doodleLive/${roomId}/${userId}`), {
+          points: doodleCurrentPts, color: brushColor, size: brushSize
+        });
       }
     });
-
-    function drawAmidaPreview() {
-      if ((roomData.mode || "random") !== "amida") return;
-      if (roomData.status === "amida_run" || roomData.status === "done") return;
-      const canvas = document.getElementById("amidaCanvas");
-      const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height;
-      const slotCount = roomData.amidaSlotCount || 4;
-      const totalRows = VISIBLE_ROWS + HIDDEN_ROWS;
-      const padX = 36, padTop = 30, padBot = 34;
-      const stepX = slotCount > 1 ? (W - padX * 2) / (slotCount - 1) : 0;
-      const stepY = (H - padTop - padBot) / (totalRows + 1);
-
-      ctx.clearRect(0, 0, W, H);
-
-      // 縦線
-      ctx.strokeStyle = "#455a64";
-      ctx.lineWidth = 2;
-      for (let c = 0; c < slotCount; c++) {
-        const x = padX + c * stepX;
-        ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, H - padBot); ctx.stroke();
-        ctx.fillStyle = amidaSlots[c] ? "#fff" : "#555";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(amidaSlots[c] ? amidaSlots[c].name.slice(0, 5) : `#${c + 1}`, x, padTop - 10);
+    function finishDoodleStroke() {
+      if (!doodleDrawing) return;
+      doodleDrawing = false;
+      remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
+      if (doodleCurrentPts.length > 1) {
+        push(doodleStrokesRef, { points: doodleCurrentPts, color: brushColor, size: brushSize });
       }
+      doodleCurrentPts = [];
+      renderDoodle();
+    }
+    doodleCanvas.addEventListener("pointerup", finishDoodleStroke);
+    doodleCanvas.addEventListener("pointercancel", finishDoodleStroke);
 
-      // 参加者が引いた横線（上半分）
-      ctx.strokeStyle = "#f2a900";
-      ctx.lineWidth = 3;
-      Object.keys(userRungs).forEach(key => {
-        const [r, c] = key.split("_").map(Number);
-        if (r < VISIBLE_ROWS && c < slotCount - 1) {
-          const y = padTop + (r + 1) * stepY;
-          ctx.beginPath();
-          ctx.moveTo(padX + c * stepX, y);
-          ctx.lineTo(padX + (c + 1) * stepX, y);
-          ctx.stroke();
-        }
+    onValue(doodleStrokesRef, (snap) => {
+      doodleStrokes = snap.val() || {};
+      renderDoodle();
+    });
+    onValue(doodleLiveRef, (snap) => {
+      doodleLive = snap.val() || {};
+      renderDoodle();
+    });
+
+    function renderDoodle() {
+      const ctx = doodleCanvas.getContext("2d");
+      ctx.clearRect(0, 0, doodleCanvas.width, doodleCanvas.height);
+      Object.values(doodleStrokes).forEach(s => drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4));
+      Object.entries(doodleLive).forEach(([uid, s]) => {
+        if (uid !== userId) drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4);
       });
-
-      // 下半分の目隠し（シークレットゾーン）
-      const maskTop = padTop + (VISIBLE_ROWS + 0.5) * stepY;
-      ctx.fillStyle = "#16191b";
-      ctx.fillRect(10, maskTop, W - 20, H - padBot - maskTop);
-      ctx.strokeStyle = "#2f3538";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(10, maskTop, W - 20, H - padBot - maskTop);
-      ctx.fillStyle = "#f2a900";
-      ctx.font = "bold 13px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("? ? ?  SECRET RANDOM ZONE  ? ? ?", W / 2, maskTop + (H - padBot - maskTop) / 2 + 5);
+      if (doodleDrawing && doodleCurrentPts.length > 1) {
+        drawPolyline(ctx, doodleCurrentPts, brushColor, brushSize);
+      }
     }
 
-    // Firestore監視
+    window.clearDoodle = () => {
+      if (confirm("お絵かきボードを全消去しますか？")) {
+        remove(doodleStrokesRef);
+        remove(doodleLiveRef);
+      }
+    };
+
+    window.applyToHeader = async () => {
+      const dataUrl = doodleCanvas.toDataURL("image/png");
+      const expiresAt = Date.now() + HEADER_ART_TTL_MS;
+      await updateDoc(roomRef, {
+        headerArt: {
+          image: dataUrl,
+          by: myName || "メンバー",
+          expiresAt: expiresAt
+        }
+      });
+      alert("ヘッダーに反映しました！（24時間表示されます）");
+    };
+
+    window.clearHeaderArt = async () => {
+      if (!confirm("ヘッダーの落書きを外しますか？")) return;
+      await updateDoc(roomRef, { headerArt: null });
+    };
+
+    function renderHeaderArt(art) {
+      const wrap = document.getElementById("headerArtWrap");
+      const img = document.getElementById("headerArtImg");
+      const meta = document.getElementById("headerArtMeta");
+      const clearBtn = document.getElementById("clearHeaderArtBtn");
+      if (art && art.image && art.expiresAt > Date.now()) {
+        img.src = art.image;
+        const remainHrs = Math.max(1, Math.ceil((art.expiresAt - Date.now()) / (60 * 60 * 1000)));
+        meta.textContent = `ART BY ${art.by} / 残り約 ${remainHrs} 時間`;
+        wrap.classList.remove("hidden");
+        clearBtn.classList.remove("hidden");
+      } else {
+        wrap.classList.add("hidden");
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    // ===== Firestore監視 =====
     onSnapshot(roomRef, (docSnap) => {
       if (!docSnap.exists()) {
-        setDoc(roomRef, { mode: "random", status: "idle", teamCount: 2, amidaSlotCount: 4, excluded: [], manualMembers: [], teams: null });
+        setDoc(roomRef, { mode: "random", status: "idle", teamCount: 2, amidaSlotCount: 4, excluded: [], manualMembers: [], teams: null, headerArt: null });
         return;
       }
       roomData = docSnap.data();
       const mode = roomData.mode || "random";
 
+      renderHeaderArt(roomData.headerArt);
       document.getElementById("tabRandom").classList.toggle("active", mode === "random");
       document.getElementById("tabAmida").classList.toggle("active", mode === "amida");
       document.getElementById("hostRandomArea").classList.toggle("hidden", mode !== "random");
@@ -767,7 +1005,7 @@
       }, 2000);
     };
 
-    // あみだ開始（上半分＝みんなが引いた線、下半分＝自動ランダム）
+    // あみだ開始（上半分＝みんなのフリーハンド演出、下半分＝自動ランダム決定）
     window.startAmida = async () => {
       const slotCount = roomData.amidaSlotCount || 4;
       const teamCount = roomData.teamCount || 2;
@@ -777,24 +1015,16 @@
       }
       if (participants.length < 2) { alert("あみだくじに2人以上参加してから開始してください。"); return; }
 
-      const rungs = [];
-      // 上半分は参加者が引いた横線を採用
-      for (let r = 0; r < VISIBLE_ROWS; r++) {
-        const rowRungs = [];
-        for (let c = 0; c < slotCount - 1; c++) {
-          if (userRungs[`${r}_${c}`]) rowRungs.push(c);
-        }
-        rungs.push(rowRungs);
-      }
-      // 下半分は裏側で自動ランダム生成
-      for (let r = 0; r < HIDDEN_ROWS; r++) {
+      // 下半分のランダム横線
+      const hiddenRungs = [];
+      for (let r = 0; r < 5; r++) {
         const rowRungs = [];
         let c = 0;
         while (c < slotCount - 1) {
           if (Math.random() < 0.55) { rowRungs.push(c); c += 2; }
           else c += 1;
         }
-        rungs.push(rowRungs);
+        hiddenRungs.push(rowRungs);
       }
 
       const goals = [];
@@ -806,7 +1036,7 @@
 
       await updateDoc(roomRef, {
         status: "amida_run",
-        amidaData: { slotCount, rungs, goals, slots: amidaSlots },
+        amidaData: { slotCount, hiddenRungs, goals, slots: amidaSlots, strokes: amidaStrokes },
         teams: null
       });
 
@@ -814,9 +1044,9 @@
       for (let i = 0; i < teamCount; i++) teamsObj[`TEAM ${i + 1}`] = [];
       participants.forEach(p => {
         let col = p.idx;
-        for (let r = 0; r < rungs.length; r++) {
-          if (rungs[r].includes(col)) col++;
-          else if (rungs[r].includes(col - 1)) col--;
+        for (let r = 0; r < hiddenRungs.length; r++) {
+          if (hiddenRungs[r].includes(col)) col++;
+          else if (hiddenRungs[r].includes(col - 1)) col--;
         }
         teamsObj[goals[col]].push(p.name);
       });
@@ -827,55 +1057,60 @@
     };
 
     function drawFinalAmida(data) {
-      const canvas = document.getElementById("amidaCanvas");
-      const ctx = canvas.getContext("2d");
-      const W = canvas.width, H = canvas.height;
-      const { slotCount, rungs, goals, slots } = data;
-      const padX = 36, padTop = 30, padBot = 34;
-      const stepX = slotCount > 1 ? (W - padX * 2) / (slotCount - 1) : 0;
-      const stepY = (H - padTop - padBot) / (rungs.length + 1);
+      const ctx = amidaCanvas.getContext("2d");
+      const W = amidaCanvas.width, H = amidaCanvas.height;
+      const { slotCount, hiddenRungs, goals, slots, strokes } = data;
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const maskTop = H * 0.52;
+      const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
 
       ctx.clearRect(0, 0, W, H);
       ctx.strokeStyle = "#455a64";
       ctx.lineWidth = 2;
       for (let c = 0; c < slotCount; c++) {
-        const x = padX + c * stepX;
-        ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, H - padBot); ctx.stroke();
+        const x = PAD_X + c * stepX;
+        ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
         ctx.fillStyle = slots[c] ? "#fff" : "#555";
         ctx.font = "bold 11px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, padTop - 10);
+        ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
         ctx.fillStyle = "#f2a900";
         ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
       }
 
+      // 上半分：みんなが描いたフリーハンド線
+      if (strokes) Object.values(strokes).forEach(s => drawPolyline(ctx, s.points, "rgba(242,169,0,0.45)", 2));
+
+      // 下半分：自動生成されたランダム横線
       ctx.strokeStyle = "#607d8b";
-      for (let r = 0; r < rungs.length; r++) {
-        const y = padTop + (r + 1) * stepY;
-        rungs[r].forEach(c => {
+      ctx.lineWidth = 2;
+      for (let r = 0; r < hiddenRungs.length; r++) {
+        const y = maskTop + (r + 1) * stepY;
+        hiddenRungs[r].forEach(c => {
           ctx.beginPath();
-          ctx.moveTo(padX + c * stepX, y);
-          ctx.lineTo(padX + (c + 1) * stepX, y);
+          ctx.moveTo(PAD_X + c * stepX, y);
+          ctx.lineTo(PAD_X + (c + 1) * stepX, y);
           ctx.stroke();
         });
       }
 
+      // 結果ライン描画（下半分をたどる）
       let pIdx = 0;
       for (let c = 0; c < slotCount; c++) {
         if (!slots[c]) continue;
         ctx.strokeStyle = TEAM_COLORS[pIdx % TEAM_COLORS.length];
         ctx.lineWidth = 3;
         ctx.beginPath();
-        let curCol = c, x = padX + curCol * stepX, y = padTop;
-        ctx.moveTo(x, y);
-        for (let r = 0; r < rungs.length; r++) {
-          const nextY = padTop + (r + 1) * stepY;
+        let curCol = c, x = PAD_X + curCol * stepX;
+        ctx.moveTo(x, PAD_TOP);
+        ctx.lineTo(x, maskTop);
+        for (let r = 0; r < hiddenRungs.length; r++) {
+          const nextY = maskTop + (r + 1) * stepY;
           ctx.lineTo(x, nextY);
-          if (rungs[r].includes(curCol)) { curCol++; x = padX + curCol * stepX; ctx.lineTo(x, nextY); }
-          else if (rungs[r].includes(curCol - 1)) { curCol--; x = padX + curCol * stepX; ctx.lineTo(x, nextY); }
-          y = nextY;
+          if (hiddenRungs[r].includes(curCol)) { curCol++; x = PAD_X + curCol * stepX; ctx.lineTo(x, nextY); }
+          else if (hiddenRungs[r].includes(curCol - 1)) { curCol--; x = PAD_X + curCol * stepX; ctx.lineTo(x, nextY); }
         }
-        ctx.lineTo(x, H - padBot);
+        ctx.lineTo(x, H - PAD_BOT);
         ctx.stroke();
         pIdx++;
       }
