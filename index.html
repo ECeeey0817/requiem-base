@@ -723,19 +723,87 @@
     </div>
   </div>
 
-  <!-- 使い方ガイド -->
+  <!-- 使い方ガイド（SVG図解＋初めてでも分かる詳細ガイド・維持） -->
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
       <h3><span>ReQuiEm Base 使い方ガイド（v1.2.8β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
-      <p style="margin-top:0;">みんなでチーム分けや次ゲームの投票・お絵かきをリアルタイムで楽しむためのツールです。</p>
-      <div class="help-step-box">
-        <h4>色相・明度スライダー</h4>
-        <p>12色パレットに加えて、色相と明度のスライダーで細かく色を調整できます。</p>
+      <p style="margin-top:0;">みんなでチーム分けや次ゲームの投票・お絵かきをリアルタイムで楽しむためのツールです。<strong>使ったことがなくても、下の順番どおりに触ればすぐ使えます。</strong></p>
+
+      <div style="margin:10px 0 14px; border:1px solid var(--border); border-radius:3px; background:#0d0f10; padding:8px;">
+        <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="ReQuiEm Base 使い方図解" style="display:block; height:auto;">
+          <rect x="1" y="1" width="558" height="208" rx="3" fill="#0d0f10" stroke="#2f3538" />
+          <rect x="14" y="16" width="166" height="122" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.2" />
+          <text x="24" y="36" fill="#f2a900" font-size="11" font-weight="800">01 / READY &amp; 通り名</text>
+          <rect x="24" y="46" width="146" height="24" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="32" y="62" fill="#eceff1" font-size="10">名前入力 → READY</text>
+          <rect x="24" y="78" width="94" height="22" rx="2" fill="#1f2326" stroke="#2f3538" />
+          <text x="31" y="93" fill="#f2a900" font-size="9" font-weight="700">通り名ガチャ</text>
+          <rect x="124" y="78" width="46" height="22" rx="2" fill="#1f2326" stroke="#2f3538" />
+          <text x="133" y="93" fill="#cfd8dc" font-size="9">編集</text>
+          <text x="24" y="122" fill="#8c969c" font-size="9">1日1回・当日ロック</text>
+          <path d="M186 77 L200 77" stroke="#f2a900" stroke-width="2" />
+          <polygon points="200,72 209,77 200,82" fill="#f2a900" />
+          <rect x="214" y="16" width="166" height="122" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.2" />
+          <text x="224" y="36" fill="#f2a900" font-size="11" font-weight="800">03-05 / チーム分け</text>
+          <rect x="224" y="46" width="146" height="54" rx="2" fill="#0d0f10" stroke="#455a64" />
+          <line x1="254" y1="53" x2="254" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <line x1="297" y1="53" x2="297" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <line x1="340" y1="53" x2="340" y2="93" stroke="#607d8b" stroke-width="1.5" />
+          <path d="M254 66 Q275 60 297 70" fill="none" stroke="#f2a900" stroke-width="2" />
+          <text x="297" y="116" text-anchor="middle" fill="#eceff1" font-size="9">ランダム / あみだ全画面</text>
+          <text x="297" y="129" text-anchor="middle" fill="#8c969c" font-size="8.5">自分のチームを強調表示</text>
+          <path d="M386 77 L400 77" stroke="#f2a900" stroke-width="2" />
+          <polygon points="400,72 409,77 400,82" fill="#f2a900" />
+          <rect x="414" y="16" width="132" height="122" rx="3" fill="#16191b" stroke="#4caf50" stroke-width="1.2" />
+          <text x="424" y="36" fill="#4caf50" font-size="11" font-weight="800">06-08 / 投票・画廊</text>
+          <rect x="424" y="48" width="112" height="22" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="432" y="63" fill="#eceff1" font-size="9">共通プリセット投票</text>
+          <rect x="424" y="76" width="112" height="22" rx="2" fill="#0d0f10" stroke="#2f3538" />
+          <text x="432" y="91" fill="#eceff1" font-size="9">Match Shuffle・画廊</text>
+          <text x="424" y="122" fill="#8c969c" font-size="8.5">締切で結果弾幕が流れる</text>
+          <rect x="14" y="150" width="532" height="46" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.5" />
+          <text x="26" y="168" fill="#f2a900" font-size="10" font-weight="800">画面下固定：Comment（コメント）バー</text>
+          <text x="26" y="185" fill="#cfd8dc" font-size="9.5">テンプレ連打（ズーム防止） / フリーコメ波打ち / 「畳む」で最小化</text>
+        </svg>
       </div>
+
       <div class="help-step-box">
-        <h4>あみだくじの手動追加</h4>
-        <p>「あみだにいない人を追加」で登録したメンバーは、スタート時に空き枠へ自動で入ります。</p>
+        <h4>STEP 1｜まず参加する（全員）</h4>
+        <ol style="padding-left:18px; margin:4px 0;">
+          <li><strong>「01 / Player ID」</strong>に自分のニックネームを入力して、黄色の <strong>「READY」</strong> を押します。</li>
+          <li><strong>「02 / Lobby」</strong>に自分の名前が緑の点付きで表示されれば準備完了です。</li>
+          <li>おまけで <strong>「通り名ガチャ」</strong> を回すと、今日だけの二つ名が名前の横に付きます（1日1回まで・その日は外せません。翌日から回し直せます）。</li>
+        </ol>
       </div>
+
+      <div class="help-step-box">
+        <h4>STEP 2｜チーム分けをする（代表者＝HOST 1人だけ操作）</h4>
+        <p>参加者の中から1人だけ <strong>「03 / Host Control」→「自分が代表者になって操作する」</strong> を押します。</p>
+        <ul>
+          <li><strong>ランダム決め：</strong> チーム数を「−／＋」で選び、<strong>「START / ランダム決定」</strong> を押すだけ。ロビーにいない人は「手動追加」、お休み中の人はロビーの名前をタップして「(外)」にできます。一マスずつ振り直しながら順番に決まり、最後の2人は一気に確定します。</li>
+          <li><strong>あみだくじ：</strong> まず全員で <strong>「04 / Amida Selection」</strong> の空き枠（#1など）をタップして並びます。画面をなぞると横線やUターン線をみんなで描き足せます。あみだにいない人はHOSTパネルから追加でき、スタート時に空き枠へ自動配置されます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 3｜次なにやる？を決める（06 投票 ／ 07 抽選）</h4>
+        <ul>
+          <li><strong>06 / Next Poll（リアルタイム投票）：</strong> HOSTが質問と選択肢を入れて「投票を開始する」を押します。「分後に自動締め切り」に数字を入れると、時間切れで結果が自動で画面に流れます。</li>
+          <li><strong>07 / Match Shuffle：</strong> 候補を並べてHOSTが <strong>「START / モード抽選」</strong> を押すと、スロット風に光が回って1つに決まります。</li>
+          <li>共通プリセットは <strong>「プリセット編集」</strong> から自由に追加・削除できます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 4｜お絵かき・ロゴ装飾・コメントで遊ぶ</h4>
+        <ul>
+          <li><strong>08 / Drawing Lounge（落書きコーナー）：</strong> みんなで1枚のキャンバスに同時お絵かきできます。12色・色相＆明度スライダー・消しゴム・細中太・<strong>「Undo（1つ戻す）」</strong>・<strong>1回タップの点々打ち</strong> に対応。「ヘッダー左／右」に飾ったり「画廊に保存」できます。</li>
+          <li><strong>ロゴ装飾（画面右上）：</strong> 輪郭だけの「ReQuiEm Base」ロゴを自由に塗って、ヘッダーのタイトル画像に反映できます。いつでも「初期ロゴに戻す」で元に戻せます。</li>
+          <li><strong>拡大＆2本指操作：</strong> 「拡大して描く」で大きく開けます。拡大中は <strong>1本指で描画・2本指ドラッグで移動・2本指ピンチで拡大縮小</strong> が可能です。</li>
+          <li><strong>画面下の Comment バー：</strong> ボタンを連打して画面にコメントを流せます。右の「フリーコメント」から打った文字は大きく波打って目立ちます。邪魔なときは <strong>「畳む」</strong> や上部の <strong>「コメント: OFF」</strong> で隠せます。</li>
+        </ul>
+      </div>
+
       <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
   </div>
