@@ -699,10 +699,10 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
+          <li>共通プリセット保存を setDoc(..., { merge: true }) 化し、未作成ルームでも確実に反映するよう修正</li>
           <li>あみだくじのスタート時に、手動追加メンバーを空き枠へ自動配置するよう修正</li>
           <li>お絵かき（通常・拡大）とロゴ装飾に「色相・明度スライダー」と現在色プレビューを追加</li>
           <li>画廊の「保存」「表示」が効かない不具合を修正</li>
-          <li>あみだくじに「いない人を追加」「いる人を外す（除外モード）」機能を追加</li>
           <li>ランダム決めで一マスずつ振り直しながら確定し、最後の2人は一括確定する演出に変更</li>
         </ul>
       </div>
@@ -1187,9 +1187,9 @@
     // ===== コメント・プリセット・投票・あみだ・ルーム監視 =====
     function getActiveGayaPresets() { return Array.isArray(roomData.danmakuPresets) ? roomData.danmakuPresets : DEFAULT_GAYA_PRESETS; }
     function renderGayaPresets() { const list = getActiveGayaPresets(); gayaScrollList.innerHTML = list.map(p => `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`).join(""); gayaEditorList.innerHTML = list.length ? list.map((p, idx) => `<span class="role-chip" style="border-color:${escapeAttr(p.color || "#2f3538")};"><span style="color:${escapeAttr(p.color || "#fff")};">${escapeHtml(p.text)}</span><button class="role-chip-del" onclick="removeGayaPreset(${idx})" title="削除">×</button></span>`).join("") : `<span class="status-note">テンプレが0件です。</span>`; }
-    window.addGayaPreset = async () => { const text = newGayaTextInput.value.trim(); if (!text) return; newGayaTextInput.value = ""; await updateDoc(roomRef, { danmakuPresets: [...getActiveGayaPresets(), { text, color: newGayaColorInput.value || "#ffffff" }] }); };
-    window.removeGayaPreset = async (idx) => { const next = [...getActiveGayaPresets()]; next.splice(idx, 1); await updateDoc(roomRef, { danmakuPresets: next }); };
-    window.resetGayaPresetsToDefault = async () => { if (confirm("コメントテンプレを初期状態に戻しますか？")) await updateDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] }); };
+    window.addGayaPreset = async () => { const text = newGayaTextInput.value.trim(); if (!text) return; newGayaTextInput.value = ""; await setDoc(roomRef, { danmakuPresets: [...getActiveGayaPresets(), { text, color: newGayaColorInput.value || "#ffffff" }] }, { merge: true }); };
+    window.removeGayaPreset = async (idx) => { const next = [...getActiveGayaPresets()]; next.splice(idx, 1); await setDoc(roomRef, { danmakuPresets: next }, { merge: true }); };
+    window.resetGayaPresetsToDefault = async () => { if (confirm("コメントテンプレを初期状態に戻しますか？")) await setDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] }, { merge: true }); };
     window.toggleGayaDock = () => { gayaDockToggleBtn.textContent = gayaDock.classList.toggle("collapsed") ? "開く" : "畳む"; };
     window.toggleDanmaku = () => { danmakuEnabled = !danmakuEnabled; danmakuToggleBtn.textContent = `コメント: ${danmakuEnabled ? "ON" : "OFF"}`; if (!danmakuEnabled) danmakuLayer.innerHTML = ""; };
     window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => { if (!text) return; const r = push(danmakuRef); set(r, { text, color, kind, by: myName || "", ts: Date.now() }); setTimeout(() => remove(r), 9000); };
@@ -1200,24 +1200,49 @@
     function renderActivityPresets() { const presets = getActiveActivityPresets(); pollPresetChips.innerHTML = presets.map(p => `<button class="preset-chip" onclick="appendPollOptionFromPreset('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`).join(""); mkPresetChips.innerHTML = presets.map(p => `<button class="preset-chip" onclick="addMkCandidateValue('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`).join(""); activityPresetEditorList.innerHTML = presets.length ? presets.map((p, idx) => `<span class="role-chip">${escapeHtml(p)}<button class="role-chip-del" onclick="removeActivityPreset(${idx})">×</button></span>`).join("") : `<span class="status-note">プリセットが0件です。</span>`; }
     window.appendPollOptionFromPreset = (val) => { const text = String(val ?? ""); const empty = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].find(i => !i.value.trim()); (empty || pollOpt4).value = text; };
     window.clearPollInputs = () => [pollQInput, pollOpt1, pollOpt2, pollOpt3, pollOpt4, pollMinutesInput].forEach((i, idx) => i.value = idx === 5 ? "0" : "");
-    window.addActivityPreset = async () => { const val = newActivityPresetInput.value.trim(); if (!val) return; const cur = [...getActiveActivityPresets()]; if (cur.includes(val)) { alert("すでに登録されています。"); return; } newActivityPresetInput.value = ""; await updateDoc(roomRef, { activityPresets: [...cur, val] }); };
-    window.removeActivityPreset = async (idx) => { const cur = [...getActiveActivityPresets()]; cur.splice(idx, 1); await updateDoc(roomRef, { activityPresets: cur }); };
-    window.resetActivityPresetsToDefault = async () => { if (confirm("共通プリセットを初期状態に戻しますか？")) await updateDoc(roomRef, { activityPresets: [...DEFAULT_ACTIVITY_PRESETS] }); };
+
+    async function saveActivityPresets(nextPresets) {
+      try {
+        await setDoc(roomRef, { activityPresets: nextPresets }, { merge: true });
+        roomData.activityPresets = nextPresets;
+        renderActivityPresets();
+      } catch (err) {
+        reportError("saveActivityPresets", err);
+      }
+    }
+
+    window.addActivityPreset = async () => {
+      const val = newActivityPresetInput.value.trim(); if (!val) return;
+      const cur = [...getActiveActivityPresets()];
+      if (cur.includes(val)) { alert("すでに登録されています。"); return; }
+      newActivityPresetInput.value = "";
+      await saveActivityPresets([...cur, val]);
+    };
+    window.removeActivityPreset = async (idx) => {
+      const cur = [...getActiveActivityPresets()];
+      cur.splice(idx, 1);
+      await saveActivityPresets(cur);
+    };
+    window.resetActivityPresetsToDefault = async () => {
+      if (!confirm("共通プリセットを初期状態に戻しますか？")) return;
+      await saveActivityPresets([...DEFAULT_ACTIVITY_PRESETS]);
+    };
+
     function getMkCandidates() { return Array.isArray(roomData.mkCandidates) ? roomData.mkCandidates : []; }
-    window.addMkCandidateValue = async (val) => { if (currentHostId !== userId) return; const cur = [...getMkCandidates()]; if (!cur.includes(val)) await updateDoc(roomRef, { mkCandidates: [...cur, val] }); };
+    window.addMkCandidateValue = async (val) => { if (currentHostId !== userId) return; const cur = [...getMkCandidates()]; if (!cur.includes(val)) await setDoc(roomRef, { mkCandidates: [...cur, val] }, { merge: true }); };
     window.addMkCandidate = async () => { if (currentHostId !== userId) return; const val = mkCustomInput.value.trim(); if (!val) return; mkCustomInput.value = ""; await window.addMkCandidateValue(val); };
-    window.removeMkCandidate = async (idx) => { if (currentHostId !== userId) return; const cur = [...getMkCandidates()]; cur.splice(idx, 1); await updateDoc(roomRef, { mkCandidates: cur }); };
-    window.loadAllPresetsToMk = async () => { if (currentHostId === userId) await updateDoc(roomRef, { mkCandidates: [...getActiveActivityPresets()] }); };
-    window.clearMkCandidates = async () => { if (currentHostId === userId) await updateDoc(roomRef, { mkCandidates: [], mkPick: null }); };
+    window.removeMkCandidate = async (idx) => { if (currentHostId !== userId) return; const cur = [...getMkCandidates()]; cur.splice(idx, 1); await setDoc(roomRef, { mkCandidates: cur }, { merge: true }); };
+    window.loadAllPresetsToMk = async () => { if (currentHostId === userId) await setDoc(roomRef, { mkCandidates: [...getActiveActivityPresets()] }, { merge: true }); };
+    window.clearMkCandidates = async () => { if (currentHostId === userId) await setDoc(roomRef, { mkCandidates: [], mkPick: null }, { merge: true }); };
     function renderMarioKartBoard() { const isMeHost = currentHostId === userId; mkHostControls.classList.toggle("hidden", !isMeHost); mkHostActions.classList.toggle("hidden", !isMeHost); mkGuestNote.classList.toggle("hidden", isMeHost); const candidates = getMkCandidates(), pick = roomData.mkPick || null; if (!candidates.length) { mkCandidateGrid.innerHTML = `<span class="status-note">候補がまだありません。</span>`; mkWinnerBox.classList.add("hidden"); return; } mkCandidateGrid.innerHTML = candidates.map((c, idx) => `<div class="mk-tile" data-mk-idx="${idx}">${escapeHtml(c)}${isMeHost ? `<button class="mk-tile-del" onclick="removeMkCandidate(${idx})">×</button>` : ""}</div>`).join(""); if (pick && pick.runId && pick.runId !== lastMkRunId && pick.candidates && pick.candidates.length >= 2) { lastMkRunId = pick.runId; playMarioKartAnimation(pick); } else if (pick && pick.winner) { const wIdx = candidates.indexOf(pick.winner); if (wIdx >= 0) { const el = mkCandidateGrid.querySelector(`[data-mk-idx="${wIdx}"]`); if (el) el.classList.add("locked"); } mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); } else mkWinnerBox.classList.add("hidden"); }
     function playMarioKartAnimation(pick) { if (mkAnimTimer) { clearTimeout(mkAnimTimer); mkAnimTimer = null; } mkWinnerBox.classList.add("hidden"); const tiles = [...mkCandidateGrid.querySelectorAll(".mk-tile")], count = pick.candidates.length, totalSteps = Math.max(18, count * 5) + (pick.winnerIndex % count); let step = 0; const tick = () => { tiles.forEach(t => t.classList.remove("active", "locked")); const curIdx = step % count, targetVal = pick.candidates[curIdx]; const matchTile = tiles.find(t => t.dataset.mkIdx && pick.candidates[Number(t.dataset.mkIdx)] === targetVal) || tiles[curIdx]; if (matchTile) matchTile.classList.add("active"); step++; if (step <= totalSteps) { const ratio = step / totalSteps; mkAnimTimer = setTimeout(tick, ratio < 0.55 ? 55 : ratio < 0.82 ? 130 : ratio < 0.94 ? 260 : 440); } else { tiles.forEach(t => t.classList.remove("active", "locked")); const winTile = tiles.find(t => t.textContent && t.textContent.startsWith(pick.winner)) || tiles[pick.winnerIndex % tiles.length]; if (winTile) winTile.classList.add("locked"); mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); if (currentHostId === userId) sendDanmaku(`次：${pick.winner}！`, "#f2a900", "custom"); } }; tick(); }
-    window.startMarioKartPick = async () => { if (currentHostId !== userId) return; const candidates = getMkCandidates(); if (candidates.length < 2) { alert("候補を2つ以上追加してください。"); return; } const winnerIndex = Math.floor(Math.random() * candidates.length); await updateDoc(roomRef, { mkPick: { runId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, candidates, winnerIndex, winner: candidates[winnerIndex] } }); };
+    window.startMarioKartPick = async () => { if (currentHostId !== userId) return; const candidates = getMkCandidates(); if (candidates.length < 2) { alert("候補を2つ以上追加してください。"); return; } const winnerIndex = Math.floor(Math.random() * candidates.length); await setDoc(roomRef, { mkPick: { runId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, candidates, winnerIndex, winner: candidates[winnerIndex] } }, { merge: true }); };
 
     function getActiveRoles() { return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES; }
     function renderRoleEditor() { const roles = getActiveRoles(); roleCountLabel.textContent = roles.length; roleEditorList.innerHTML = roles.length ? roles.map((r, idx) => `<span class="role-chip">${escapeHtml(r)}<button class="role-chip-del" onclick="removeRoleItem(${idx})">×</button></span>`).join("") : `<span class="status-note">通り名が0件です。</span>`; }
-    window.addRoleItem = async () => { const val = newRoleInput.value.trim(); if (!val) return; const cur = [...getActiveRoles()]; if (cur.includes(val)) { alert("すでに登録されています。"); return; } newRoleInput.value = ""; await updateDoc(roomRef, { roles: [...cur, val] }); };
-    window.removeRoleItem = async (idx) => { const cur = [...getActiveRoles()]; cur.splice(idx, 1); await updateDoc(roomRef, { roles: cur }); };
-    window.resetRolesToDefault = async () => { if (confirm("初期プリセット（9種）に戻しますか？")) await updateDoc(roomRef, { roles: [...DEFAULT_ROLES] }); };
+    window.addRoleItem = async () => { const val = newRoleInput.value.trim(); if (!val) return; const cur = [...getActiveRoles()]; if (cur.includes(val)) { alert("すでに登録されています。"); return; } newRoleInput.value = ""; await setDoc(roomRef, { roles: [...cur, val] }, { merge: true }); };
+    window.removeRoleItem = async (idx) => { const cur = [...getActiveRoles()]; cur.splice(idx, 1); await setDoc(roomRef, { roles: cur }, { merge: true }); };
+    window.resetRolesToDefault = async () => { if (confirm("初期プリセット（9種）に戻しますか？")) await setDoc(roomRef, { roles: [...DEFAULT_ROLES] }, { merge: true }); };
     function syncMyPresence() { if (myName) set(ref(rtdb, `presence/${roomId}/${userId}`), { userId, name: myName, role: myRole || "", joinedAt: Date.now() }); }
     function setupPresence(name) { if (!name) return; myNameInput.value = name; currentNameStatus.textContent = `ONLINE AS: ${name}`; currentNameStatus.style.color = "var(--online)"; const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`); onValue(ref(rtdb, ".info/connected"), (snap) => { if (snap.val() === true) { onDisconnect(myStatusRef).remove(); syncMyPresence(); } }); }
     window.saveMyName = () => { const name = myNameInput.value.trim(); if (!name) return; myName = name; localStorage.setItem("rqb_myName", name); setupPresence(name); };
@@ -1228,8 +1253,8 @@
     onValue(roomPresenceRef, (snap) => { currentViewers = Object.entries(snap.val() || {}).map(([id, v]) => ({ userId: id, name: v.name, role: v.role || "" })); viewerCount.textContent = currentViewers.length; renderViewerList(); });
     function renderViewerList() { const excluded = roomData.excluded || [], isMeHost = currentHostId === userId; if (!currentViewers.length) { viewerList.innerHTML = `<span class="status-note">接続待機中...</span>`; return; } viewerList.innerHTML = currentViewers.map(v => { const isEx = excluded.includes(v.userId), roleHtml = v.role ? `<span class="role-tag">${escapeHtml(v.role)}</span>` : ""; return `<span class="viewer-chip ${isEx ? "excluded" : ""}" onclick="${isMeHost ? `toggleExclude('${v.userId}')` : ""}"><span class="dot"></span>${escapeHtml(v.name)}${roleHtml}${isEx ? " (外)" : ""}</span>`; }).join(""); }
     window.toggleExclude = async (uid) => { if (currentHostId === userId) { const ex = roomData.excluded || []; await updateDoc(roomRef, { excluded: ex.includes(uid) ? arrayRemove(uid) : arrayUnion(uid) }); } };
-    window.addManualMember = async () => { const name = manualNameInput.value.trim(); if (!name) return; manualNameInput.value = ""; await updateDoc(roomRef, { manualMembers: arrayUnion(name) }); };
-    window.removeManualMember = async (name) => { await updateDoc(roomRef, { manualMembers: arrayRemove(name) }); };
+    window.addManualMember = async () => { const name = manualNameInput.value.trim(); if (!name) return; manualNameInput.value = ""; await setDoc(roomRef, { manualMembers: arrayUnion(name) }, { merge: true }); };
+    window.removeManualMember = async (name) => { await setDoc(roomRef, { manualMembers: arrayRemove(name) }, { merge: true }); };
     function renderManualMembers() { manualMemberList.innerHTML = (roomData.manualMembers || []).map(name => `<span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(name)}')">${escapeHtml(name)}<span class="chip-x">×</span></span>`).join(""); }
 
     onValue(hostRef, (snap) => {
@@ -1240,29 +1265,29 @@
     });
     window.claimHost = () => { if (!myName) { alert("先に名前を登録してください。"); return; } onDisconnect(hostRef).remove(); set(hostRef, { userId, name: myName }); };
     window.releaseHost = () => set(hostRef, null);
-    window.startPoll = async () => { const q = (pollQInput && typeof pollQInput.value === "string" ? pollQInput.value.trim() : "") || "次なにやる？"; const opts = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].map(el => (el && typeof el.value === "string" ? el.value.trim() : "")).filter(Boolean); if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; } const mins = Math.max(0, Math.min(30, parseInt(pollMinutesInput.value, 10) || 0)); const now = Date.now(); const deadlineAt = mins > 0 ? now + mins * 60 * 1000 : null; await remove(pollVotesRef); await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: now, deadlineAt } }); };
-    window.closePoll = async () => { await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); };
-    window.finalizePoll = async () => { const poll = roomData.poll; if (!poll || !Array.isArray(poll.options)) return; const pollId = String(poll.createdAt || ""); if (!pollId || lastFinalizedPollId === pollId) return; lastFinalizedPollId = pollId; const votes = Object.values(pollVotes || {}); const counts = poll.options.map((opt, idx) => ({ opt, cnt: votes.filter(v => v.idx === idx).length })); const maxCnt = Math.max(0, ...counts.map(c => c.cnt)); const winners = counts.filter(c => c.cnt === maxCnt).map(c => c.opt); const summary = votes.length === 0 ? `投票締切「${poll.question}」：投票なし` : `投票締切：${winners.join(" / ")}（${maxCnt}票）`; if (currentHostId === userId) { sendDanmaku(summary, "#f2a900", "custom"); await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); } };
+    window.startPoll = async () => { const q = (pollQInput && typeof pollQInput.value === "string" ? pollQInput.value.trim() : "") || "次なにやる？"; const opts = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].map(el => (el && typeof el.value === "string" ? el.value.trim() : "")).filter(Boolean); if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; } const mins = Math.max(0, Math.min(30, parseInt(pollMinutesInput.value, 10) || 0)); const now = Date.now(); const deadlineAt = mins > 0 ? now + mins * 60 * 1000 : null; await remove(pollVotesRef); await setDoc(roomRef, { poll: { question: q, options: opts, createdAt: now, deadlineAt } }, { merge: true }); };
+    window.closePoll = async () => { await remove(pollVotesRef); await setDoc(roomRef, { poll: null }, { merge: true }); };
+    window.finalizePoll = async () => { const poll = roomData.poll; if (!poll || !Array.isArray(poll.options)) return; const pollId = String(poll.createdAt || ""); if (!pollId || lastFinalizedPollId === pollId) return; lastFinalizedPollId = pollId; const votes = Object.values(pollVotes || {}); const counts = poll.options.map((opt, idx) => ({ opt, cnt: votes.filter(v => v.idx === idx).length })); const maxCnt = Math.max(0, ...counts.map(c => c.cnt)); const winners = counts.filter(c => c.cnt === maxCnt).map(c => c.opt); const summary = votes.length === 0 ? `投票締切「${poll.question}」：投票なし` : `投票締切：${winners.join(" / ")}（${maxCnt}票）`; if (currentHostId === userId) { sendDanmaku(summary, "#f2a900", "custom"); await remove(pollVotesRef); await setDoc(roomRef, { poll: null }, { merge: true }); } };
     window.castPollVote = (idx) => { if (roomData.poll) set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx, name: myName || "匿名" }); };
     onValue(pollVotesRef, (snap) => { pollVotes = snap.val() || {}; renderPoll(); });
     function updatePollCountdown() { const poll = roomData.poll; if (!poll || !poll.deadlineAt) { pollCountdownLabel.textContent = "無期限"; return; } const remMs = poll.deadlineAt - Date.now(); if (remMs <= 0) { pollCountdownLabel.textContent = "締め切り中..."; finalizePoll(); return; } const totalSec = Math.ceil(remMs / 1000); const m = Math.floor(totalSec / 60), s = totalSec % 60; pollCountdownLabel.textContent = `残り ${m}:${String(s).padStart(2, "0")}`; }
     function renderPoll() { if (pollCountdownTimer) { clearInterval(pollCountdownTimer); pollCountdownTimer = null; } const poll = roomData.poll; if (!poll || !poll.options) { pollActiveArea.classList.add("hidden"); pollEmptyNote.classList.remove("hidden"); pollTotalVotes.textContent = ""; return; } pollActiveArea.classList.remove("hidden"); pollEmptyNote.classList.add("hidden"); pollQuestionTitle.textContent = poll.question; const votes = Object.values(pollVotes), total = votes.length, myVote = pollVotes[userId] ? pollVotes[userId].idx : -1; pollTotalVotes.textContent = `計 ${total} 票`; pollOptionsList.innerHTML = poll.options.map((opt, idx) => { const cnt = votes.filter(v => v.idx === idx).length, pct = total ? Math.round((cnt / total) * 100) : 0, mine = myVote === idx; return `<button class="poll-option-btn ${mine ? "voted" : ""}" onclick="castPollVote(${idx})"><div class="poll-bar" style="width:${pct}%;"></div><div class="poll-content"><span>${mine ? "✓ " : ""}${escapeHtml(opt)}</span><span>${cnt}票 (${pct}%)</span></div></button>`; }).join(""); updatePollCountdown(); if (poll.deadlineAt) pollCountdownTimer = setInterval(updatePollCountdown, 500); }
 
-    window.setMode = async (mode) => { await updateDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null }); };
+    window.setMode = async (mode) => { await setDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null }, { merge: true }); };
     window.changeTeamCount = (d) => { teamCount.value = Math.max(2, Math.min(20, (parseInt(teamCount.value) || 2) + d)); onTeamCountChange(); };
-    window.onTeamCountChange = async () => { if (currentHostId === userId) await updateDoc(roomRef, { teamCount: Math.max(2, Math.min(20, parseInt(teamCount.value) || 2)) }); };
-    window.changeAmidaSlots = async (d) => { const prev = parseInt(amidaSlotCount.value) || 4, val = Math.max(2, Math.min(16, prev + d)); if (val === prev) return; amidaSlotCount.value = val; await remove(amidaStrokesRef); await remove(amidaLiveRef); await updateDoc(roomRef, { amidaSlotCount: val, status: "idle", amidaData: null, teams: null }); };
+    window.onTeamCountChange = async () => { if (currentHostId === userId) await setDoc(roomRef, { teamCount: Math.max(2, Math.min(20, parseInt(teamCount.value) || 2)) }, { merge: true }); };
+    window.changeAmidaSlots = async (d) => { const prev = parseInt(amidaSlotCount.value) || 4, val = Math.max(2, Math.min(16, prev + d)); if (val === prev) return; amidaSlotCount.value = val; await remove(amidaStrokesRef); await remove(amidaLiveRef); await setDoc(roomRef, { amidaSlotCount: val, status: "idle", amidaData: null, teams: null }, { merge: true }); };
 
     // ===== あみだくじの「いない人を追加」「いる人を外す」 =====
     window.addAmidaManualMember = async () => {
       if (currentHostId !== userId) return;
       const name = amidaManualNameInput.value.trim(); if (!name) return;
       amidaManualNameInput.value = "";
-      await updateDoc(roomRef, { amidaManualMembers: arrayUnion(name) });
+      await setDoc(roomRef, { amidaManualMembers: arrayUnion(name) }, { merge: true });
     };
     window.removeAmidaManualMember = async (name) => {
       if (currentHostId !== userId) return;
-      await updateDoc(roomRef, { amidaManualMembers: arrayRemove(name), amidaExcluded: arrayRemove(name) });
+      await setDoc(roomRef, { amidaManualMembers: arrayRemove(name), amidaExcluded: arrayRemove(name) }, { merge: true });
       Object.entries(amidaSlots).forEach(([k, v]) => {
         if (v && v.manual && v.name === name) remove(ref(rtdb, `amidaSlots/${roomId}/${k}`));
       });
@@ -1283,7 +1308,7 @@
     window.toggleAmidaExcludeName = async (name) => {
       if (currentHostId !== userId || !name) return;
       const ex = roomData.amidaExcluded || [];
-      await updateDoc(roomRef, { amidaExcluded: ex.includes(name) ? arrayRemove(name) : arrayUnion(name) });
+      await setDoc(roomRef, { amidaExcluded: ex.includes(name) ? arrayRemove(name) : arrayUnion(name) }, { merge: true });
     };
     function renderAmidaExcluded() {
       const ex = roomData.amidaExcluded || [], isMeHost = currentHostId === userId;
@@ -1348,7 +1373,7 @@
       const excluded = roomData.amidaExcluded || [], slot = amidaSlots[idx];
       if (amidaExcludeMode && currentHostId === userId) {
         if (slot && slot.name) {
-          await updateDoc(roomRef, { amidaExcluded: excluded.includes(slot.name) ? arrayRemove(slot.name) : arrayUnion(slot.name) });
+          await setDoc(roomRef, { amidaExcluded: excluded.includes(slot.name) ? arrayRemove(slot.name) : arrayUnion(slot.name) }, { merge: true });
           renderAmidaSlots(); renderAmidaExcluded(); renderAmidaManualMembers(); drawAmidaPreview();
         }
         return;
@@ -1360,7 +1385,7 @@
       if (slot && slot.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`)); else set(ref(rtdb, `amidaSlots/${roomId}/${idx}`), { userId, name: myName });
     };
     window.leaveAmidaSlot = () => Object.entries(amidaSlots).forEach(([k, v]) => { if (v && v.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${k}`)); });
-    window.resetAmidaAll = async () => { if (confirm("あみだの枠・除外・線をリセットしますか？")) { remove(amidaSlotsRef); remove(amidaStrokesRef); remove(amidaLiveRef); await updateDoc(roomRef, { amidaExcluded: [], amidaManualMembers: [] }); } };
+    window.resetAmidaAll = async () => { if (confirm("あみだの枠・除外・線をリセットしますか？")) { remove(amidaSlotsRef); remove(amidaStrokesRef); remove(amidaLiveRef); await setDoc(roomRef, { amidaExcluded: [], amidaManualMembers: [] }, { merge: true }); } };
     window.openExpandedAmida = () => { openModal("amidaExpandModal"); requestAnimationFrame(() => { syncFullscreenCanvasSize(amidaExpandCanvas); drawAmidaPreviewOn(amidaExpandCanvas); }); };
     function buildAmidaPaths(slotCount, strokes, W, H) {
       const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0, bridges = [], loopsByCol = Array.from({ length: slotCount }, () => []);
@@ -1462,7 +1487,7 @@
       const count = Math.max(2, parseInt(teamCount.value) || 2); if (count > pool.length) { alert("チーム数がメンバー数を超えています。"); return; }
       const shuffled = [...pool]; for (let i = shuffled.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
       const teamsObj = {}; for (let i = 0; i < count; i++) teamsObj[`TEAM ${i + 1}`] = []; shuffled.forEach((m, idx) => teamsObj[`TEAM ${(idx % count) + 1}`].push(m));
-      await updateDoc(roomRef, { status: "shuffling", pool, teams: teamsObj, shuffleRunId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, updatedAt: Date.now() });
+      await setDoc(roomRef, { status: "shuffling", pool, teams: teamsObj, shuffleRunId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, updatedAt: Date.now() }, { merge: true });
     };
 
     window.startAmida = async () => {
@@ -1497,11 +1522,11 @@
 
       const goals = buildBalancedGoals(slotCount, teamCountVal);
       const animDuration = Math.min(12000, 4200 + Object.keys(amidaStrokes || {}).length * 400);
-      await updateDoc(roomRef, {
+      await setDoc(roomRef, {
         status: "amida_run",
         amidaData: { slotCount, goals, slots: nextSlots, excluded: ex, strokes: amidaStrokes, animDuration },
         teams: null
-      });
+      }, { merge: true });
       const computed = buildAmidaPaths(slotCount, amidaStrokes, stageAmidaCanvas.width, stageAmidaCanvas.height);
       const teamsObj = {};
       for (let i = 0; i < teamCountVal; i++) teamsObj[`TEAM ${i + 1}`] = [];
@@ -1509,7 +1534,7 @@
         const route = computed.find(r => r.startCol === p.idx);
         teamsObj[goals[route ? route.endCol : p.idx]].push(p.name);
       });
-      setTimeout(() => updateDoc(roomRef, { status: "done", teams: teamsObj }), animDuration + 600);
+      setTimeout(() => setDoc(roomRef, { status: "done", teams: teamsObj }, { merge: true }), animDuration + 600);
     };
 
     function stopShuffleAnimation() { shuffleStepTimers.forEach(t => clearTimeout(t)); shuffleStepTimers = []; if (shuffleSpinTimer) { clearInterval(shuffleSpinTimer); shuffleSpinTimer = null; } }
@@ -1558,7 +1583,7 @@
           for (let i = singleCount; i < total; i++) revealedMap[assignments[i].teamName].push(assignments[i].member);
           renderShuffleBoard(entries, revealedMap, null, "ラスト2人、一斉確定！");
           stageOverlayTitle.textContent = "TEAM ASSIGNMENT"; shuffleStepTimers = [];
-          if (currentHostId === userId) updateDoc(roomRef, { status: "done", updatedAt: Date.now() }).catch(() => {});
+          if (currentHostId === userId) setDoc(roomRef, { status: "done", updatedAt: Date.now() }, { merge: true }).catch(() => {});
         }, elapsed + 160);
         shuffleStepTimers.push(tFinal);
       }
@@ -1604,7 +1629,7 @@
       const gridHtml = `<div class="team-grid">` + entries.map(([name, members], idx) => `<div class="team-card ${myTeamEntry && myTeamEntry[0] === name ? "is-mine" : ""}" style="--team-color:${TEAM_COLORS[idx % TEAM_COLORS.length]}"><div class="team-header"><span>${escapeHtml(name)}</span><span>${members.length}</span></div>${members.map(m => `<div class="team-member ${myName && m === myName ? "mine" : ""}">${escapeHtml(m)}</div>`).join("")}</div>`).join("") + `</div>`;
       teamResult.innerHTML = bannerHtml + gridHtml; stageTeamResult.innerHTML = bannerHtml + gridHtml;
     }
-    window.resetResults = async () => { if (confirm("結果をリセットしますか？")) await updateDoc(roomRef, { status: "idle", teams: null, amidaData: null, shuffleRunId: null }); };
+    window.resetResults = async () => { if (confirm("結果をリセットしますか？")) await setDoc(roomRef, { status: "idle", teams: null, amidaData: null, shuffleRunId: null }, { merge: true }); };
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
   </script>
