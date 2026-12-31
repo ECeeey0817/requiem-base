@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ReQuiEm Base</title>
+  <style>
+    :root {
+      --bg: #0c0e0f;
+      --surface: #16191b;
+      --surface-light: #1f2326;
+      --border: #2f3538;
+      --text: #eceff1;
+      --text-muted: #8c969c;
+      --pubg-yellow: #f2a900;
+      --pubg-yellow-dark: #c98a00;
+      --online: #4caf50;
+      --danger: #d9534f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ヘッダー */
+    header {
+      text-align: center;
+      padding: 20px 0 22px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .brand-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin: 0;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow: 0 2px 0 #000;
+    }
+    .brand-title span {
+      color: var(--pubg-yellow);
+    }
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .badge-host {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #000;
+      background: var(--pubg-yellow);
+      border-radius: 2px;
+      text-transform: uppercase;
+    }
+
+    /* カード共通（タクティカル・コーナー風） */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 16px;
+      margin-bottom: 16px;
+      position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .card::before, .card::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--pubg-yellow);
+      border-style: solid;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .card::before {
+      top: -1px; left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+    .card::after {
+      bottom: -1px; right: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--pubg-yellow);
+      text-transform: uppercase;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding-bottom: 8px;
+    }
+
+    /* フォーム・ボタン */
+    .row { display: flex; gap: 8px; align-items: center; }
+    input[type="text"], input[type="number"] {
+      background: #0d0f10;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 2px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"] { flex: 1; }
+    input:focus { border-color: var(--pubg-yellow); }
+
+    button {
+      padding: 11px 16px;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.98); opacity: 0.85; }
+
+    .btn-primary {
+      background: var(--pubg-yellow);
+      color: #0b0c0d;
+    }
+    .btn-shuffle {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      letter-spacing: 2px;
+      background: var(--pubg-yellow);
+      color: #0a0b0c;
+      margin-top: 14px;
+      box-shadow: 0 0 16px rgba(242, 169, 0, 0.25);
+    }
+    .btn-reset {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      margin-top: 8px;
+      padding: 9px;
+      font-size: 12px;
+    }
+    .btn-sub {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      margin-top: 8px;
+      padding: 9px;
+      font-size: 12px;
+    }
+    .btn-step {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 20px;
+    }
+
+    /* オンラインロビー */
+    .viewer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .viewer-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #1f2421;
+      border: 1px solid #3a4f3c;
+      color: #e2f1e3;
+      padding: 6px 12px;
+      border-radius: 2px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      background: var(--online);
+      border-radius: 50%;
+      box-shadow: 0 0 6px var(--online);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* チーム結果カード */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .team-card {
+      background: #101314;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--team-color, var(--pubg-yellow));
+      border-radius: 2px;
+      padding: 12px;
+      animation: deployIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes deployIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .team-header {
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--team-color, var(--pubg-yellow));
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      text-transform: uppercase;
+    }
+    .team-member {
+      background: var(--surface-light);
+      padding: 7px 10px;
+      border-radius: 2px;
+      margin-bottom: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      border-left: 3px solid var(--team-color, var(--pubg-yellow));
+      color: #fff;
+    }
+    .team-member:last-child { margin-bottom: 0; }
+
+    /* 抽選演出（マッチメイキング風） */
+    .shuffling-box {
+      text-align: center;
+      padding: 28px 12px;
+      border: 1px solid var(--pubg-yellow);
+      border-radius: 2px;
+      background: rgba(242, 169, 0, 0.06);
+    }
+    .shuffling-label {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: var(--pubg-yellow);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .shuffling-name {
+      font-size: 26px;
+      font-weight: 900;
+      color: #fff;
+      min-height: 36px;
+      letter-spacing: 1px;
+    }
+
+    .status-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .hidden { display: none; }
+    .host-card { border-color: rgba(242, 169, 0, 0.5); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="brand-title">ReQuiEm <span>Base</span></h1>
+      <div class="brand-sub">Custom Match Squad Generator</div>
+      <div id="hostBadge" class="badge-host hidden">HOST / 代表者モード</div>
+    </header>
+
+    <!-- ① プレイヤー名登録 -->
+    <div class="card">
+      <div class="card-title">01 / Player ID</div>
+      <div class="row">
+        <input type="text" id="myNameInput" placeholder="プレイヤー名を入力">
+        <button class="btn-primary" onclick="saveMyName()">READY</button>
+      </div>
+      <div id="currentNameStatus" class="status-note">名前を登録するとロビーに表示されます</div>
+    </div>
+
+    <!-- ② 待機ロビー（オンライン閲覧中） -->
+    <div class="card">
+      <div class="card-title">
+        <span>02 / Lobby (Online)</span>
+        <span style="color: var(--online);"><span id="viewerCount">0</span> ALIVE</span>
+      </div>
+      <div id="viewerList" class="viewer-grid">
+        <span class="status-note">接続待機中...</span>
+      </div>
+    </div>
+
+    <!-- ③ 代表者（HOST）パネル -->
+    <div id="hostPanel" class="card host-card">
+      <div class="card-title">
+        <span>03 / Match Host Control</span>
+        <span id="hostStatusLabel" style="font-size: 11px; color: var(--text-muted);">確認中...</span>
+      </div>
+
+      <!-- HOST不在の時に表示 -->
+      <div id="hostActionArea">
+        <button id="claimHostBtn" class="btn-primary" style="width: 100%;" onclick="claimHost()">
+          自分が代表者（HOST）になって操作する
+        </button>
+        <div id="otherHostNote" class="status-note hidden">
+          別のメンバーが代表者として操作中です。
+        </div>
+      </div>
+
+      <!-- 自分がHOSTの時だけ表示 -->
+      <div id="hostControls" class="hidden">
+        <div class="row" style="justify-content: space-between;">
+          <span style="font-size: 14px; font-weight: 700;">SQUAD 数</span>
+          <div class="row">
+            <button class="btn-step" onclick="changeTeamCount(-1)">−</button>
+            <input type="number" id="teamCount" value="2" min="2" max="20" style="width: 64px; text-align: center;">
+            <button class="btn-step" onclick="changeTeamCount(1)">＋</button>
+          </div>
+        </div>
+        <button class="btn-shuffle" onclick="startShuffle()">START / チーム決定</button>
+        <button class="btn-reset" onclick="resetResults()">結果をリセット</button>
+        <button class="btn-sub" onclick="releaseHost()">代表者（HOST）を降りる</button>
+      </div>
+    </div>
+
+    <!-- ④ チーム結果 -->
+    <div class="card">
+      <div class="card-title">04 / Squad Assignment</div>
+      <div id="teamResult">
+        <span class="status-note">代表者が START を押すまでお待ちください...</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getDatabase, ref, onValue, onDisconnect, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
+      authDomain: "requiem-base.firebaseapp.com",
+      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "requiem-base",
+      storageBucket: "requiem-base.firebasestorage.app",
+      messagingSenderId: "545871009365",
+      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const SQUAD_COLORS = [
+      "#f2a900", // Yellow (Marker 1)
+      "#ff6b2b", // Orange (Marker 2)
+      "#29b6f6", // Blue   (Marker 3)
+      "#66bb6a", // Green  (Marker 4)
+      "#ef5350", // Red
+      "#ab47bc", // Purple
+      "#26c6da", // Teal
+      "#d4e157"  // Lime
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("room") || "default";
+
+    let userId = localStorage.getItem("rqb_userId");
+    if (!userId) {
+      userId = Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("rqb_userId", userId);
+    }
+    let myName = localStorage.getItem("rqb_myName") || "";
+    let currentViewers = [];
+    let shuffleTimer = null;
+
+    function setupPresence(name) {
+      if (!name) return;
+      document.getElementById("myNameInput").value = name;
+      document.getElementById("currentNameStatus").textContent = `ONLINE AS: ${name}`;
+      document.getElementById("currentNameStatus").style.color = "var(--online)";
+
+      const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
+      const connectedRef = ref(rtdb, ".info/connected");
+
+      onValue(connectedRef, (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myStatusRef).remove();
+          set(myStatusRef, { name: name, joinedAt: Date.now() });
+        }
+      });
+    }
+
+    window.saveMyName = () => {
+      const name = document.getElementById("myNameInput").value.trim();
+      if (!name) return;
+      myName = name;
+      localStorage.setItem("rqb_myName", name);
+      setupPresence(name);
+    };
+
+    window.changeTeamCount = (delta) => {
+      const input = document.getElementById("teamCount");
+      let val = parseInt(input.value) || 2;
+      val = Math.max(2, Math.min(20, val + delta));
+      input.value = val;
+    };
+
+    if (myName) setupPresence(myName);
+
+    // オンライン監視（RTDB）
+    const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
+    onValue(roomPresenceRef, (snap) => {
+      const data = snap.val() || {};
+      currentViewers = Object.values(data).map(v => v.name);
+      document.getElementById("viewerCount").textContent = currentViewers.length;
+
+      const listEl = document.getElementById("viewerList");
+      if (currentViewers.length === 0) {
+        listEl.innerHTML = `<span class="status-note">接続待機中...</span>`;
+      } else {
+        listEl.innerHTML = currentViewers
+          .map(name => `<span class="viewer-chip"><span class="dot"></span>${escapeHtml(name)}</span>`)
+          .join("");
+      }
+    });
+
+    // 代表者（HOST）のリアルタイム監視（RTDB）
+    const hostRef = ref(rtdb, `host/${roomId}`);
+    let currentHostId = null;
+
+    onValue(hostRef, (snap) => {
+      const hostData = snap.val();
+      const statusLabel = document.getElementById("hostStatusLabel");
+      const claimBtn = document.getElementById("claimHostBtn");
+      const otherHostNote = document.getElementById("otherHostNote");
+      const controls = document.getElementById("hostControls");
+      const badge = document.getElementById("hostBadge");
+
+      if (!hostData) {
+        currentHostId = null;
+        statusLabel.textContent = "HOST不在";
+        statusLabel.style.color = "var(--text-muted)";
+        claimBtn.classList.remove("hidden");
+        otherHostNote.classList.add("hidden");
+        controls.classList.add("hidden");
+        badge.classList.add("hidden");
+      } else {
+        currentHostId = hostData.userId;
+        const isMe = (currentHostId === userId);
+        statusLabel.textContent = `HOST: ${hostData.name}`;
+        statusLabel.style.color = "var(--pubg-yellow)";
+
+        if (isMe) {
+          claimBtn.classList.add("hidden");
+          otherHostNote.classList.add("hidden");
+          controls.classList.remove("hidden");
+          badge.classList.remove("hidden");
+        } else {
+          claimBtn.classList.add("hidden");
+          otherHostNote.classList.remove("hidden");
+          controls.classList.add("hidden");
+          badge.classList.add("hidden");
+        }
+      }
+    });
+
+    // 自分が代表者になる
+    window.claimHost = () => {
+      if (!myName) {
+        alert("先に「01 / Player ID」で名前を登録してください。");
+        return;
+      }
+      onDisconnect(hostRef).remove();
+      set(hostRef, { userId: userId, name: myName });
+    };
+
+    // 代表者を降りる
+    window.releaseHost = () => {
+      set(hostRef, null);
+    };
+
+    // ルーム状態監視（シャッフル演出＋結果描画）
+    const roomRef = doc(db, "rooms", roomId);
+    onSnapshot(roomRef, (docSnap) => {
+      if (!docSnap.exists()) {
+        setDoc(roomRef, { status: "idle", teams: null });
+        return;
+      }
+      const data = docSnap.data();
+
+      if (data.status === "shuffling") {
+        playShuffleAnimation(data.pool || currentViewers);
+      } else if (data.status === "done" && data.teams) {
+        stopShuffleAnimation();
+        renderTeams(data.teams);
+      } else {
+        stopShuffleAnimation();
+        document.getElementById("teamResult").innerHTML =
+          `<span class="status-note">代表者が START を押すまでお待ちください...</span>`;
+      }
+    });
+
+    function playShuffleAnimation(pool) {
+      stopShuffleAnimation();
+      const container = document.getElementById("teamResult");
+      container.innerHTML = `
+        <div class="shuffling-box">
+          <div class="shuffling-label">MATCHMAKING SQUADS...</div>
+          <div class="shuffling-name" id="slotName">-</div>
+        </div>
+      `;
+      const names = pool.length > 0 ? pool : ["???"];
+      shuffleTimer = setInterval(() => {
+        const rand = names[Math.floor(Math.random() * names.length)];
+        const el = document.getElementById("slotName");
+        if (el) el.textContent = rand;
+      }, 65);
+    }
+
+    function stopShuffleAnimation() {
+      if (shuffleTimer) {
+        clearInterval(shuffleTimer);
+        shuffleTimer = null;
+      }
+    }
+
+    function renderTeams(teamsObj) {
+      const container = document.getElementById("teamResult");
+      const entries = Object.entries(teamsObj).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+
+      container.innerHTML = `<div class="team-grid">` +
+        entries.map(([teamName, members], idx) => {
+          const color = SQUAD_COLORS[idx % SQUAD_COLORS.length];
+          const delay = idx * 0.08;
+          return `
+            <div class="team-card" style="--team-color: ${color}; animation-delay: ${delay}s;">
+              <div class="team-header">
+                <span>${escapeHtml(teamName)}</span>
+                <span>${members.length}</span>
+              </div>
+              ${members.map(m => `<div class="team-member">${escapeHtml(m)}</div>`).join("")}
+            </div>
+          `;
+        }).join("") +
+        `</div>`;
+    }
+
+    // 代表者：シャッフル開始
+    window.startShuffle = async () => {
+      if (currentViewers.length < 2) {
+        alert("2人以上ロビーに入ってから実行してください。");
+        return;
+      }
+      const count = parseInt(document.getElementById("teamCount").value) || 2;
+      if (count > currentViewers.length) {
+        alert("SQUAD数がオンライン人数を超えています。");
+        return;
+      }
+
+      const pool = [...currentViewers];
+      await updateDoc(roomRef, { status: "shuffling", pool: pool, teams: null });
+
+      // Fisher-Yates シャッフル
+      const shuffled = [...pool];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      const teamsObj = {};
+      for (let i = 0; i < count; i++) {
+        teamsObj[`SQUAD ${i + 1}`] = [];
+      }
+      shuffled.forEach((member, idx) => {
+        teamsObj[`SQUAD ${(idx % count) + 1}`].push(member);
+      });
+
+      setTimeout(async () => {
+        await updateDoc(roomRef, { status: "done", teams: teamsObj, updatedAt: Date.now() });
+      }, 2200);
+    };
+
+    window.resetResults = async () => {
+      if (!confirm("チーム結果をリセットしますか？")) return;
+      await updateDoc(roomRef, { status: "idle", teams: null });
+    };
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
