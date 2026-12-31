@@ -35,7 +35,28 @@
 
     .container { max-width: 640px; margin: 0 auto; }
 
-    /* ヘッダー（左右アート挟み込み） */
+    #danmakuLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 900;
+    }
+    .danmaku-item {
+      position: absolute;
+      left: 100vw;
+      white-space: nowrap;
+      font-weight: 900;
+      font-size: 20px;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      will-change: transform;
+      animation: danmakuMove linear forwards;
+    }
+    @keyframes danmakuMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(-100vw - 120%)); }
+    }
+
     header {
       text-align: center;
       padding: 14px 0 18px;
@@ -52,67 +73,32 @@
       flex-wrap: wrap;
     }
     .version-badge {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      background: #0d0f10;
-      padding: 3px 8px;
-      border-radius: 2px;
+      font-size: 10px; font-weight: 800; letter-spacing: 1px;
+      color: var(--text-muted); border: 1px solid var(--border);
+      background: #0d0f10; padding: 3px 8px; border-radius: 2px;
     }
     .nav-btn {
-      background: var(--surface-light);
-      color: var(--pubg-yellow);
-      border: 1px solid var(--border);
-      padding: 5px 9px;
-      font-size: 11px;
-      font-weight: 800;
-      border-radius: 2px;
-      cursor: pointer;
+      background: var(--surface-light); color: var(--pubg-yellow);
+      border: 1px solid var(--border); padding: 5px 9px;
+      font-size: 11px; font-weight: 800; border-radius: 2px; cursor: pointer;
     }
-    .header-hero {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
+    .header-hero { display: flex; align-items: center; justify-content: center; gap: 12px; }
     .header-art-slot {
-      width: 96px;
-      min-height: 54px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      width: 96px; min-height: 54px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .header-art-box {
-      border: 1px solid rgba(242, 169, 0, 0.45);
-      background: #0d0f10;
-      border-radius: 3px;
-      padding: 3px;
-      width: 100%;
+      border: 1px solid rgba(242, 169, 0, 0.45); background: #0d0f10;
+      border-radius: 3px; padding: 3px; width: 100%;
     }
-    .header-art-img {
-      display: block;
-      width: 100%;
-      max-height: 64px;
-      object-fit: contain;
-    }
+    .header-art-img { display: block; width: 100%; max-height: 64px; object-fit: contain; }
     .header-art-meta {
-      font-size: 9px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      line-height: 1.2;
-      word-break: break-all;
+      font-size: 9px; color: var(--text-muted); margin-top: 2px;
+      line-height: 1.2; word-break: break-all;
     }
     .header-art-del {
-      font-size: 9px;
-      color: var(--danger);
-      background: none;
-      border: none;
-      padding: 2px 4px;
-      cursor: pointer;
-      text-decoration: underline;
+      font-size: 9px; color: var(--danger); background: none; border: none;
+      padding: 2px 4px; cursor: pointer; text-decoration: underline;
     }
     .brand-center { flex: 1; min-width: 0; }
     .brand-title {
@@ -131,13 +117,9 @@
     }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 15px;
-      margin-bottom: 14px;
-      position: relative;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 3px; padding: 15px; margin-bottom: 14px;
+      position: relative; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
     .card::before, .card::after {
       content: ""; position: absolute; width: 9px; height: 9px;
@@ -152,16 +134,14 @@
       color: var(--pubg-yellow); text-transform: uppercase;
       margin: 0 0 12px; display: flex; align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 7px;
     }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     input[type="text"], input[type="number"], textarea {
       background: #0d0f10; border: 1px solid var(--border);
       color: var(--text); padding: 10px 12px; border-radius: 2px;
-      font-size: 14px; font-weight: 600; outline: none;
-      font-family: inherit;
+      font-size: 14px; font-weight: 600; outline: none; font-family: inherit;
     }
     input[type="text"] { flex: 1; min-width: 140px; }
     textarea { width: 100%; resize: vertical; min-height: 76px; }
@@ -192,8 +172,55 @@
       border: 1px solid var(--border); width: 38px; height: 38px;
       padding: 0; font-size: 18px;
     }
+    .gaya-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .gaya-btn {
+      background: #101314; border: 1px solid var(--border); color: #fff;
+      padding: 6px 10px; font-size: 12px; font-weight: 800;
+      border-radius: 3px; text-transform: none;
+    }
+    .gaya-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
 
-    /* モード切替タブ */
+    .role-tag {
+      font-size: 10px; font-weight: 800; color: #000;
+      background: var(--pubg-yellow); padding: 1px 6px;
+      border-radius: 2px; margin-left: 4px;
+    }
+    .role-box {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .role-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #101314; border: 1px solid var(--border);
+      color: #eceff1; padding: 6px 10px; border-radius: 2px;
+      font-size: 12px; font-weight: 700;
+    }
+    .role-chip-del {
+      background: none; border: none; color: var(--danger);
+      font-size: 14px; font-weight: 900; padding: 0 2px;
+      cursor: pointer; line-height: 1;
+    }
+
+    .poll-option-btn {
+      width: 100%; position: relative; overflow: hidden;
+      background: #0d0f10; border: 1px solid var(--border);
+      color: #fff; text-align: left; padding: 10px 12px;
+      margin-bottom: 8px; border-radius: 2px; text-transform: none;
+    }
+    .poll-option-btn.voted { border-color: var(--pubg-yellow); }
+    .poll-bar {
+      position: absolute; inset: 0 auto 0 0;
+      background: rgba(242, 169, 0, 0.22);
+      transition: width 0.3s ease; pointer-events: none;
+    }
+    .poll-content {
+      position: relative; z-index: 1;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 800;
+    }
+
     .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
     .mode-tab {
       flex: 1; padding: 10px; background: #0d0f10;
@@ -205,7 +232,6 @@
       background: rgba(242, 169, 0, 0.1);
     }
 
-    /* オンラインロビー・タグ */
     .viewer-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .viewer-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -226,7 +252,6 @@
     }
     .chip-x { color: var(--danger); margin-left: 4px; font-weight: 900; }
 
-    /* チーム結果カード */
     .team-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
@@ -247,7 +272,6 @@
       font-weight: 700; border-left: 3px solid var(--team-color, var(--pubg-yellow));
     }
 
-    /* シャッフル演出 */
     .shuffling-box {
       text-align: center; padding: 26px 12px;
       border: 1px solid var(--pubg-yellow);
@@ -259,7 +283,6 @@
     }
     .shuffling-name { font-size: 24px; font-weight: 900; color: #fff; min-height: 32px; }
 
-    /* あみだくじ */
     .amida-slots {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
       gap: 8px; margin-bottom: 12px;
@@ -284,11 +307,9 @@
       touch-action: none; cursor: crosshair;
     }
 
-    /* お絵かきツールバー */
     .toolbar {
       display: flex; flex-wrap: wrap; gap: 8px;
-      align-items: center; justify-content: space-between;
-      margin-bottom: 6px;
+      align-items: center; justify-content: space-between; margin-bottom: 6px;
     }
     .color-btn {
       width: 24px; height: 24px; border-radius: 50%;
@@ -296,47 +317,29 @@
     }
     .color-btn.active { border-color: #fff; transform: scale(1.15); }
     .size-btn {
-      padding: 4px 8px; font-size: 11px;
-      background: #0d0f10; border: 1px solid var(--border);
-      color: var(--text-muted); border-radius: 2px;
+      padding: 4px 8px; font-size: 11px; background: #0d0f10;
+      border: 1px solid var(--border); color: var(--text-muted); border-radius: 2px;
     }
     .size-btn.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
 
-    /* 画廊グリッド */
     .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px; margin-top: 10px;
     }
     .gallery-item {
-      background: #0d0f10;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 8px;
+      background: #0d0f10; border: 1px solid var(--border);
+      border-radius: 3px; padding: 8px;
     }
     .gallery-item img {
-      width: 100%;
-      height: 110px;
-      object-fit: contain;
-      background: #0c0e0f;
-      border-radius: 2px;
+      width: 100%; height: 110px; object-fit: contain;
+      background: #0c0e0f; border-radius: 2px;
     }
-    .gallery-meta {
-      font-size: 10px;
-      color: var(--text-muted);
-      margin: 6px 0;
-      line-height: 1.4;
-    }
+    .gallery-meta { font-size: 10px; color: var(--text-muted); margin: 6px 0; line-height: 1.4; }
 
-    /* 要望リスト・更新情報 */
     .req-item {
-      background: #0d0f10;
-      border: 1px solid var(--border);
+      background: #0d0f10; border: 1px solid var(--border);
       border-left: 3px solid var(--pubg-yellow);
-      border-radius: 2px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      border-radius: 2px; padding: 10px 12px; margin-bottom: 8px;
     }
     .req-text { font-size: 13px; color: #eceff1; white-space: pre-wrap; line-height: 1.5; }
     .req-meta {
@@ -344,28 +347,19 @@
       display: flex; justify-content: space-between; align-items: center;
     }
     .log-entry {
-      background: #0d0f10;
-      border: 1px solid var(--border);
+      background: #0d0f10; border: 1px solid var(--border);
       border-left: 3px solid var(--pubg-yellow);
-      padding: 12px;
-      border-radius: 2px;
-      margin-bottom: 10px;
+      padding: 12px; border-radius: 2px; margin-bottom: 10px;
     }
     .log-ver { font-size: 14px; font-weight: 900; color: var(--pubg-yellow); margin-bottom: 4px; }
 
-    /* フッター */
     footer {
-      text-align: center;
-      margin-top: 20px;
-      padding: 14px 0 8px;
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.8px;
+      text-align: center; margin-top: 20px; padding: 14px 0 8px;
+      border-top: 1px solid var(--border); font-size: 11px;
+      color: var(--text-muted); letter-spacing: 0.8px;
     }
     footer strong { color: var(--pubg-yellow); }
 
-    /* モーダル共通 */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85);
       display: flex; align-items: center; justify-content: center;
@@ -387,30 +381,15 @@
     .modal-box p, .modal-box li { font-size: 13px; color: #cfd8dc; line-height: 1.6; }
     .modal-box ul { padding-left: 18px; margin: 4px 0; }
 
-    /* 拡大お絵かきモード（全画面） */
-    #doodleExpandModal {
-      padding: 0;
-    }
+    #doodleExpandModal { padding: 0; }
     #doodleExpandModal .modal-box {
-      width: 100vw;
-      height: 100dvh;
-      max-width: none;
-      max-height: none;
-      border: none;
-      border-radius: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
+      width: 100vw; height: 100dvh; max-width: none; max-height: none;
+      border: none; border-radius: 0; display: flex; flex-direction: column; padding: 12px;
     }
     #doodleExpandCanvas {
-      flex: 1;
-      width: 100%;
-      height: auto;
-      min-height: 0;
-      object-fit: contain;
+      flex: 1; width: 100%; height: auto; min-height: 0; object-fit: contain;
     }
 
-    /* エラーモーダル */
     .error-box { border-color: var(--danger); }
     .error-code-badge {
       background: #2b1414; border: 1px solid var(--danger); color: #ff8a80;
@@ -424,11 +403,14 @@
   </style>
 </head>
 <body>
+  <div id="danmakuLayer"></div>
+
   <div class="container">
     <header>
       <div class="header-top-actions">
-        <span class="version-badge" id="appVersionBadge">v1.0.0β</span>
+        <span class="version-badge" id="appVersionBadge">v1.1.1β</span>
         <div class="row" style="gap:6px;">
+          <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">弾幕: ON</button>
           <button class="nav-btn" onclick="openModal('changelogModal')">更新情報</button>
           <button class="nav-btn" onclick="openModal('requestModal')">要望</button>
           <button class="nav-btn" onclick="openModal('galleryModal')">画廊</button>
@@ -436,34 +418,60 @@
         </div>
       </div>
       <div class="header-hero">
-        <!-- 左ヘッダーアート -->
         <div class="header-art-slot" id="headerArtLeftSlot"></div>
-
         <div class="brand-center">
           <h1 class="brand-title">ReQuiEm <span>Base</span></h1>
           <div class="brand-sub">Team Organizer</div>
           <div id="hostBadge" class="badge-host hidden">HOST / 代表者モード</div>
         </div>
-
-        <!-- 右ヘッダーアート -->
         <div class="header-art-slot" id="headerArtRightSlot"></div>
       </div>
     </header>
 
-    <!-- ① プレイヤー名登録 -->
     <div class="card">
-      <div class="card-title">01 / Player ID</div>
+      <div class="card-title">01 / Player ID & Role Gacha</div>
       <div class="row">
         <input type="text" id="myNameInput" placeholder="プレイヤー名を入力">
         <button class="btn-primary" onclick="saveMyName()">READY</button>
       </div>
       <div id="currentNameStatus" class="status-note">名前を登録するとロビーに表示されます</div>
+      <div class="role-box">
+        <div style="font-size:12px;">
+          今日の役割：<span id="myRoleDisplay" style="color:var(--pubg-yellow); font-weight:800;">未設定</span>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button class="nav-btn" onclick="rollMyRole()">役割ガチャを回す</button>
+          <button class="nav-btn" style="color:#cfd8dc;" onclick="openModal('roleEditorModal')">中身を編集</button>
+          <button class="header-art-del" onclick="clearMyRole()">外す</button>
+        </div>
+      </div>
     </div>
 
-    <!-- ② 待機ロビー -->
     <div class="card">
       <div class="card-title">
-        <span>02 / Lobby (Online)</span>
+        <span>02 / Gaya & Danmaku</span>
+        <span style="font-size:10px; color:var(--text-muted);">全員の画面に流れるよ</span>
+      </div>
+      <div class="gaya-grid">
+        <button class="gaya-btn" onclick="sendDanmaku('ナイス！', '#4caf50')">ナイス！</button>
+        <button class="gaya-btn" onclick="sendDanmaku('草', '#66bb6a')">草</button>
+        <button class="gaya-btn" onclick="sendDanmaku('フラグ回収w', '#ff6b2b')">フラグ回収w</button>
+        <button class="gaya-btn" onclick="sendDanmaku('ドン勝確定🍗', '#f2a900')">ドン勝確定🍗</button>
+        <button class="gaya-btn" onclick="sendDanmaku('神エイム🎯', '#29b6f6')">神エイム🎯</button>
+        <button class="gaya-btn" onclick="sendDanmaku('待ってw', '#ef5350')">待ってw</button>
+        <button class="gaya-btn" onclick="sendDanmaku('GG!!', '#f2a900')">GG!!</button>
+        <button class="gaya-btn" onclick="sendDanmaku('🔥🔥🔥', '#ff6b2b')">🔥🔥🔥</button>
+        <button class="gaya-btn" onclick="sendDanmaku('👏👏👏', '#ffffff')">👏👏👏</button>
+      </div>
+      <div class="row">
+        <input type="text" id="danmakuInput" placeholder="自由コメントを流す..." maxlength="30" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
+        <button class="btn-primary" onclick="sendCustomDanmaku()">流す</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>03 / Lobby (Online)</span>
         <span style="color: var(--online);"><span id="viewerCount">0</span> ONLINE</span>
       </div>
       <div id="viewerList" class="viewer-grid">
@@ -472,10 +480,9 @@
       <div class="status-note">※ ランダム時は、タップでチーム対象から外す／戻すことができます（HOSTのみ）</div>
     </div>
 
-    <!-- ③ 代表者（HOST）パネル -->
     <div id="hostPanel" class="card host-card">
       <div class="card-title">
-        <span>03 / Host Control</span>
+        <span>04 / Host Control</span>
         <span id="hostStatusLabel" style="font-size: 11px; color: var(--text-muted);">確認中...</span>
       </div>
 
@@ -529,10 +536,9 @@
       </div>
     </div>
 
-    <!-- ④ あみだくじ参加パネル -->
     <div id="amidaPanel" class="card hidden">
       <div class="card-title">
-        <span>04 / Amida Selection</span>
+        <span>05 / Amida Selection</span>
         <span style="font-size: 11px; color: var(--text-muted);">枠選択＆フリーハンド横線</span>
       </div>
       <div id="amidaSlotGrid" class="amida-slots"></div>
@@ -541,25 +547,1100 @@
       <canvas id="amidaCanvas" class="draw-canvas" width="520" height="320"></canvas>
     </div>
 
-    <!-- ⑤ チーム結果 -->
     <div class="card">
-      <div class="card-title">05 / Team Assignment</div>
+      <div class="card-title">06 / Team Assignment</div>
       <div id="teamResult">
         <span class="status-note">代表者が開始するまでお待ちください...</span>
       </div>
     </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, collection, query, orderBy, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    <!-- ⑥ お絵かき待機ゾーン -->
-    <div class="card">
-      <div class="card-title">
-        <span>06 / Drawing Lounge</span>
-        <button class="nav-btn" onclick="openExpandedDoodle()">拡大して描く</button>
-      </div>
-      <div class="toolbar">
-        <div class="row">
-          <button class="color-btn active" style="background:#ffffff;" onclick="setBrushColor('#ffffff', this)"></button>
-          <button class="color-btn" style="background:#f2a900;" onclick="setBrushColor('#f2a900', this)"></button>
-          <button class="color-btn" style="background:#ef5350;" onclick="setBrushColor('#ef5350', this)"></button>
-          <button class="color-btn" style="background:#29b6f6;" onclick="setBrushColor('#29b6f6', this)"></button>
-          <button class="color-btn" style="background:#66bb6a;" onclick="setBrushColor('#66bb6a', this)"></button>
-       
+    const APP_VERSION = "v1.1.1β";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
+      authDomain: "requiem-base.firebaseapp.com",
+      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "requiem-base",
+      storageBucket: "requiem-base.firebasestorage.app",
+      messagingSenderId: "545871009365",
+      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const TEAM_COLORS = ["#f2a900", "#ff6b2b", "#29b6f6", "#66bb6a", "#ef5350", "#ab47bc", "#26c6da", "#d4e157"];
+    const DEFAULT_ROLES = [
+      "特攻隊長", "物資運搬係", "芋スナイパー", "開幕デス担当",
+      "蘇生マシーン", "運転手(事故率高)", "グレネード魔", "物資漁りガチ勢",
+      "索敵レーダー", "デコイ(囮)担当", "最終安置の守護神", "回復乞食",
+      "伏せ撃ち職人", "ミリ残し製造機", "声だけ司令塔", "ドン勝請負人"
+    ];
+    const PAD_X = 36, PAD_TOP = 30, PAD_BOT = 34;
+
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("room") || "default";
+    const pageJoinedAt = Date.now();
+
+    document.getElementById("appVersionBadge").textContent = APP_VERSION;
+    document.getElementById("footerVersion").textContent = APP_VERSION;
+
+    let userId = localStorage.getItem("rqb_userId");
+    if (!userId) {
+      userId = Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("rqb_userId", userId);
+    }
+    let myName = localStorage.getItem("rqb_myName") || "";
+    let myRole = localStorage.getItem("rqb_myRole") || "";
+    let danmakuEnabled = true;
+
+    let currentViewers = [];
+    let currentHostId = null;
+    let roomData = {};
+    let amidaSlots = {};
+    let amidaStrokes = {};
+    let amidaLive = {};
+    let doodleStrokes = {};
+    let doodleLive = {};
+    let pollVotes = {};
+    let shuffleTimer = null;
+    let amidaAnimFrame = null;
+    let pendingHeaderUploadSide = "left";
+
+    let brushColor = "#ffffff";
+    let brushSize = 4;
+
+    const roomRef = doc(db, "rooms", roomId);
+    const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
+    const hostRef = ref(rtdb, `host/${roomId}`);
+    const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
+    const pollVotesRef = ref(rtdb, `pollVotes/${roomId}`);
+    const amidaSlotsRef = ref(rtdb, `amidaSlots/${roomId}`);
+    const amidaStrokesRef = ref(rtdb, `amidaStrokes/${roomId}`);
+    const amidaLiveRef = ref(rtdb, `amidaLive/${roomId}`);
+    const doodleStrokesRef = ref(rtdb, `doodleStrokes/${roomId}`);
+    const doodleLiveRef = ref(rtdb, `doodleLive/${roomId}`);
+    const galleryColRef = collection(db, "rooms", roomId, "gallery");
+    const requestColRef = collection(db, "rooms", roomId, "featureRequests");
+
+    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
+    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+    async function reportError(context, err) {
+      const code = "RQB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      const msg = err ? (err.message || String(err)) : "Unknown error";
+      document.getElementById("errorCodeBadge").textContent = code;
+      document.getElementById("errorDetailText").textContent = `発生箇所: ${context} / 詳細: ${msg}`;
+      openModal("errorModal");
+      try {
+        await addDoc(collection(db, "errorLogs"), {
+          code, version: APP_VERSION, roomId, context, message: msg,
+          stack: err && err.stack ? String(err.stack).slice(0, 800) : "",
+          userId, userName: myName || "未登録",
+          createdAt: Date.now()
+        });
+      } catch (e) {}
+    }
+    window.addEventListener("error", (e) => reportError("window.error", e.error || e.message));
+    window.addEventListener("unhandledrejection", (e) => reportError("unhandledrejection", e.reason));
+
+    window.toggleDanmaku = () => {
+      danmakuEnabled = !danmakuEnabled;
+      document.getElementById("danmakuToggleBtn").textContent = `弾幕: ${danmakuEnabled ? "ON" : "OFF"}`;
+      if (!danmakuEnabled) document.getElementById("danmakuLayer").innerHTML = "";
+    };
+    window.sendDanmaku = (text, color = "#ffffff") => {
+      if (!text) return;
+      const newRef = push(danmakuRef);
+      set(newRef, { text, color, by: myName || "", ts: Date.now() });
+      setTimeout(() => remove(newRef), 6000);
+    };
+    window.sendCustomDanmaku = () => {
+      const inp = document.getElementById("danmakuInput");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      sendDanmaku(text, "#ffffff");
+    };
+    onChildAdded(danmakuRef, (snap) => {
+      if (!danmakuEnabled) return;
+      const v = snap.val();
+      if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
+      const layer = document.getElementById("danmakuLayer");
+      const el = document.createElement("div");
+      el.className = "danmaku-item";
+      el.textContent = v.text;
+      el.style.color = v.color || "#ffffff";
+      el.style.top = (8 + Math.random() * 76) + "vh";
+      const dur = 4.2 + Math.random() * 2.2;
+      el.style.animationDuration = dur + "s";
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 200);
+    });
+    function getActiveRoles() {
+      return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES;
+    }
+    function renderRoleEditor() {
+      const roles = getActiveRoles();
+      document.getElementById("roleCountLabel").textContent = roles.length;
+      const listEl = document.getElementById("roleEditorList");
+      if (roles.length === 0) {
+        listEl.innerHTML = `<span class="status-note">役割が1つもありません。上から追加してください。</span>`;
+        return;
+      }
+      listEl.innerHTML = roles.map((r, idx) => `
+        <span class="role-chip">
+          ${escapeHtml(r)}
+          <button class="role-chip-del" onclick="removeRoleItem(${idx})" title="削除">×</button>
+        </span>`).join("");
+    }
+    window.addRoleItem = async () => {
+      try {
+        const inp = document.getElementById("newRoleInput");
+        const val = inp.value.trim();
+        if (!val) return;
+        const current = [...getActiveRoles()];
+        if (current.includes(val)) { alert("同じ役割がすでに登録されています。"); return; }
+        inp.value = "";
+        current.push(val);
+        await updateDoc(roomRef, { roles: current });
+      } catch (e) { reportError("addRoleItem", e); }
+    };
+    window.removeRoleItem = async (idx) => {
+      try {
+        const current = [...getActiveRoles()];
+        if (idx < 0 || idx >= current.length) return;
+        current.splice(idx, 1);
+        await updateDoc(roomRef, { roles: current });
+      } catch (e) { reportError("removeRoleItem", e); }
+    };
+    window.resetRolesToDefault = async () => {
+      try {
+        if (!confirm("役割リストを初期プリセット（16種）に戻しますか？")) return;
+        await updateDoc(roomRef, { roles: [...DEFAULT_ROLES] });
+      } catch (e) { reportError("resetRolesToDefault", e); }
+    };
+
+    function updateMyRoleUI() {
+      document.getElementById("myRoleDisplay").textContent = myRole || "未設定";
+    }
+    updateMyRoleUI();
+
+    function syncMyPresence() {
+      if (!myName) return;
+      const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
+      set(myStatusRef, { userId, name: myName, role: myRole || "", joinedAt: Date.now() });
+    }
+    function setupPresence(name) {
+      if (!name) return;
+      document.getElementById("myNameInput").value = name;
+      document.getElementById("currentNameStatus").textContent = `ONLINE AS: ${name}`;
+      document.getElementById("currentNameStatus").style.color = "var(--online)";
+      const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
+      onValue(ref(rtdb, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myStatusRef).remove();
+          syncMyPresence();
+        }
+      });
+    }
+    window.saveMyName = () => {
+      const name = document.getElementById("myNameInput").value.trim();
+      if (!name) return;
+      myName = name;
+      localStorage.setItem("rqb_myName", name);
+      setupPresence(name);
+    };
+    window.rollMyRole = () => {
+      const roles = getActiveRoles();
+      if (roles.length === 0) {
+        alert("ガチャの中身が空です。「中身を編集」から役割を追加してください。");
+        return;
+      }
+      const picked = roles[Math.floor(Math.random() * roles.length)];
+      myRole = picked;
+      localStorage.setItem("rqb_myRole", myRole);
+      updateMyRoleUI();
+      syncMyPresence();
+      if (myName) sendDanmaku(`${myName} の役割：【${myRole}】`, "#f2a900");
+    };
+    window.clearMyRole = () => {
+      myRole = "";
+      localStorage.removeItem("rqb_myRole");
+      updateMyRoleUI();
+      syncMyPresence();
+    };
+    if (myName) setupPresence(myName);
+
+    onValue(roomPresenceRef, (snap) => {
+      const data = snap.val() || {};
+      currentViewers = Object.entries(data).map(([id, v]) => ({ userId: id, name: v.name, role: v.role || "" }));
+      document.getElementById("viewerCount").textContent = currentViewers.length;
+      renderViewerList();
+    });
+
+    function renderViewerList() {
+      const listEl = document.getElementById("viewerList");
+      const excluded = roomData.excluded || [];
+      const isMeHost = (currentHostId === userId);
+      if (currentViewers.length === 0) {
+        listEl.innerHTML = `<span class="status-note">接続待機中...</span>`;
+        return;
+      }
+      listEl.innerHTML = currentViewers.map(v => {
+        const isEx = excluded.includes(v.userId);
+        const roleHtml = v.role ? `<span class="role-tag">${escapeHtml(v.role)}</span>` : "";
+        return `<span class="viewer-chip ${isEx ? 'excluded' : ''}" onclick="${isMeHost ? `toggleExclude('${v.userId}')` : ''}">
+          <span class="dot"></span>${escapeHtml(v.name)}${roleHtml}${isEx ? ' (外)' : ''}
+        </span>`;
+      }).join("");
+    }
+
+    window.toggleExclude = async (targetUserId) => {
+      try {
+        if (currentHostId !== userId) return;
+        const excluded = roomData.excluded || [];
+        if (excluded.includes(targetUserId)) await updateDoc(roomRef, { excluded: arrayRemove(targetUserId) });
+        else await updateDoc(roomRef, { excluded: arrayUnion(targetUserId) });
+      } catch (e) { reportError("toggleExclude", e); }
+    };
+    window.addManualMember = async () => {
+      try {
+        const input = document.getElementById("manualNameInput");
+        const name = input.value.trim();
+        if (!name) return;
+        input.value = "";
+        await updateDoc(roomRef, { manualMembers: arrayUnion(name) });
+      } catch (e) { reportError("addManualMember", e); }
+    };
+    window.removeManualMember = async (name) => {
+      try { await updateDoc(roomRef, { manualMembers: arrayRemove(name) }); }
+      catch (e) { reportError("removeManualMember", e); }
+    };
+    function renderManualMembers() {
+      const manual = roomData.manualMembers || [];
+      document.getElementById("manualMemberList").innerHTML = manual.map(name => `
+        <span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(name)}')">
+          ${escapeHtml(name)}<span class="chip-x">×</span>
+        </span>`).join("");
+    }
+
+    onValue(hostRef, (snap) => {
+      const hostData = snap.val();
+      const statusLabel = document.getElementById("hostStatusLabel");
+      const claimBtn = document.getElementById("claimHostBtn");
+      const otherNote = document.getElementById("otherHostNote");
+      const controls = document.getElementById("hostControls");
+      const badge = document.getElementById("hostBadge");
+      const pollCreator = document.getElementById("pollHostCreator");
+      const pollCloseBtn = document.getElementById("pollCloseBtn");
+      if (!hostData) {
+        currentHostId = null;
+        statusLabel.textContent = "HOST不在";
+        statusLabel.style.color = "var(--text-muted)";
+        claimBtn.classList.remove("hidden");
+        otherNote.classList.add("hidden");
+        controls.classList.add("hidden");
+        badge.classList.add("hidden");
+        pollCreator.classList.add("hidden");
+        pollCloseBtn.classList.add("hidden");
+      } else {
+        currentHostId = hostData.userId;
+        const isMe = (currentHostId === userId);
+        statusLabel.textContent = `HOST: ${hostData.name}`;
+        statusLabel.style.color = "var(--pubg-yellow)";
+        claimBtn.classList.add("hidden");
+        otherNote.classList.toggle("hidden", isMe);
+        controls.classList.toggle("hidden", !isMe);
+        badge.classList.toggle("hidden", !isMe);
+        pollCreator.classList.toggle("hidden", !isMe);
+        pollCloseBtn.classList.toggle("hidden", !isMe);
+      }
+      renderViewerList();
+    });
+    window.claimHost = () => {
+      if (!myName) { alert("先に「01 / Player ID」で名前を登録してください。"); return; }
+      onDisconnect(hostRef).remove();
+      set(hostRef, { userId, name: myName });
+    };
+    window.releaseHost = () => set(hostRef, null);
+
+    window.fillPollPreset = (type) => {
+      if (type === "mode") {
+        document.getElementById("pollQInput").value = "次なにやる？";
+        document.getElementById("pollOpt1").value = "クラシック";
+        document.getElementById("pollOpt2").value = "TDM / アリーナ";
+        document.getElementById("pollOpt3").value = "カスタム / ルーム";
+        document.getElementById("pollOpt4").value = "休憩・雑談";
+      } else if (type === "map") {
+        document.getElementById("pollQInput").value = "次のマップどこ行く？";
+        document.getElementById("pollOpt1").value = "Erangel";
+        document.getElementById("pollOpt2").value = "Livik";
+        document.getElementById("pollOpt3").value = "Sanhok / Miramar";
+        document.getElementById("pollOpt4").value = "Nusa / その他";
+      }
+    };
+    window.startPoll = async () => {
+      try {
+        const q = document.getElementById("pollQInput").value.trim() || "次なにやる？";
+        const opts = [
+          document.getElementById("pollOpt1").value.trim(),
+          document.getElementById("pollOpt2").value.trim(),
+          document.getElementById("pollOpt3").value.trim(),
+          document.getElementById("pollOpt4").value.trim()
+        ].filter(Boolean);
+        if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; }
+        await remove(pollVotesRef);
+        await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: Date.now() } });
+      } catch (e) { reportError("startPoll", e); }
+    };
+    window.closePoll = async () => {
+      try {
+        await remove(pollVotesRef);
+        await updateDoc(roomRef, { poll: null });
+      } catch (e) { reportError("closePoll", e); }
+    };
+    window.castPollVote = (optIdx) => {
+      if (!roomData.poll) return;
+      set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx: optIdx, name: myName || "匿名" });
+    };
+    onValue(pollVotesRef, (snap) => {
+      pollVotes = snap.val() || {};
+      renderPoll();
+    });
+    function renderPoll() {
+      const poll = roomData.poll;
+      const activeArea = document.getElementById("pollActiveArea");
+      const emptyNote = document.getElementById("pollEmptyNote");
+      const totalEl = document.getElementById("pollTotalVotes");
+      if (!poll || !poll.options) {
+        activeArea.classList.add("hidden");
+        emptyNote.classList.remove("hidden");
+        totalEl.textContent = "";
+        return;
+      }
+      activeArea.classList.remove("hidden");
+      emptyNote.classList.add("hidden");
+      document.getElementById("pollQuestionTitle").textContent = poll.question;
+
+      const votesArr = Object.values(pollVotes);
+      const total = votesArr.length;
+      totalEl.textContent = `計 ${total} 票`;
+      const myVote = pollVotes[userId] ? pollVotes[userId].idx : -1;
+
+      document.getElementById("pollOptionsList").innerHTML = poll.options.map((opt, idx) => {
+        const count = votesArr.filter(v => v.idx === idx).length;
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        const isMine = (myVote === idx);
+        return `<button class="poll-option-btn ${isMine ? 'voted' : ''}" onclick="castPollVote(${idx})">
+          <div class="poll-bar" style="width:${pct}%;"></div>
+          <div class="poll-content">
+            <span>${isMine ? "✓ " : ""}${escapeHtml(opt)}</span>
+            <span>${count}票 (${pct}%)</span>
+          </div>
+        </button>`;
+      }).join("");
+    }
+    window.setMode = async (mode) => {
+      try { await updateDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null }); }
+      catch (e) { reportError("setMode", e); }
+    };
+    window.changeTeamCount = (d) => {
+      const inp = document.getElementById("teamCount");
+      inp.value = Math.max(2, Math.min(20, (parseInt(inp.value) || 2) + d));
+      onTeamCountChange();
+    };
+    window.onTeamCountChange = async () => {
+      try {
+        if (currentHostId !== userId) return;
+        const val = Math.max(2, Math.min(20, parseInt(document.getElementById("teamCount").value) || 2));
+        await updateDoc(roomRef, { teamCount: val });
+      } catch (e) { reportError("onTeamCountChange", e); }
+    };
+    window.changeAmidaSlots = async (d) => {
+      try {
+        const inp = document.getElementById("amidaSlotCount");
+        const prev = parseInt(inp.value) || 4;
+        const val = Math.max(2, Math.min(16, prev + d));
+        if (val === prev) return;
+        inp.value = val;
+        await remove(amidaStrokesRef);
+        await remove(amidaLiveRef);
+        await updateDoc(roomRef, { amidaSlotCount: val, status: "idle", amidaData: null, teams: null });
+      } catch (e) { reportError("changeAmidaSlots", e); }
+    };
+
+    window.setBrushColor = (color, btn) => {
+      brushColor = color;
+      document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+    window.setBrushSize = (size, btn) => {
+      brushSize = size;
+      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    };
+
+    function getCanvasPoint(canvas, e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.round((e.clientX - rect.left) * (canvas.width / rect.width)),
+        y: Math.round((e.clientY - rect.top) * (canvas.height / rect.height))
+      };
+    }
+    function drawPolyline(ctx, pts, color, width) {
+      if (!pts || pts.length < 2) return;
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+    function drawAuthorTag(ctx, pt, name) {
+      if (!pt || !name) return;
+      ctx.save();
+      ctx.font = "bold 11px sans-serif";
+      const tw = ctx.measureText(name).width;
+      const bx = Math.min(Math.max(4, pt.x + 8), ctx.canvas.width - tw - 12);
+      const by = Math.max(16, pt.y - 8);
+      ctx.fillStyle = "rgba(0,0,0,0.8)";
+      ctx.fillRect(bx - 3, by - 11, tw + 6, 15);
+      ctx.fillStyle = "#f2a900";
+      ctx.fillText(name, bx, by);
+      ctx.restore();
+    }
+
+    const amidaCanvas = document.getElementById("amidaCanvas");
+    let amidaDrawing = false, amidaCurrentPts = [], lastAmidaSync = 0;
+
+    function getNearestLaneX(x, slotCount, W) {
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      let bestCol = 0, bestDist = Infinity;
+      for (let c = 0; c < slotCount; c++) {
+        const d = Math.abs(x - (PAD_X + c * stepX));
+        if (d < bestDist) { bestDist = d; bestCol = c; }
+      }
+      return { col: bestCol, x: PAD_X + bestCol * stepX };
+    }
+
+    amidaCanvas.addEventListener("pointerdown", (e) => {
+      if ((roomData.mode || "random") !== "amida") return;
+      if (roomData.status === "amida_run" || roomData.status === "done") return;
+      const pt = getCanvasPoint(amidaCanvas, e);
+      const maskTop = amidaCanvas.height * 0.52;
+      if (pt.y < PAD_TOP || pt.y > maskTop) return;
+      amidaDrawing = true; amidaCurrentPts = [pt];
+      amidaCanvas.setPointerCapture(e.pointerId);
+    });
+    amidaCanvas.addEventListener("pointermove", (e) => {
+      if (!amidaDrawing) return;
+      const pt = getCanvasPoint(amidaCanvas, e);
+      pt.y = Math.max(PAD_TOP + 2, Math.min(amidaCanvas.height * 0.52 - 2, pt.y));
+      amidaCurrentPts.push(pt);
+      drawAmidaPreview();
+      if (Date.now() - lastAmidaSync > 60) {
+        lastAmidaSync = Date.now();
+        set(ref(rtdb, `amidaLive/${roomId}/${userId}`), { points: amidaCurrentPts, by: myName || "メンバー" });
+      }
+    });
+    function finishAmidaStroke() {
+      if (!amidaDrawing) return;
+      amidaDrawing = false;
+      remove(ref(rtdb, `amidaLive/${roomId}/${userId}`));
+      if (amidaCurrentPts.length < 2) { amidaCurrentPts = []; return; }
+      const slotCount = roomData.amidaSlotCount || 4;
+      const startPt = amidaCurrentPts[0], endPt = amidaCurrentPts[amidaCurrentPts.length - 1];
+      const sLane = getNearestLaneX(startPt.x, slotCount, amidaCanvas.width);
+      const eLane = getNearestLaneX(endPt.x, slotCount, amidaCanvas.width);
+      const snappedPts = [{ x: sLane.x, y: startPt.y }, ...amidaCurrentPts, { x: eLane.x, y: endPt.y }];
+      if (sLane.col !== eLane.col) push(amidaStrokesRef, { points: snappedPts });
+      amidaCurrentPts = [];
+      drawAmidaPreview();
+    }
+    amidaCanvas.addEventListener("pointerup", finishAmidaStroke);
+    amidaCanvas.addEventListener("pointercancel", finishAmidaStroke);
+
+    onValue(amidaSlotsRef, (snap) => { amidaSlots = snap.val() || {}; renderAmidaSlots(); drawAmidaPreview(); });
+    onValue(amidaStrokesRef, (snap) => { amidaStrokes = snap.val() || {}; drawAmidaPreview(); });
+    onValue(amidaLiveRef, (snap) => { amidaLive = snap.val() || {}; drawAmidaPreview(); });
+
+    function drawAmidaPreview() {
+      if ((roomData.mode || "random") !== "amida") return;
+      if (roomData.status === "amida_run" || roomData.status === "done") return;
+      if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
+      const ctx = amidaCanvas.getContext("2d");
+      const W = amidaCanvas.width, H = amidaCanvas.height;
+      const slotCount = roomData.amidaSlotCount || 4;
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const maskTop = H * 0.52;
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
+      for (let c = 0; c < slotCount; c++) {
+        const x = PAD_X + c * stepX;
+        ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
+        ctx.fillStyle = amidaSlots[c] ? "#fff" : "#555";
+        ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(amidaSlots[c] ? amidaSlots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
+      }
+      Object.values(amidaStrokes).forEach(s => drawPolyline(ctx, s.points, "#f2a900", 3));
+      Object.entries(amidaLive).forEach(([uid, s]) => {
+        if (uid !== userId && s.points) {
+          drawPolyline(ctx, s.points, "rgba(242,169,0,0.65)", 3);
+          drawAuthorTag(ctx, s.points[s.points.length - 1], s.by);
+        }
+      });
+      if (amidaDrawing && amidaCurrentPts.length > 1) drawPolyline(ctx, amidaCurrentPts, "#fff", 3);
+      ctx.fillStyle = "#16191b"; ctx.fillRect(10, maskTop, W - 20, H - PAD_BOT - maskTop);
+      ctx.strokeStyle = "#2f3538"; ctx.lineWidth = 1; ctx.strokeRect(10, maskTop, W - 20, H - PAD_BOT - maskTop);
+      ctx.fillStyle = "#f2a900"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("? ? ?  SECRET RANDOM ZONE  ? ? ?", W / 2, maskTop + (H - PAD_BOT - maskTop) / 2 + 5);
+    }
+
+    function renderAmidaSlots() {
+      const count = roomData.amidaSlotCount || 4;
+      const grid = document.getElementById("amidaSlotGrid");
+      const leaveBtn = document.getElementById("amidaLeaveBtn");
+      let iAmIn = false, html = "";
+      for (let i = 0; i < count; i++) {
+        const slot = amidaSlots[i];
+        const isMine = slot && slot.userId === userId;
+        if (isMine) iAmIn = true;
+        html += `<button class="amida-slot-btn ${isMine ? "mine" : (slot ? "taken" : "")}" onclick="pickAmidaSlot(${i})">
+          <div>#${i + 1}</div><div style="margin-top:4px; font-size:11px;">${slot ? escapeHtml(slot.name) : "空き"}</div>
+        </button>`;
+      }
+      grid.innerHTML = html;
+      leaveBtn.classList.toggle("hidden", !iAmIn || roomData.status === "amida_run");
+    }
+    window.pickAmidaSlot = (slotIdx) => {
+      if (!myName) { alert("先に名前を登録してください。"); return; }
+      if (roomData.status === "amida_run") return;
+      const existing = amidaSlots[slotIdx];
+      if (existing && existing.userId !== userId) return;
+      Object.entries(amidaSlots).forEach(([idx, val]) => {
+        if (val && val.userId === userId && parseInt(idx) !== slotIdx) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
+      });
+      if (existing && existing.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${slotIdx}`));
+      else set(ref(rtdb, `amidaSlots/${roomId}/${slotIdx}`), { userId, name: myName });
+    };
+    window.leaveAmidaSlot = () => {
+      Object.entries(amidaSlots).forEach(([idx, val]) => {
+        if (val && val.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
+      });
+    };
+    window.resetAmidaAll = () => {
+      if (confirm("あみだくじの枠とフリーハンド線をすべてリセットしますか？")) {
+        remove(amidaSlotsRef); remove(amidaStrokesRef); remove(amidaLiveRef);
+      }
+    };
+
+    function buildAmidaPaths(slotCount, strokes, hiddenRungs, W, H) {
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const maskTop = H * 0.52;
+      const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
+
+      const bridges = [];
+      if (strokes) {
+        Object.values(strokes).forEach(s => {
+          const pts = s.points;
+          if (!pts || pts.length < 2) return;
+          const sLane = getNearestLaneX(pts[0].x, slotCount, W);
+          const eLane = getNearestLaneX(pts[pts.length - 1].x, slotCount, W);
+          if (sLane.col === eLane.col) return;
+          const startPt = { x: sLane.x, y: pts[0].y };
+          const endPt = { x: eLane.x, y: pts[pts.length - 1].y };
+          const leftToRight = sLane.col < eLane.col;
+          const orderedPts = leftToRight ? [startPt, ...pts, endPt] : [endPt, ...[...pts].reverse(), startPt];
+          bridges.push({
+            leftCol: Math.min(sLane.col, eLane.col),
+            rightCol: Math.max(sLane.col, eLane.col),
+            y: Math.min(startPt.y, endPt.y),
+            pts: orderedPts
+          });
+        });
+      }
+      bridges.sort((a, b) => a.y - b.y);
+
+      const results = [];
+      for (let startCol = 0; startCol < slotCount; startCol++) {
+        let curCol = startCol, curY = PAD_TOP;
+        const pathPts = [{ x: PAD_X + curCol * stepX, y: PAD_TOP }];
+        for (const b of bridges) {
+          if (b.y < curY - 2) continue;
+          if (curCol === b.leftCol) {
+            pathPts.push({ x: PAD_X + curCol * stepX, y: b.pts[0].y }, ...b.pts);
+            curCol = b.rightCol; curY = b.pts[b.pts.length - 1].y;
+          } else if (curCol === b.rightCol) {
+            const rev = [...b.pts].reverse();
+            pathPts.push({ x: PAD_X + curCol * stepX, y: rev[0].y }, ...rev);
+            curCol = b.leftCol; curY = rev[rev.length - 1].y;
+          }
+        }
+        let x = PAD_X + curCol * stepX;
+        pathPts.push({ x, y: maskTop });
+        for (let r = 0; r < hiddenRungs.length; r++) {
+          const nextY = maskTop + (r + 1) * stepY;
+          pathPts.push({ x, y: nextY });
+          if (hiddenRungs[r].includes(curCol)) { curCol++; x = PAD_X + curCol * stepX; pathPts.push({ x, y: nextY }); }
+          else if (hiddenRungs[r].includes(curCol - 1)) { curCol--; x = PAD_X + curCol * stepX; pathPts.push({ x, y: nextY }); }
+        }
+        pathPts.push({ x, y: H - PAD_BOT });
+        results.push({ startCol, endCol: curCol, pts: pathPts });
+      }
+      return results;
+    }
+
+    const doodleCanvas = document.getElementById("doodleCanvas");
+    const doodleExpandCanvas = document.getElementById("doodleExpandCanvas");
+    let doodleDrawing = false, doodleCurrentPts = [], lastDoodleSync = 0;
+
+    function attachDoodleEvents(canvas) {
+      canvas.addEventListener("pointerdown", (e) => {
+        doodleDrawing = true;
+        doodleCurrentPts = [getCanvasPoint(canvas, e)];
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!doodleDrawing) return;
+        doodleCurrentPts.push(getCanvasPoint(canvas, e));
+        renderDoodleAll();
+        if (Date.now() - lastDoodleSync > 60) {
+          lastDoodleSync = Date.now();
+          set(ref(rtdb, `doodleLive/${roomId}/${userId}`), {
+            points: doodleCurrentPts, color: brushColor, size: brushSize, by: myName || "メンバー"
+          });
+        }
+      });
+      const finish = () => {
+        if (!doodleDrawing) return;
+        doodleDrawing = false;
+        remove(ref(rtdb, `doodleLive/${roomId}/${userId}`));
+        if (doodleCurrentPts.length > 1) {
+          push(doodleStrokesRef, { points: doodleCurrentPts, color: brushColor, size: brushSize, by: myName || "メンバー" });
+        }
+        doodleCurrentPts = [];
+        renderDoodleAll();
+      };
+      canvas.addEventListener("pointerup", finish);
+      canvas.addEventListener("pointercancel", finish);
+    }
+    attachDoodleEvents(doodleCanvas);
+    attachDoodleEvents(doodleExpandCanvas);
+
+    onValue(doodleStrokesRef, (snap) => { doodleStrokes = snap.val() || {}; renderDoodleAll(); });
+    onValue(doodleLiveRef, (snap) => { doodleLive = snap.val() || {}; renderDoodleAll(); });
+
+    function getDoodleAuthors() {
+      const setNames = new Set();
+      Object.values(doodleStrokes).forEach(s => { if (s.by) setNames.add(s.by); });
+      return Array.from(setNames);
+    }
+    function renderDoodleOn(canvas) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      Object.values(doodleStrokes).forEach(s => drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4));
+      Object.entries(doodleLive).forEach(([uid, s]) => {
+        if (uid !== userId && s.points) {
+          drawPolyline(ctx, s.points, s.color || "#fff", s.size || 4);
+          drawAuthorTag(ctx, s.points[s.points.length - 1], s.by);
+        }
+      });
+      if (doodleDrawing && doodleCurrentPts.length > 1) {
+        drawPolyline(ctx, doodleCurrentPts, brushColor, brushSize);
+        drawAuthorTag(ctx, doodleCurrentPts[doodleCurrentPts.length - 1], myName || "自分");
+      }
+    }
+    function renderDoodleAll() {
+      renderDoodleOn(doodleCanvas);
+      renderDoodleOn(doodleExpandCanvas);
+      const authors = getDoodleAuthors();
+      document.getElementById("doodleAuthorsNote").textContent =
+        authors.length > 0 ? `描いた人：${authors.join("、")}` : "描いた人：まだいません";
+    }
+    window.openExpandedDoodle = () => { openModal("doodleExpandModal"); renderDoodleAll(); };
+    window.clearDoodle = () => {
+      if (confirm("お絵かきボードを全消去しますか？")) { remove(doodleStrokesRef); remove(doodleLiveRef); }
+    };
+
+    window.applyToHeader = async (side) => {
+      try {
+        const dataUrl = doodleCanvas.toDataURL("image/png");
+        const authors = getDoodleAuthors();
+        const byText = authors.length > 0 ? authors.join(", ") : (myName || "メンバー");
+        const key = side === "left" ? "headerArtLeft" : "headerArtRight";
+        await updateDoc(roomRef, { [key]: { image: dataUrl, by: byText, savedAt: Date.now() } });
+        alert(`ヘッダーの${side === "left" ? "左" : "右"}に反映しました！`);
+      } catch (e) { reportError("applyToHeader", e); }
+    };
+    window.triggerHeaderUpload = (side) => {
+      pendingHeaderUploadSide = side;
+      const inp = document.getElementById("headerImageInput");
+      inp.value = "";
+      inp.click();
+    };
+    document.getElementById("headerImageInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          try {
+            const maxW = 320;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const c = document.createElement("canvas");
+            c.width = Math.round(img.width * scale);
+            c.height = Math.round(img.height * scale);
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL("image/png");
+            const key = pendingHeaderUploadSide === "left" ? "headerArtLeft" : "headerArtRight";
+            await updateDoc(roomRef, { [key]: { image: dataUrl, by: myName || "メンバー", savedAt: Date.now() } });
+            alert(`画像をヘッダーの${pendingHeaderUploadSide === "left" ? "左" : "右"}にアップロードしました！`);
+          } catch (err) { reportError("headerImageUpload", err); }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    window.clearHeaderArtSlot = async (side) => {
+      try {
+        if (!confirm(`ヘッダーの${side === "left" ? "左" : "右"}のアートを外しますか？`)) return;
+        const key = side === "left" ? "headerArtLeft" : "headerArtRight";
+        await updateDoc(roomRef, { [key]: null });
+      } catch (e) { reportError("clearHeaderArtSlot", e); }
+    };
+    function renderHeaderSlot(elId, art, side) {
+      const el = document.getElementById(elId);
+      if (art && art.image) {
+        el.innerHTML = `<div class="header-art-box">
+          <img class="header-art-img" src="${art.image}" alt="Header Art">
+          <div class="header-art-meta">Art By: ${escapeHtml(art.by || "メンバー")}</div>
+          <button class="header-art-del" onclick="clearHeaderArtSlot('${side}')">外す</button>
+        </div>`;
+      } else { el.innerHTML = ""; }
+    }
+    window.submitFeatureRequest = async () => {
+      try {
+        const inp = document.getElementById("requestTextInput");
+        const text = inp.value.trim();
+        if (!text) return;
+        inp.value = "";
+        await addDoc(requestColRef, { text, by: myName || "匿名", createdAt: Date.now() });
+      } catch (e) { reportError("submitFeatureRequest", e); }
+    };
+    window.deleteFeatureRequest = async (docId) => {
+      try {
+        if (!confirm("この要望を削除しますか？")) return;
+        await deleteDoc(doc(db, "rooms", roomId, "featureRequests", docId));
+      } catch (e) { reportError("deleteFeatureRequest", e); }
+    };
+    onSnapshot(query(requestColRef, orderBy("createdAt", "desc")), (snap) => {
+      const el = document.getElementById("requestList");
+      if (snap.empty) { el.innerHTML = `<span class="status-note">まだ要望はありません。</span>`; return; }
+      el.innerHTML = snap.docs.map(d => {
+        const v = d.data();
+        const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
+        return `<div class="req-item">
+          <div class="req-text">${escapeHtml(v.text || "")}</div>
+          <div class="req-meta">
+            <span>投稿: ${escapeHtml(v.by || "匿名")} / ${dt}</span>
+            <button class="header-art-del" onclick="deleteFeatureRequest('${d.id}')">削除</button>
+          </div>
+        </div>`;
+      }).join("");
+    }, (e) => reportError("requestSnapshot", e));
+
+    window.saveToGallery = async () => {
+      try {
+        const dataUrl = doodleCanvas.toDataURL("image/png");
+        const authors = getDoodleAuthors();
+        const byText = authors.length > 0 ? authors.join(", ") : (myName || "メンバー");
+        await addDoc(galleryColRef, { image: dataUrl, by: byText, createdAt: Date.now() });
+        alert("画廊に保存しました！");
+      } catch (e) { reportError("saveToGallery", e); }
+    };
+    window.deleteGalleryItem = async (docId) => {
+      try {
+        if (!confirm("この作品を画廊から削除しますか？")) return;
+        await deleteDoc(doc(db, "rooms", roomId, "gallery", docId));
+      } catch (e) { reportError("deleteGalleryItem", e); }
+    };
+    onSnapshot(query(galleryColRef, orderBy("createdAt", "desc")), (snap) => {
+      const grid = document.getElementById("galleryGrid");
+      if (snap.empty) { grid.innerHTML = `<span class="status-note">まだ保存された作品はありません。</span>`; return; }
+      grid.innerHTML = snap.docs.map(d => {
+        const v = d.data();
+        const dt = new Date(v.createdAt || Date.now()).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" });
+        return `<div class="gallery-item">
+          <img src="${v.image}" alt="Art">
+          <div class="gallery-meta">Art By: ${escapeHtml(v.by || "メンバー")}<br>${dt}</div>
+          <div class="row">
+            <a href="${v.image}" download="requiem-art-${d.id}.png" style="flex:1; text-decoration:none;">
+              <button class="btn-primary" style="width:100%; padding:6px; font-size:11px;">保存</button>
+            </a>
+            <button class="btn-reset" style="width:auto; margin-top:0; padding:6px 8px; font-size:11px;" onclick="deleteGalleryItem('${d.id}')">削除</button>
+          </div>
+        </div>`;
+      }).join("");
+    }, (e) => reportError("gallerySnapshot", e));
+
+    onSnapshot(roomRef, (docSnap) => {
+      if (!docSnap.exists()) {
+        setDoc(roomRef, {
+          mode: "random", status: "idle", teamCount: 2, amidaSlotCount: 4,
+          excluded: [], manualMembers: [], teams: null, poll: null, roles: [...DEFAULT_ROLES]
+        });
+        return;
+      }
+      roomData = docSnap.data();
+      const mode = roomData.mode || "random";
+
+      renderHeaderSlot("headerArtLeftSlot", roomData.headerArtLeft, "left");
+      renderHeaderSlot("headerArtRightSlot", roomData.headerArtRight, "right");
+      renderPoll();
+      renderRoleEditor();
+
+      document.getElementById("tabRandom").classList.toggle("active", mode === "random");
+      document.getElementById("tabAmida").classList.toggle("active", mode === "amida");
+      document.getElementById("hostRandomArea").classList.toggle("hidden", mode !== "random");
+      document.getElementById("hostAmidaArea").classList.toggle("hidden", mode !== "amida");
+      document.getElementById("amidaPanel").classList.toggle("hidden", mode !== "amida");
+      if (document.activeElement.id !== "teamCount") document.getElementById("teamCount").value = roomData.teamCount || 2;
+      if (document.activeElement.id !== "amidaSlotCount") document.getElementById("amidaSlotCount").value = roomData.amidaSlotCount || 4;
+
+      renderViewerList(); renderManualMembers(); renderAmidaSlots();
+
+      if (roomData.status === "shuffling") playShuffleAnimation(roomData.pool || []);
+      else if ((roomData.status === "amida_run" || roomData.status === "done") && mode === "amida" && roomData.amidaData) {
+        stopShuffleAnimation();
+        drawFinalAmida(roomData.amidaData);
+        if (roomData.status === "done" && roomData.teams) renderTeams(roomData.teams);
+      } else if (roomData.status === "done" && roomData.teams) {
+        stopShuffleAnimation(); renderTeams(roomData.teams);
+      } else {
+        stopShuffleAnimation(); drawAmidaPreview();
+        document.getElementById("teamResult").innerHTML = `<span class="status-note">代表者が開始するまでお待ちください...</span>`;
+      }
+    }, (e) => reportError("roomSnapshot", e));
+
+    window.startRandomShuffle = async () => {
+      try {
+        const excluded = roomData.excluded || [];
+        const activeOnline = currentViewers.filter(v => !excluded.includes(v.userId)).map(v => v.name);
+        const manual = roomData.manualMembers || [];
+        const pool = [...activeOnline, ...manual];
+        if (pool.length < 2) { alert("対象メンバーが2人以上になるようにしてください。"); return; }
+        const count = Math.max(2, parseInt(document.getElementById("teamCount").value) || 2);
+        if (count > pool.length) { alert("チーム数がメンバー数を超えています。"); return; }
+
+        await updateDoc(roomRef, { status: "shuffling", pool, teams: null });
+        const shuffled = [...pool];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const teamsObj = {};
+        for (let i = 0; i < count; i++) teamsObj[`TEAM ${i + 1}`] = [];
+        shuffled.forEach((m, idx) => teamsObj[`TEAM ${(idx % count) + 1}`].push(m));
+        setTimeout(async () => {
+          try { await updateDoc(roomRef, { status: "done", teams: teamsObj, updatedAt: Date.now() }); }
+          catch (e) { reportError("startRandomShuffle.finish", e); }
+        }, 2000);
+      } catch (e) { reportError("startRandomShuffle", e); }
+    };
+
+    window.startAmida = async () => {
+      try {
+        const slotCount = roomData.amidaSlotCount || 4;
+        const teamCount = roomData.teamCount || 2;
+        const participants = [];
+        for (let i = 0; i < slotCount; i++) {
+          if (amidaSlots[i]) participants.push({ idx: i, name: amidaSlots[i].name });
+        }
+        if (participants.length < 2) { alert("あみだくじに2人以上参加してから開始してください。"); return; }
+
+        const hiddenRungs = [];
+        for (let r = 0; r < 5; r++) {
+          const rowRungs = []; let c = 0;
+          while (c < slotCount - 1) {
+            if (Math.random() < 0.55) { rowRungs.push(c); c += 2; } else c += 1;
+          }
+          hiddenRungs.push(rowRungs);
+        }
+
+        const goals = [];
+        for (let i = 0; i < slotCount; i++) goals.push(`TEAM ${(i % teamCount) + 1}`);
+        for (let i = goals.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [goals[i], goals[j]] = [goals[j], goals[i]];
+        }
+
+        const strokeCount = Object.keys(amidaStrokes || {}).length;
+        const animDuration = Math.min(12000, 4500 + strokeCount * 450);
+
+        await updateDoc(roomRef, {
+          status: "amida_run",
+          amidaData: {
+            slotCount,
+            hiddenRungsJson: JSON.stringify(hiddenRungs),
+            goals,
+            slots: amidaSlots,
+            strokes: amidaStrokes,
+            animDuration
+          },
+          teams: null
+        });
+
+        const computed = buildAmidaPaths(slotCount, amidaStrokes, hiddenRungs, amidaCanvas.width, amidaCanvas.height);
+        const teamsObj = {};
+        for (let i = 0; i < teamCount; i++) teamsObj[`TEAM ${i + 1}`] = [];
+        participants.forEach(p => {
+          const route = computed.find(r => r.startCol === p.idx);
+          const endCol = route ? route.endCol : p.idx;
+          teamsObj[goals[endCol]].push(p.name);
+        });
+
+        setTimeout(async () => {
+          try { await updateDoc(roomRef, { status: "done", teams: teamsObj }); }
+          catch (e) { reportError("startAmida.finish", e); }
+        }, animDuration + 600);
+      } catch (e) { reportError("startAmida", e); }
+    };
+
+    function drawFinalAmida(data) {
+      try {
+        if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
+        const ctx = amidaCanvas.getContext("2d");
+        const W = amidaCanvas.width, H = amidaCanvas.height;
+        const { slotCount, hiddenRungsJson, goals, slots, strokes } = data;
+        const hiddenRungs = JSON.parse(hiddenRungsJson || "[]");
+        const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+        const maskTop = H * 0.52;
+        const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
+
+        const computed = buildAmidaPaths(slotCount, strokes, hiddenRungs, W, H);
+        const paths = [];
+        let pIdx = 0;
+        for (let c = 0; c < slotCount; c++) {
+          if (!slots[c]) continue;
+          const color = TEAM_COLORS[pIdx % TEAM_COLORS.length];
+          const route = computed.find(r => r.startCol === c);
+          const pts = route ? route.pts : [{ x: PAD_X + c * stepX, y: PAD_TOP }, { x: PAD_X + c * stepX, y: H - PAD_BOT }];
+          const cumDist = [0]; let totalDist = 0;
+          for (let i = 1; i < pts.length; i++) {
+            totalDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            cumDist.push(totalDist);
+          }
+          paths.push({ name: slots[c].name.slice(0, 6), color, pts, cumDist, totalDist });
+          pIdx++;
+        }
+
+        function drawFrame(progress) {
+          ctx.clearRect(0, 0, W, H);
+          ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
+          for (let c = 0; c < slotCount; c++) {
+            const x = PAD_X + c * stepX;
+            ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
+            ctx.fillStyle = slots[c] ? "#fff" : "#555";
+            ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
+            ctx.fillStyle = "#f2a900";
+            ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
+          }
+          if (strokes) Object.values(strokes).forEach(s => drawPolyline(ctx, s.points, "rgba(242,169,0,0.4)", 2));
+          ctx.strokeStyle = "#607d8b"; ctx.lineWidth = 2;
+          for (let r = 0; r < hiddenRungs.length; r++) {
+            const y = maskTop + (r + 1) * stepY;
+            hiddenRungs[r].forEach(c => {
+              ctx.beginPath(); ctx.moveTo(PAD_X + c * stepX, y); ctx.lineTo(PAD_X + (c + 1) * stepX, y); ctx.stroke();
+            });
+          }
+
+          paths.forEach(p => {
+            const targetDist = p.totalDist * progress;
+            ctx.strokeStyle = p.color; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(p.pts[0].x, p.pts[0].y);
+            let headX = p.pts[0].x, headY = p.pts[0].y;
+            for (let i = 1; i < p.pts.length; i++) {
+              if (p.cumDist[i] <= targetDist) {
+                ctx.lineTo(p.pts[i].x, p.pts[i].y);
+                headX = p.pts[i].x; headY = p.pts[i].y;
+              } else {
+                const segDist = p.cumDist[i] - p.cumDist[i - 1];
+                const ratio = segDist > 0 ? (targetDist - p.cumDist[i - 1]) / segDist : 0;
+                headX = p.pts[i - 1].x + (p.pts[i].x - p.pts[i - 1].x) * ratio;
+                headY = p.pts[i - 1].y + (p.pts[i].y - p.pts[i - 1].y) * ratio;
+                ctx.lineTo(headX, headY);
+                break;
+              }
+            }
+            ctx.stroke();
+
+            ctx.save();
+            ctx.font = "bold 10px sans-serif";
+            const tw = ctx.measureText(p.name).width;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(headX - tw / 2 - 4, headY - 8, tw + 8, 16);
+            ctx.fillStyle = "#000";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(p.name, headX, headY);
+            ctx.restore();
+          });
+        }
+
+        if (roomData.status === "amida_run") {
+          const duration = data.animDuration || 4500;
+          const startTime = performance.now();
+          function step(now) {
+            const progress = Math.min(1, (now - startTime) / duration);
+            drawFrame(progress);
+            if (progress < 1 && roomData.status === "amida_run") amidaAnimFrame = requestAnimationFrame(step);
+            else amidaAnimFrame = null;
+          }
+          amidaAnimFrame = requestAnimationFrame(step);
+        } else { drawFrame(1); }
+      } catch (e) { reportError("drawFinalAmida", e); }
+    }
+
+    function playShuffleAnimation(pool) {
+      stopShuffleAnimation();
+      document.getElementById("teamResult").innerHTML = `
+        <div class="shuffling-box">
+          <div class="shuffling-label">ORGANIZING TEAMS...</div>
+          <div class="shuffling-name" id="slotName">-</div>
+        </div>`;
+      const names = pool.length ? pool : ["???"];
+      shuffleTimer = setInterval(() => {
+        const el = document.getElementById("slotName");
+        if (el) el.textContent = names[Math.floor(Math.random() * names.length)];
+      }, 65);
+    }
+    function stopShuffleAnimation() { if (shuffleTimer) { clearInterval(shuffleTimer); shuffleTimer = null; } }
+    function renderTeams(teamsObj) {
+      const entries = Object.entries(teamsObj).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+      document.getElementById("teamResult").innerHTML = `<div class="team-grid">` +
+        entries.map(([name, members], idx) => `
+          <div class="team-card" style="--team-color:${TEAM_COLORS[idx % TEAM_COLORS.length]}">
+            <div class="team-header"><span>${escapeHtml(name)}</span><span>${members.length}</span></div>
+            ${members.map(m => `<div class="team-member">${escapeHtml(m)}</div>`).join("")}
+          </div>`).join("") + `</div>`;
+    }
+    window.resetResults = async () => {
+      try {
+        if (!confirm("結果をリセットしますか？")) return;
+        await updateDoc(roomRef, { status: "idle", teams: null, amidaData: null });
+      } catch (e) { reportError("resetResults", e); }
+    };
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+  </script>
+</body>
+</html>
