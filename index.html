@@ -635,6 +635,7 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
+          <li>Match Shuffle・投票締め切り時の結果コメントをHOSTのみ送信に変更（人数分の重複を防止）</li>
           <li>各セクションタイトルに日本語の説明（カッコ書き）を追加（08は「落書きコーナー」）</li>
           <li>上部の「弾幕: ON/OFF」を「コメント: ON/OFF」、下部バーを「Comment」表記に変更</li>
           <li>お絵かき（通常・拡大）で1点打ち（点々）が同期後に消える不具合を修正</li>
@@ -1198,7 +1199,33 @@
     window.loadAllPresetsToMk = async () => { if (currentHostId === userId) await updateDoc(roomRef, { mkCandidates: [...getActiveActivityPresets()] }); };
     window.clearMkCandidates = async () => { if (currentHostId === userId) await updateDoc(roomRef, { mkCandidates: [], mkPick: null }); };
     function renderMarioKartBoard() { const isMeHost = currentHostId === userId; mkHostControls.classList.toggle("hidden", !isMeHost); mkHostActions.classList.toggle("hidden", !isMeHost); mkGuestNote.classList.toggle("hidden", isMeHost); const candidates = getMkCandidates(), pick = roomData.mkPick || null; if (!candidates.length) { mkCandidateGrid.innerHTML = `<span class="status-note">候補がまだありません。</span>`; mkWinnerBox.classList.add("hidden"); return; } mkCandidateGrid.innerHTML = candidates.map((c, idx) => `<div class="mk-tile" data-mk-idx="${idx}">${escapeHtml(c)}${isMeHost ? `<button class="mk-tile-del" onclick="removeMkCandidate(${idx})">×</button>` : ""}</div>`).join(""); if (pick && pick.runId && pick.runId !== lastMkRunId && pick.candidates && pick.candidates.length >= 2) { lastMkRunId = pick.runId; playMarioKartAnimation(pick); } else if (pick && pick.winner) { const wIdx = candidates.indexOf(pick.winner); if (wIdx >= 0) { const el = mkCandidateGrid.querySelector(`[data-mk-idx="${wIdx}"]`); if (el) el.classList.add("locked"); } mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); } else mkWinnerBox.classList.add("hidden"); }
-    function playMarioKartAnimation(pick) { if (mkAnimTimer) { clearTimeout(mkAnimTimer); mkAnimTimer = null; } mkWinnerBox.classList.add("hidden"); const tiles = [...mkCandidateGrid.querySelectorAll(".mk-tile")], count = pick.candidates.length, totalSteps = Math.max(18, count * 5) + (pick.winnerIndex % count); let step = 0; const tick = () => { tiles.forEach(t => t.classList.remove("active", "locked")); const curIdx = step % count, targetVal = pick.candidates[curIdx]; const matchTile = tiles.find(t => t.dataset.mkIdx && pick.candidates[Number(t.dataset.mkIdx)] === targetVal) || tiles[curIdx]; if (matchTile) matchTile.classList.add("active"); step++; if (step <= totalSteps) { const ratio = step / totalSteps; mkAnimTimer = setTimeout(tick, ratio < 0.55 ? 55 : ratio < 0.82 ? 130 : ratio < 0.94 ? 260 : 440); } else { tiles.forEach(t => t.classList.remove("active", "locked")); const winTile = tiles.find(t => t.textContent && t.textContent.startsWith(pick.winner)) || tiles[pick.winnerIndex % tiles.length]; if (winTile) winTile.classList.add("locked"); mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); sendDanmaku(`次：${pick.winner}！`, "#f2a900", "custom"); } }; tick(); }
+    function playMarioKartAnimation(pick) {
+      if (mkAnimTimer) { clearTimeout(mkAnimTimer); mkAnimTimer = null; }
+      mkWinnerBox.classList.add("hidden");
+      const tiles = [...mkCandidateGrid.querySelectorAll(".mk-tile")], count = pick.candidates.length, totalSteps = Math.max(18, count * 5) + (pick.winnerIndex % count);
+      let step = 0;
+      const tick = () => {
+        tiles.forEach(t => t.classList.remove("active", "locked"));
+        const curIdx = step % count, targetVal = pick.candidates[curIdx];
+        const matchTile = tiles.find(t => t.dataset.mkIdx && pick.candidates[Number(t.dataset.mkIdx)] === targetVal) || tiles[curIdx];
+        if (matchTile) matchTile.classList.add("active");
+        step++;
+        if (step <= totalSteps) {
+          const ratio = step / totalSteps;
+          mkAnimTimer = setTimeout(tick, ratio < 0.55 ? 55 : ratio < 0.82 ? 130 : ratio < 0.94 ? 260 : 440);
+        } else {
+          tiles.forEach(t => t.classList.remove("active", "locked"));
+          const winTile = tiles.find(t => t.textContent && t.textContent.startsWith(pick.winner)) || tiles[pick.winnerIndex % tiles.length];
+          if (winTile) winTile.classList.add("locked");
+          mkWinnerText.textContent = pick.winner;
+          mkWinnerBox.classList.remove("hidden");
+          if (currentHostId === userId) {
+            sendDanmaku(`次：${pick.winner}！`, "#f2a900", "custom");
+          }
+        }
+      };
+      tick();
+    }
     window.startMarioKartPick = async () => { if (currentHostId !== userId) return; const candidates = getMkCandidates(); if (candidates.length < 2) { alert("候補を2つ以上追加してください。"); return; } const winnerIndex = Math.floor(Math.random() * candidates.length); await updateDoc(roomRef, { mkPick: { runId: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, candidates, winnerIndex, winner: candidates[winnerIndex] } }); };
 
     function getActiveRoles() { return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES; }
@@ -1224,7 +1251,23 @@
     window.releaseHost = () => set(hostRef, null);
     window.startPoll = async () => { const q = (pollQInput && typeof pollQInput.value === "string" ? pollQInput.value.trim() : "") || "次なにやる？"; const opts = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].map(el => (el && typeof el.value === "string" ? el.value.trim() : "")).filter(Boolean); if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; } const mins = Math.max(0, Math.min(30, parseInt(pollMinutesInput.value, 10) || 0)); const now = Date.now(); const deadlineAt = mins > 0 ? now + mins * 60 * 1000 : null; await remove(pollVotesRef); await updateDoc(roomRef, { poll: { question: q, options: opts, createdAt: now, deadlineAt } }); };
     window.closePoll = async () => { await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); };
-    window.finalizePoll = async () => { const poll = roomData.poll; if (!poll || !Array.isArray(poll.options)) return; const pollId = String(poll.createdAt || ""); if (!pollId || lastFinalizedPollId === pollId) return; lastFinalizedPollId = pollId; const votes = Object.values(pollVotes || {}); const counts = poll.options.map((opt, idx) => ({ opt, cnt: votes.filter(v => v.idx === idx).length })); const maxCnt = Math.max(0, ...counts.map(c => c.cnt)); const winners = counts.filter(c => c.cnt === maxCnt).map(c => c.opt); const summary = votes.length === 0 ? `投票締切「${poll.question}」：投票なし` : `投票締切：${winners.join(" / ")}（${maxCnt}票）`; sendDanmaku(summary, "#f2a900", "custom"); if (currentHostId === userId) { await remove(pollVotesRef); await updateDoc(roomRef, { poll: null }); } };
+    window.finalizePoll = async () => {
+      const poll = roomData.poll;
+      if (!poll || !Array.isArray(poll.options)) return;
+      const pollId = String(poll.createdAt || "");
+      if (!pollId || lastFinalizedPollId === pollId) return;
+      lastFinalizedPollId = pollId;
+      const votes = Object.values(pollVotes || {});
+      const counts = poll.options.map((opt, idx) => ({ opt, cnt: votes.filter(v => v.idx === idx).length }));
+      const maxCnt = Math.max(0, ...counts.map(c => c.cnt));
+      const winners = counts.filter(c => c.cnt === maxCnt).map(c => c.opt);
+      const summary = votes.length === 0 ? `投票締切「${poll.question}」：投票なし` : `投票締切：${winners.join(" / ")}（${maxCnt}票）`;
+      if (currentHostId === userId) {
+        sendDanmaku(summary, "#f2a900", "custom");
+        await remove(pollVotesRef);
+        await updateDoc(roomRef, { poll: null });
+      }
+    };
     window.castPollVote = (idx) => { if (roomData.poll) set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx, name: myName || "匿名" }); };
     onValue(pollVotesRef, (snap) => { pollVotes = snap.val() || {}; renderPoll(); });
     function updatePollCountdown() { const poll = roomData.poll; if (!poll || !poll.deadlineAt) { pollCountdownLabel.textContent = "無期限"; return; } const remMs = poll.deadlineAt - Date.now(); if (remMs <= 0) { pollCountdownLabel.textContent = "締め切り中..."; finalizePoll(); return; } const totalSec = Math.ceil(remMs / 1000); const m = Math.floor(totalSec / 60), s = totalSec % 60; pollCountdownLabel.textContent = `残り ${m}:${String(s).padStart(2, "0")}`; }
