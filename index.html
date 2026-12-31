@@ -13,7 +13,6 @@
       --text: #eceff1;
       --text-muted: #8c969c;
       --pubg-yellow: #f2a900;
-      --pubg-yellow-dark: #c98a00;
       --online: #4caf50;
       --danger: #d9534f;
     }
@@ -21,7 +20,7 @@
     * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       background-image:
         radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
@@ -34,269 +33,225 @@
       min-height: 100vh;
     }
 
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-    }
+    .container { max-width: 580px; margin: 0 auto; }
 
-    /* ヘッダー */
     header {
       text-align: center;
-      padding: 20px 0 22px;
+      padding: 18px 0 20px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       position: relative;
     }
-    .brand-title {
-      font-size: 30px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      margin: 0;
-      color: #fff;
-      text-transform: uppercase;
-      text-shadow: 0 2px 0 #000;
-    }
-    .brand-title span {
+    .help-btn {
+      position: absolute;
+      top: 16px; right: 0;
+      background: var(--surface-light);
       color: var(--pubg-yellow);
-    }
-    .brand-sub {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
       font-size: 11px;
-      letter-spacing: 4px;
-      color: var(--text-muted);
-      margin-top: 6px;
-      text-transform: uppercase;
-      font-weight: 700;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .brand-title {
+      font-size: 28px; font-weight: 900; letter-spacing: 3px;
+      margin: 0; color: #fff; text-transform: uppercase;
+    }
+    .brand-title span { color: var(--pubg-yellow); }
+    .brand-sub {
+      font-size: 11px; letter-spacing: 4px; color: var(--text-muted);
+      margin-top: 5px; text-transform: uppercase; font-weight: 700;
     }
     .badge-host {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 3px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: #000;
-      background: var(--pubg-yellow);
-      border-radius: 2px;
-      text-transform: uppercase;
+      display: inline-block; margin-top: 8px; padding: 3px 10px;
+      font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      color: #000; background: var(--pubg-yellow); border-radius: 2px;
     }
 
-    /* カード共通（タクティカル・コーナー風） */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 3px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
       position: relative;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
     .card::before, .card::after {
-      content: "";
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-color: var(--pubg-yellow);
-      border-style: solid;
-      pointer-events: none;
-      opacity: 0.7;
+      content: ""; position: absolute; width: 9px; height: 9px;
+      border-color: var(--pubg-yellow); border-style: solid;
+      pointer-events: none; opacity: 0.7;
     }
-    .card::before {
-      top: -1px; left: -1px;
-      border-width: 2px 0 0 2px;
-    }
-    .card::after {
-      bottom: -1px; right: -1px;
-      border-width: 0 2px 2px 0;
-    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
     .card-title {
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      color: var(--pubg-yellow);
-      text-transform: uppercase;
-      margin: 0 0 12px;
-      display: flex;
-      align-items: center;
+      font-size: 12px; font-weight: 800; letter-spacing: 1.5px;
+      color: var(--pubg-yellow); text-transform: uppercase;
+      margin: 0 0 12px; display: flex; align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid rgba(255,255,255,0.06);
-      padding-bottom: 8px;
+      padding-bottom: 7px;
     }
 
-    /* フォーム・ボタン */
     .row { display: flex; gap: 8px; align-items: center; }
     input[type="text"], input[type="number"] {
-      background: #0d0f10;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 2px;
-      font-size: 15px;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.2s;
+      background: #0d0f10; border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 2px;
+      font-size: 15px; font-weight: 600; outline: none;
     }
     input[type="text"] { flex: 1; }
     input:focus { border-color: var(--pubg-yellow); }
 
     button {
-      padding: 11px 16px;
-      border: none;
-      border-radius: 2px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+      padding: 10px 14px; border: none; border-radius: 2px;
+      font-size: 13px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; cursor: pointer; transition: opacity 0.15s;
     }
-    button:active { transform: scale(0.98); opacity: 0.85; }
+    button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--pubg-yellow);
-      color: #0b0c0d;
-    }
+    .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
     .btn-shuffle {
-      width: 100%;
-      padding: 14px;
-      font-size: 16px;
-      letter-spacing: 2px;
-      background: var(--pubg-yellow);
-      color: #0a0b0c;
-      margin-top: 14px;
-      box-shadow: 0 0 16px rgba(242, 169, 0, 0.25);
+      width: 100%; padding: 13px; font-size: 15px; letter-spacing: 2px;
+      background: var(--pubg-yellow); color: #0a0b0c; margin-top: 12px;
     }
     .btn-reset {
-      width: 100%;
-      background: transparent;
-      border: 1px solid var(--danger);
-      color: var(--danger);
-      margin-top: 8px;
-      padding: 9px;
-      font-size: 12px;
+      width: 100%; background: transparent; border: 1px solid var(--danger);
+      color: var(--danger); margin-top: 8px; padding: 8px; font-size: 12px;
     }
     .btn-sub {
-      width: 100%;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      margin-top: 8px;
-      padding: 9px;
-      font-size: 12px;
+      width: 100%; background: transparent; border: 1px solid var(--border);
+      color: var(--text-muted); margin-top: 8px; padding: 8px; font-size: 12px;
     }
     .btn-step {
-      background: var(--surface-light);
-      color: var(--text);
-      border: 1px solid var(--border);
-      width: 42px;
-      height: 42px;
-      padding: 0;
-      font-size: 20px;
+      background: var(--surface-light); color: var(--text);
+      border: 1px solid var(--border); width: 38px; height: 38px;
+      padding: 0; font-size: 18px;
     }
 
-    /* オンラインロビー */
-    .viewer-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    /* モード切替タブ */
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mode-tab {
+      flex: 1; padding: 10px; background: #0d0f10;
+      border: 1px solid var(--border); color: var(--text-muted);
+      font-size: 13px; font-weight: 800; text-align: center; cursor: pointer;
     }
+    .mode-tab.active {
+      border-color: var(--pubg-yellow); color: var(--pubg-yellow);
+      background: rgba(242, 169, 0, 0.1);
+    }
+
+    /* オンラインロビー・タグ */
+    .viewer-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .viewer-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: #1f2421;
-      border: 1px solid #3a4f3c;
-      color: #e2f1e3;
-      padding: 6px 12px;
-      border-radius: 2px;
-      font-size: 13px;
-      font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1f2421; border: 1px solid #3a4f3c;
+      color: #e2f1e3; padding: 6px 11px; border-radius: 2px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      user-select: none;
+    }
+    .viewer-chip.excluded {
+      background: #1a1a1a; border-color: #444; color: #777;
+      text-decoration: line-through;
+    }
+    .viewer-chip.manual {
+      background: #232018; border-color: #6b5320; color: #ffe099;
     }
     .dot {
-      width: 7px; height: 7px;
-      background: var(--online);
-      border-radius: 50%;
-      box-shadow: 0 0 6px var(--online);
-      animation: pulse 2s infinite;
+      width: 7px; height: 7px; background: var(--online);
+      border-radius: 50%; box-shadow: 0 0 6px var(--online);
     }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
+    .chip-x { color: var(--danger); margin-left: 4px; font-weight: 900; }
 
     /* チーム結果カード */
     .team-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
     }
     .team-card {
-      background: #101314;
-      border: 1px solid var(--border);
+      background: #101314; border: 1px solid var(--border);
       border-top: 3px solid var(--team-color, var(--pubg-yellow));
-      border-radius: 2px;
-      padding: 12px;
-      animation: deployIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-    @keyframes deployIn {
-      from { opacity: 0; transform: translateY(10px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      border-radius: 2px; padding: 11px;
     }
     .team-header {
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
+      font-size: 12px; font-weight: 900; letter-spacing: 1px;
       color: var(--team-color, var(--pubg-yellow));
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      text-transform: uppercase;
+      margin-bottom: 8px; display: flex; justify-content: space-between;
     }
     .team-member {
-      background: var(--surface-light);
-      padding: 7px 10px;
-      border-radius: 2px;
-      margin-bottom: 6px;
-      font-size: 14px;
-      font-weight: 700;
-      border-left: 3px solid var(--team-color, var(--pubg-yellow));
-      color: #fff;
+      background: var(--surface-light); padding: 6px 9px;
+      border-radius: 2px; margin-bottom: 5px; font-size: 13px;
+      font-weight: 700; border-left: 3px solid var(--team-color, var(--pubg-yellow));
     }
-    .team-member:last-child { margin-bottom: 0; }
 
-    /* 抽選演出（マッチメイキング風） */
+    /* シャッフル演出 */
     .shuffling-box {
-      text-align: center;
-      padding: 28px 12px;
+      text-align: center; padding: 26px 12px;
       border: 1px solid var(--pubg-yellow);
-      border-radius: 2px;
       background: rgba(242, 169, 0, 0.06);
     }
     .shuffling-label {
-      font-size: 12px;
-      letter-spacing: 3px;
-      color: var(--pubg-yellow);
-      font-weight: 800;
-      margin-bottom: 10px;
+      font-size: 12px; letter-spacing: 3px;
+      color: var(--pubg-yellow); font-weight: 800; margin-bottom: 8px;
     }
-    .shuffling-name {
-      font-size: 26px;
-      font-weight: 900;
-      color: #fff;
-      min-height: 36px;
-      letter-spacing: 1px;
+    .shuffling-name { font-size: 24px; font-weight: 900; color: #fff; min-height: 32px; }
+
+    /* あみだくじ */
+    .amida-slots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+      gap: 8px; margin-bottom: 12px;
+    }
+    .amida-slot-btn {
+      padding: 10px 4px; background: #0d0f10;
+      border: 1px solid var(--border); color: var(--text);
+      font-size: 12px; font-weight: 700; text-align: center;
+      border-radius: 2px; cursor: pointer;
+    }
+    .amida-slot-btn.mine {
+      border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.18);
+      color: var(--pubg-yellow);
+    }
+    .amida-slot-btn.taken {
+      background: #1f2421; border-color: #3a4f3c; color: #a7f3d0;
+    }
+    #amidaCanvas {
+      width: 100%; height: 300px; background: #0d0f10;
+      border: 1px solid var(--border); border-radius: 2px; display: block;
+      margin-top: 10px; touch-action: manipulation; cursor: pointer;
     }
 
+    /* 使い方モーダル */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--pubg-yellow);
+      border-radius: 4px; max-width: 500px; width: 100%;
+      max-height: 85vh; overflow-y: auto; padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+    .modal-box h3 {
+      margin: 0 0 12px; color: var(--pubg-yellow); font-size: 16px;
+      letter-spacing: 1px; border-bottom: 1px solid var(--border); padding-bottom: 8px;
+    }
+    .modal-box h4 { margin: 14px 0 6px; font-size: 13px; color: #fff; }
+    .modal-box p, .modal-box li { font-size: 13px; color: #cfd8dc; line-height: 1.6; }
+    .modal-box ul { padding-left: 18px; margin: 4px 0; }
+
     .status-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .host-card { border-color: rgba(242, 169, 0, 0.5); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
+      <button class="help-btn" onclick="toggleHelp(true)">? 使い方</button>
       <h1 class="brand-title">ReQuiEm <span>Base</span></h1>
-      <div class="brand-sub">Custom Match Squad Generator</div>
+      <div class="brand-sub">Team Organizer</div>
       <div id="hostBadge" class="badge-host hidden">HOST / 代表者モード</div>
     </header>
 
@@ -310,63 +265,126 @@
       <div id="currentNameStatus" class="status-note">名前を登録するとロビーに表示されます</div>
     </div>
 
-    <!-- ② 待機ロビー（オンライン閲覧中） -->
+    <!-- ② 待機ロビー -->
     <div class="card">
       <div class="card-title">
         <span>02 / Lobby (Online)</span>
-        <span style="color: var(--online);"><span id="viewerCount">0</span> ALIVE</span>
+        <span style="color: var(--online);"><span id="viewerCount">0</span> ONLINE</span>
       </div>
       <div id="viewerList" class="viewer-grid">
         <span class="status-note">接続待機中...</span>
       </div>
+      <div class="status-note">※ ランダム時は、タップでチーム対象から外す／戻すことができます（HOSTのみ）</div>
     </div>
 
     <!-- ③ 代表者（HOST）パネル -->
     <div id="hostPanel" class="card host-card">
       <div class="card-title">
-        <span>03 / Match Host Control</span>
+        <span>03 / Host Control</span>
         <span id="hostStatusLabel" style="font-size: 11px; color: var(--text-muted);">確認中...</span>
       </div>
 
-      <!-- HOST不在の時に表示 -->
       <div id="hostActionArea">
         <button id="claimHostBtn" class="btn-primary" style="width: 100%;" onclick="claimHost()">
           自分が代表者（HOST）になって操作する
         </button>
-        <div id="otherHostNote" class="status-note hidden">
-          別のメンバーが代表者として操作中です。
-        </div>
+        <div id="otherHostNote" class="status-note hidden">別のメンバーが代表者として操作中です。</div>
       </div>
 
-      <!-- 自分がHOSTの時だけ表示 -->
       <div id="hostControls" class="hidden">
-        <div class="row" style="justify-content: space-between;">
-          <span style="font-size: 14px; font-weight: 700;">SQUAD 数</span>
+        <div class="mode-tabs">
+          <div id="tabRandom" class="mode-tab active" onclick="setMode('random')">ランダム決め</div>
+          <div id="tabAmida" class="mode-tab" onclick="setMode('amida')">あみだくじ</div>
+        </div>
+
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <span style="font-size: 14px; font-weight: 700;">チーム数</span>
           <div class="row">
             <button class="btn-step" onclick="changeTeamCount(-1)">−</button>
-            <input type="number" id="teamCount" value="2" min="2" max="20" style="width: 64px; text-align: center;">
+            <input type="number" id="teamCount" value="2" min="2" max="20" style="width: 60px; text-align: center;" onchange="onTeamCountChange()">
             <button class="btn-step" onclick="changeTeamCount(1)">＋</button>
           </div>
         </div>
-        <button class="btn-shuffle" onclick="startShuffle()">START / チーム決定</button>
+
+        <!-- ランダム用 -->
+        <div id="hostRandomArea">
+          <div class="row" style="margin-bottom: 8px;">
+            <input type="text" id="manualNameInput" placeholder="ロビーにいない人を追加">
+            <button class="btn-primary" onclick="addManualMember()">追加</button>
+          </div>
+          <div id="manualMemberList" class="viewer-grid" style="margin-bottom: 6px;"></div>
+          <button class="btn-shuffle" onclick="startRandomShuffle()">START / ランダム決定</button>
+        </div>
+
+        <!-- あみだ用 -->
+        <div id="hostAmidaArea" class="hidden">
+          <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
+            <span style="font-size: 13px; color: var(--text-muted);">参加枠（レーン）数</span>
+            <div class="row">
+              <button class="btn-step" onclick="changeAmidaSlots(-1)">−</button>
+              <input type="number" id="amidaSlotCount" value="4" min="2" max="16" style="width: 60px; text-align: center;">
+              <button class="btn-step" onclick="changeAmidaSlots(1)">＋</button>
+            </div>
+          </div>
+          <button class="btn-shuffle" onclick="startAmida()">START / あみだ開始</button>
+          <button class="btn-sub" onclick="resetAmidaAll()">あみだの枠と横線をリセット</button>
+        </div>
+
         <button class="btn-reset" onclick="resetResults()">結果をリセット</button>
         <button class="btn-sub" onclick="releaseHost()">代表者（HOST）を降りる</button>
       </div>
     </div>
 
-    <!-- ④ チーム結果 -->
-    <div class="card">
-      <div class="card-title">04 / Squad Assignment</div>
-      <div id="teamResult">
-        <span class="status-note">代表者が START を押すまでお待ちください...</span>
+    <!-- ④ あみだくじ参加パネル -->
+    <div id="amidaPanel" class="card hidden">
+      <div class="card-title">
+        <span>04 / Amida Selection</span>
+        <span style="font-size: 11px; color: var(--text-muted);">枠選択＆横線追加</span>
       </div>
+      <div id="amidaSlotGrid" class="amida-slots"></div>
+      <button id="amidaLeaveBtn" class="btn-sub hidden" onclick="leaveAmidaSlot()">自分の選択を取り消す（置き直し）</button>
+      <div class="status-note">※ 上半分の線の間をタップすると横線を引けます（下半分は目隠し＆自動でランダム生成されます）</div>
+      <canvas id="amidaCanvas" width="520" height="300"></canvas>
+    </div>
+
+    <!-- ⑤ チーム結果 -->
+    <div class="card">
+      <div class="card-title">05 / Team Assignment</div>
+      <div id="teamResult">
+        <span class="status-note">代表者が開始するまでお待ちください...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使い方モーダル -->
+  <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) toggleHelp(false)">
+    <div class="modal-box">
+      <h3>ReQuiEm Base 使い方ガイド</h3>
+      <h4>基本の流れ</h4>
+      <ul>
+        <li><strong>01 / Player ID：</strong> 自分のプレイヤー名を入力して <code>READY</code> を押します。名前を登録するとロビーに表示されます。</li>
+        <li><strong>代表者（HOST）：</strong> その日操作する1人だけが「自分が代表者になって操作する」を押します。画面を閉じると自動で解除されます。</li>
+      </ul>
+      <h4>ランダム決めモード</h4>
+      <ul>
+        <li>ロビーにいるオンラインメンバーを対象にランダムでチーム分けします。</li>
+        <li>観戦だけしたい人は、HOSTがロビーの名前をタップして<strong>除外／復帰</strong>できます。</li>
+        <li>この画面を開いていない人は、HOSTが<strong>手動追加</strong>できます。</li>
+      </ul>
+      <h4>あみだくじモード</h4>
+      <ul>
+        <li>参加したい人だけが空いている番号（#1〜）をタップしてエントリーします。何度でも<strong>置き直し・取り消し</strong>ができます。</li>
+        <li>開始前、<strong>上半分（見えている部分）の縦線の間をタップすると、全員の画面に横線を引けます。</strong></li>
+        <li>下半分は <code>???</code> で隠れており、HOSTが <code>START</code> を押した瞬間に自動でランダムな横線が生成されます（なので横線を引きまくって盛り上がっても公平です！）。</li>
+      </ul>
+      <button class="btn-primary" style="width: 100%; margin-top: 16px;" onclick="toggleHelp(false)">閉じる</button>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, onSnapshot, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onDisconnect, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getFirestore, doc, onSnapshot, setDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getDatabase, ref, onValue, onDisconnect, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -382,16 +400,9 @@
     const db = getFirestore(app);
     const rtdb = getDatabase(app);
 
-    const SQUAD_COLORS = [
-      "#f2a900", // Yellow (Marker 1)
-      "#ff6b2b", // Orange (Marker 2)
-      "#29b6f6", // Blue   (Marker 3)
-      "#66bb6a", // Green  (Marker 4)
-      "#ef5350", // Red
-      "#ab47bc", // Purple
-      "#26c6da", // Teal
-      "#d4e157"  // Lime
-    ];
+    const TEAM_COLORS = ["#f2a900", "#ff6b2b", "#29b6f6", "#66bb6a", "#ef5350", "#ab47bc", "#26c6da", "#d4e157"];
+    const VISIBLE_ROWS = 4; // 参加者が横線を引ける上半分
+    const HIDDEN_ROWS = 5;  // 自動ランダム生成される下半分
 
     const params = new URLSearchParams(window.location.search);
     const roomId = params.get("room") || "default";
@@ -403,7 +414,21 @@
     }
     let myName = localStorage.getItem("rqb_myName") || "";
     let currentViewers = [];
+    let currentHostId = null;
+    let roomData = {};
+    let amidaSlots = {};
+    let userRungs = {}; // { "row_col": true }
     let shuffleTimer = null;
+
+    const roomRef = doc(db, "rooms", roomId);
+    const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
+    const hostRef = ref(rtdb, `host/${roomId}`);
+    const amidaSlotsRef = ref(rtdb, `amidaSlots/${roomId}`);
+    const userRungsRef = ref(rtdb, `amidaRungs/${roomId}`);
+
+    window.toggleHelp = (show) => {
+      document.getElementById("helpModal").classList.toggle("hidden", !show);
+    };
 
     function setupPresence(name) {
       if (!name) return;
@@ -412,12 +437,10 @@
       document.getElementById("currentNameStatus").style.color = "var(--online)";
 
       const myStatusRef = ref(rtdb, `presence/${roomId}/${userId}`);
-      const connectedRef = ref(rtdb, ".info/connected");
-
-      onValue(connectedRef, (snap) => {
+      onValue(ref(rtdb, ".info/connected"), (snap) => {
         if (snap.val() === true) {
           onDisconnect(myStatusRef).remove();
-          set(myStatusRef, { name: name, joinedAt: Date.now() });
+          set(myStatusRef, { userId, name, joinedAt: Date.now() });
         }
       });
     }
@@ -429,42 +452,66 @@
       localStorage.setItem("rqb_myName", name);
       setupPresence(name);
     };
-
-    window.changeTeamCount = (delta) => {
-      const input = document.getElementById("teamCount");
-      let val = parseInt(input.value) || 2;
-      val = Math.max(2, Math.min(20, val + delta));
-      input.value = val;
-    };
-
     if (myName) setupPresence(myName);
 
-    // オンライン監視（RTDB）
-    const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
+    // オンライン一覧監視
     onValue(roomPresenceRef, (snap) => {
       const data = snap.val() || {};
-      currentViewers = Object.values(data).map(v => v.name);
+      currentViewers = Object.entries(data).map(([id, v]) => ({ userId: id, name: v.name }));
       document.getElementById("viewerCount").textContent = currentViewers.length;
-
-      const listEl = document.getElementById("viewerList");
-      if (currentViewers.length === 0) {
-        listEl.innerHTML = `<span class="status-note">接続待機中...</span>`;
-      } else {
-        listEl.innerHTML = currentViewers
-          .map(name => `<span class="viewer-chip"><span class="dot"></span>${escapeHtml(name)}</span>`)
-          .join("");
-      }
+      renderViewerList();
     });
 
-    // 代表者（HOST）のリアルタイム監視（RTDB）
-    const hostRef = ref(rtdb, `host/${roomId}`);
-    let currentHostId = null;
+    function renderViewerList() {
+      const listEl = document.getElementById("viewerList");
+      const excluded = roomData.excluded || [];
+      const isMeHost = (currentHostId === userId);
+      if (currentViewers.length === 0) {
+        listEl.innerHTML = `<span class="status-note">接続待機中...</span>`;
+        return;
+      }
+      listEl.innerHTML = currentViewers.map(v => {
+        const isEx = excluded.includes(v.userId);
+        return `<span class="viewer-chip ${isEx ? 'excluded' : ''}" onclick="${isMeHost ? `toggleExclude('${v.userId}')` : ''}">
+          <span class="dot"></span>${escapeHtml(v.name)}${isEx ? ' (外)' : ''}
+        </span>`;
+      }).join("");
+    }
 
+    window.toggleExclude = async (targetUserId) => {
+      if (currentHostId !== userId) return;
+      const excluded = roomData.excluded || [];
+      if (excluded.includes(targetUserId)) {
+        await updateDoc(roomRef, { excluded: arrayRemove(targetUserId) });
+      } else {
+        await updateDoc(roomRef, { excluded: arrayUnion(targetUserId) });
+      }
+    };
+
+    window.addManualMember = async () => {
+      const input = document.getElementById("manualNameInput");
+      const name = input.value.trim();
+      if (!name) return;
+      input.value = "";
+      await updateDoc(roomRef, { manualMembers: arrayUnion(name) });
+    };
+    window.removeManualMember = async (name) => {
+      await updateDoc(roomRef, { manualMembers: arrayRemove(name) });
+    };
+    function renderManualMembers() {
+      const manual = roomData.manualMembers || [];
+      document.getElementById("manualMemberList").innerHTML = manual.map(name => `
+        <span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(name)}')">
+          ${escapeHtml(name)}<span class="chip-x">×</span>
+        </span>`).join("");
+    }
+
+    // HOST管理
     onValue(hostRef, (snap) => {
       const hostData = snap.val();
       const statusLabel = document.getElementById("hostStatusLabel");
       const claimBtn = document.getElementById("claimHostBtn");
-      const otherHostNote = document.getElementById("otherHostNote");
+      const otherNote = document.getElementById("otherHostNote");
       const controls = document.getElementById("hostControls");
       const badge = document.getElementById("hostBadge");
 
@@ -473,7 +520,7 @@
         statusLabel.textContent = "HOST不在";
         statusLabel.style.color = "var(--text-muted)";
         claimBtn.classList.remove("hidden");
-        otherHostNote.classList.add("hidden");
+        otherNote.classList.add("hidden");
         controls.classList.add("hidden");
         badge.classList.add("hidden");
       } else {
@@ -481,147 +528,392 @@
         const isMe = (currentHostId === userId);
         statusLabel.textContent = `HOST: ${hostData.name}`;
         statusLabel.style.color = "var(--pubg-yellow)";
+        claimBtn.classList.add("hidden");
+        otherNote.classList.toggle("hidden", isMe);
+        controls.classList.toggle("hidden", !isMe);
+        badge.classList.toggle("hidden", !isMe);
+      }
+      renderViewerList();
+    });
 
-        if (isMe) {
-          claimBtn.classList.add("hidden");
-          otherHostNote.classList.add("hidden");
-          controls.classList.remove("hidden");
-          badge.classList.remove("hidden");
+    window.claimHost = () => {
+      if (!myName) { alert("先に「01 / Player ID」で名前を登録してください。"); return; }
+      onDisconnect(hostRef).remove();
+      set(hostRef, { userId, name: myName });
+    };
+    window.releaseHost = () => set(hostRef, null);
+
+    window.setMode = async (mode) => {
+      await updateDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null });
+    };
+    window.changeTeamCount = (d) => {
+      const inp = document.getElementById("teamCount");
+      inp.value = Math.max(2, Math.min(20, (parseInt(inp.value) || 2) + d));
+      onTeamCountChange();
+    };
+    window.onTeamCountChange = async () => {
+      if (currentHostId !== userId) return;
+      const val = Math.max(2, Math.min(20, parseInt(document.getElementById("teamCount").value) || 2));
+      await updateDoc(roomRef, { teamCount: val });
+    };
+    window.changeAmidaSlots = async (d) => {
+      const inp = document.getElementById("amidaSlotCount");
+      const val = Math.max(2, Math.min(16, (parseInt(inp.value) || 4) + d));
+      inp.value = val;
+      await updateDoc(roomRef, { amidaSlotCount: val });
+    };
+
+    // あみだスロット & ユーザー横線監視
+    onValue(amidaSlotsRef, (snap) => {
+      amidaSlots = snap.val() || {};
+      renderAmidaSlots();
+      drawAmidaPreview();
+    });
+    onValue(userRungsRef, (snap) => {
+      userRungs = snap.val() || {};
+      drawAmidaPreview();
+    });
+
+    function renderAmidaSlots() {
+      const count = roomData.amidaSlotCount || 4;
+      const grid = document.getElementById("amidaSlotGrid");
+      const leaveBtn = document.getElementById("amidaLeaveBtn");
+      let iAmIn = false;
+      let html = "";
+      for (let i = 0; i < count; i++) {
+        const slot = amidaSlots[i];
+        const isMine = slot && slot.userId === userId;
+        if (isMine) iAmIn = true;
+        const cls = isMine ? "mine" : (slot ? "taken" : "");
+        const label = slot ? escapeHtml(slot.name) : "空き";
+        html += `<button class="amida-slot-btn ${cls}" onclick="pickAmidaSlot(${i})">
+          <div>#${i + 1}</div><div style="margin-top:4px; font-size:11px;">${label}</div>
+        </button>`;
+      }
+      grid.innerHTML = html;
+      leaveBtn.classList.toggle("hidden", !iAmIn || roomData.status === "amida_run");
+    }
+
+    window.pickAmidaSlot = (slotIdx) => {
+      if (!myName) { alert("先に名前を登録してください。"); return; }
+      if (roomData.status === "amida_run") return;
+      const existing = amidaSlots[slotIdx];
+      if (existing && existing.userId !== userId) return;
+      Object.entries(amidaSlots).forEach(([idx, val]) => {
+        if (val && val.userId === userId && parseInt(idx) !== slotIdx) {
+          remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
+        }
+      });
+      if (existing && existing.userId === userId) {
+        remove(ref(rtdb, `amidaSlots/${roomId}/${slotIdx}`));
+      } else {
+        set(ref(rtdb, `amidaSlots/${roomId}/${slotIdx}`), { userId, name: myName });
+      }
+    };
+    window.leaveAmidaSlot = () => {
+      Object.entries(amidaSlots).forEach(([idx, val]) => {
+        if (val && val.userId === userId) remove(ref(rtdb, `amidaSlots/${roomId}/${idx}`));
+      });
+    };
+    window.resetAmidaAll = () => {
+      if (confirm("あみだくじの枠と横線をすべてリセットしますか？")) {
+        remove(amidaSlotsRef);
+        remove(userRungsRef);
+      }
+    };
+
+    // Canvasタップで上半分の横線を追加・削除
+    document.getElementById("amidaCanvas").addEventListener("click", (e) => {
+      if ((roomData.mode || "random") !== "amida") return;
+      if (roomData.status === "amida_run" || roomData.status === "done") return;
+      const canvas = e.target;
+      const rect = canvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+      const slotCount = roomData.amidaSlotCount || 4;
+      if (slotCount < 2) return;
+      const padX = 36, padTop = 30, padBot = 34;
+      const totalRows = VISIBLE_ROWS + HIDDEN_ROWS;
+      const stepX = (canvas.width - padX * 2) / (slotCount - 1);
+      const stepY = (canvas.height - padTop - padBot) / (totalRows + 1);
+
+      const col = Math.floor((x - padX) / stepX);
+      const row = Math.round((y - padTop) / stepY) - 1;
+
+      if (col >= 0 && col < slotCount - 1 && row >= 0 && row < VISIBLE_ROWS) {
+        const key = `${row}_${col}`;
+        if (userRungs[key]) {
+          remove(ref(rtdb, `amidaRungs/${roomId}/${key}`));
         } else {
-          claimBtn.classList.add("hidden");
-          otherHostNote.classList.remove("hidden");
-          controls.classList.add("hidden");
-          badge.classList.add("hidden");
+          // 隣り合う横線を防ぐ
+          if (userRungs[`${row}_${col - 1}`] || userRungs[`${row}_${col + 1}`]) return;
+          set(ref(rtdb, `amidaRungs/${roomId}/${key}`), true);
         }
       }
     });
 
-    // 自分が代表者になる
-    window.claimHost = () => {
-      if (!myName) {
-        alert("先に「01 / Player ID」で名前を登録してください。");
-        return;
+    function drawAmidaPreview() {
+      if ((roomData.mode || "random") !== "amida") return;
+      if (roomData.status === "amida_run" || roomData.status === "done") return;
+      const canvas = document.getElementById("amidaCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const slotCount = roomData.amidaSlotCount || 4;
+      const totalRows = VISIBLE_ROWS + HIDDEN_ROWS;
+      const padX = 36, padTop = 30, padBot = 34;
+      const stepX = slotCount > 1 ? (W - padX * 2) / (slotCount - 1) : 0;
+      const stepY = (H - padTop - padBot) / (totalRows + 1);
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 縦線
+      ctx.strokeStyle = "#455a64";
+      ctx.lineWidth = 2;
+      for (let c = 0; c < slotCount; c++) {
+        const x = padX + c * stepX;
+        ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, H - padBot); ctx.stroke();
+        ctx.fillStyle = amidaSlots[c] ? "#fff" : "#555";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(amidaSlots[c] ? amidaSlots[c].name.slice(0, 5) : `#${c + 1}`, x, padTop - 10);
       }
-      onDisconnect(hostRef).remove();
-      set(hostRef, { userId: userId, name: myName });
-    };
 
-    // 代表者を降りる
-    window.releaseHost = () => {
-      set(hostRef, null);
-    };
+      // 参加者が引いた横線（上半分）
+      ctx.strokeStyle = "#f2a900";
+      ctx.lineWidth = 3;
+      Object.keys(userRungs).forEach(key => {
+        const [r, c] = key.split("_").map(Number);
+        if (r < VISIBLE_ROWS && c < slotCount - 1) {
+          const y = padTop + (r + 1) * stepY;
+          ctx.beginPath();
+          ctx.moveTo(padX + c * stepX, y);
+          ctx.lineTo(padX + (c + 1) * stepX, y);
+          ctx.stroke();
+        }
+      });
 
-    // ルーム状態監視（シャッフル演出＋結果描画）
-    const roomRef = doc(db, "rooms", roomId);
+      // 下半分の目隠し（シークレットゾーン）
+      const maskTop = padTop + (VISIBLE_ROWS + 0.5) * stepY;
+      ctx.fillStyle = "#16191b";
+      ctx.fillRect(10, maskTop, W - 20, H - padBot - maskTop);
+      ctx.strokeStyle = "#2f3538";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(10, maskTop, W - 20, H - padBot - maskTop);
+      ctx.fillStyle = "#f2a900";
+      ctx.font = "bold 13px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("? ? ?  SECRET RANDOM ZONE  ? ? ?", W / 2, maskTop + (H - padBot - maskTop) / 2 + 5);
+    }
+
+    // Firestore監視
     onSnapshot(roomRef, (docSnap) => {
       if (!docSnap.exists()) {
-        setDoc(roomRef, { status: "idle", teams: null });
+        setDoc(roomRef, { mode: "random", status: "idle", teamCount: 2, amidaSlotCount: 4, excluded: [], manualMembers: [], teams: null });
         return;
       }
-      const data = docSnap.data();
+      roomData = docSnap.data();
+      const mode = roomData.mode || "random";
 
-      if (data.status === "shuffling") {
-        playShuffleAnimation(data.pool || currentViewers);
-      } else if (data.status === "done" && data.teams) {
+      document.getElementById("tabRandom").classList.toggle("active", mode === "random");
+      document.getElementById("tabAmida").classList.toggle("active", mode === "amida");
+      document.getElementById("hostRandomArea").classList.toggle("hidden", mode !== "random");
+      document.getElementById("hostAmidaArea").classList.toggle("hidden", mode !== "amida");
+      document.getElementById("amidaPanel").classList.toggle("hidden", mode !== "amida");
+      if (document.activeElement.id !== "teamCount") document.getElementById("teamCount").value = roomData.teamCount || 2;
+      if (document.activeElement.id !== "amidaSlotCount") document.getElementById("amidaSlotCount").value = roomData.amidaSlotCount || 4;
+
+      renderViewerList();
+      renderManualMembers();
+      renderAmidaSlots();
+
+      if (roomData.status === "shuffling") {
+        playShuffleAnimation(roomData.pool || []);
+      } else if ((roomData.status === "amida_run" || roomData.status === "done") && mode === "amida" && roomData.amidaData) {
         stopShuffleAnimation();
-        renderTeams(data.teams);
+        drawFinalAmida(roomData.amidaData);
+        if (roomData.status === "done" && roomData.teams) renderTeams(roomData.teams);
+      } else if (roomData.status === "done" && roomData.teams) {
+        stopShuffleAnimation();
+        renderTeams(roomData.teams);
       } else {
         stopShuffleAnimation();
-        document.getElementById("teamResult").innerHTML =
-          `<span class="status-note">代表者が START を押すまでお待ちください...</span>`;
+        drawAmidaPreview();
+        document.getElementById("teamResult").innerHTML = `<span class="status-note">代表者が開始するまでお待ちください...</span>`;
       }
     });
 
-    function playShuffleAnimation(pool) {
-      stopShuffleAnimation();
-      const container = document.getElementById("teamResult");
-      container.innerHTML = `
-        <div class="shuffling-box">
-          <div class="shuffling-label">MATCHMAKING SQUADS...</div>
-          <div class="shuffling-name" id="slotName">-</div>
-        </div>
-      `;
-      const names = pool.length > 0 ? pool : ["???"];
-      shuffleTimer = setInterval(() => {
-        const rand = names[Math.floor(Math.random() * names.length)];
-        const el = document.getElementById("slotName");
-        if (el) el.textContent = rand;
-      }, 65);
-    }
+    // ランダム決定
+    window.startRandomShuffle = async () => {
+      const excluded = roomData.excluded || [];
+      const activeOnline = currentViewers.filter(v => !excluded.includes(v.userId)).map(v => v.name);
+      const manual = roomData.manualMembers || [];
+      const pool = [...activeOnline, ...manual];
+      if (pool.length < 2) { alert("対象メンバーが2人以上になるようにしてください。"); return; }
+      const count = Math.max(2, parseInt(document.getElementById("teamCount").value) || 2);
+      if (count > pool.length) { alert("チーム数がメンバー数を超えています。"); return; }
 
-    function stopShuffleAnimation() {
-      if (shuffleTimer) {
-        clearInterval(shuffleTimer);
-        shuffleTimer = null;
-      }
-    }
-
-    function renderTeams(teamsObj) {
-      const container = document.getElementById("teamResult");
-      const entries = Object.entries(teamsObj).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
-
-      container.innerHTML = `<div class="team-grid">` +
-        entries.map(([teamName, members], idx) => {
-          const color = SQUAD_COLORS[idx % SQUAD_COLORS.length];
-          const delay = idx * 0.08;
-          return `
-            <div class="team-card" style="--team-color: ${color}; animation-delay: ${delay}s;">
-              <div class="team-header">
-                <span>${escapeHtml(teamName)}</span>
-                <span>${members.length}</span>
-              </div>
-              ${members.map(m => `<div class="team-member">${escapeHtml(m)}</div>`).join("")}
-            </div>
-          `;
-        }).join("") +
-        `</div>`;
-    }
-
-    // 代表者：シャッフル開始
-    window.startShuffle = async () => {
-      if (currentViewers.length < 2) {
-        alert("2人以上ロビーに入ってから実行してください。");
-        return;
-      }
-      const count = parseInt(document.getElementById("teamCount").value) || 2;
-      if (count > currentViewers.length) {
-        alert("SQUAD数がオンライン人数を超えています。");
-        return;
-      }
-
-      const pool = [...currentViewers];
-      await updateDoc(roomRef, { status: "shuffling", pool: pool, teams: null });
-
-      // Fisher-Yates シャッフル
+      await updateDoc(roomRef, { status: "shuffling", pool, teams: null });
       const shuffled = [...pool];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
+      const teamsObj = {};
+      for (let i = 0; i < count; i++) teamsObj[`TEAM ${i + 1}`] = [];
+      shuffled.forEach((m, idx) => teamsObj[`TEAM ${(idx % count) + 1}`].push(m));
+      setTimeout(async () => {
+        await updateDoc(roomRef, { status: "done", teams: teamsObj, updatedAt: Date.now() });
+      }, 2000);
+    };
+
+    // あみだ開始（上半分＝みんなが引いた線、下半分＝自動ランダム）
+    window.startAmida = async () => {
+      const slotCount = roomData.amidaSlotCount || 4;
+      const teamCount = roomData.teamCount || 2;
+      const participants = [];
+      for (let i = 0; i < slotCount; i++) {
+        if (amidaSlots[i]) participants.push({ idx: i, name: amidaSlots[i].name });
+      }
+      if (participants.length < 2) { alert("あみだくじに2人以上参加してから開始してください。"); return; }
+
+      const rungs = [];
+      // 上半分は参加者が引いた横線を採用
+      for (let r = 0; r < VISIBLE_ROWS; r++) {
+        const rowRungs = [];
+        for (let c = 0; c < slotCount - 1; c++) {
+          if (userRungs[`${r}_${c}`]) rowRungs.push(c);
+        }
+        rungs.push(rowRungs);
+      }
+      // 下半分は裏側で自動ランダム生成
+      for (let r = 0; r < HIDDEN_ROWS; r++) {
+        const rowRungs = [];
+        let c = 0;
+        while (c < slotCount - 1) {
+          if (Math.random() < 0.55) { rowRungs.push(c); c += 2; }
+          else c += 1;
+        }
+        rungs.push(rowRungs);
+      }
+
+      const goals = [];
+      for (let i = 0; i < slotCount; i++) goals.push(`TEAM ${(i % teamCount) + 1}`);
+      for (let i = goals.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [goals[i], goals[j]] = [goals[j], goals[i]];
+      }
+
+      await updateDoc(roomRef, {
+        status: "amida_run",
+        amidaData: { slotCount, rungs, goals, slots: amidaSlots },
+        teams: null
+      });
 
       const teamsObj = {};
-      for (let i = 0; i < count; i++) {
-        teamsObj[`SQUAD ${i + 1}`] = [];
-      }
-      shuffled.forEach((member, idx) => {
-        teamsObj[`SQUAD ${(idx % count) + 1}`].push(member);
+      for (let i = 0; i < teamCount; i++) teamsObj[`TEAM ${i + 1}`] = [];
+      participants.forEach(p => {
+        let col = p.idx;
+        for (let r = 0; r < rungs.length; r++) {
+          if (rungs[r].includes(col)) col++;
+          else if (rungs[r].includes(col - 1)) col--;
+        }
+        teamsObj[goals[col]].push(p.name);
       });
 
       setTimeout(async () => {
-        await updateDoc(roomRef, { status: "done", teams: teamsObj, updatedAt: Date.now() });
+        await updateDoc(roomRef, { status: "done", teams: teamsObj });
       }, 2200);
     };
 
-    window.resetResults = async () => {
-      if (!confirm("チーム結果をリセットしますか？")) return;
-      await updateDoc(roomRef, { status: "idle", teams: null });
-    };
+    function drawFinalAmida(data) {
+      const canvas = document.getElementById("amidaCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const { slotCount, rungs, goals, slots } = data;
+      const padX = 36, padTop = 30, padBot = 34;
+      const stepX = slotCount > 1 ? (W - padX * 2) / (slotCount - 1) : 0;
+      const stepY = (H - padTop - padBot) / (rungs.length + 1);
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "#455a64";
+      ctx.lineWidth = 2;
+      for (let c = 0; c < slotCount; c++) {
+        const x = padX + c * stepX;
+        ctx.beginPath(); ctx.moveTo(x, padTop); ctx.lineTo(x, H - padBot); ctx.stroke();
+        ctx.fillStyle = slots[c] ? "#fff" : "#555";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, padTop - 10);
+        ctx.fillStyle = "#f2a900";
+        ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
+      }
+
+      ctx.strokeStyle = "#607d8b";
+      for (let r = 0; r < rungs.length; r++) {
+        const y = padTop + (r + 1) * stepY;
+        rungs[r].forEach(c => {
+          ctx.beginPath();
+          ctx.moveTo(padX + c * stepX, y);
+          ctx.lineTo(padX + (c + 1) * stepX, y);
+          ctx.stroke();
+        });
+      }
+
+      let pIdx = 0;
+      for (let c = 0; c < slotCount; c++) {
+        if (!slots[c]) continue;
+        ctx.strokeStyle = TEAM_COLORS[pIdx % TEAM_COLORS.length];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        let curCol = c, x = padX + curCol * stepX, y = padTop;
+        ctx.moveTo(x, y);
+        for (let r = 0; r < rungs.length; r++) {
+          const nextY = padTop + (r + 1) * stepY;
+          ctx.lineTo(x, nextY);
+          if (rungs[r].includes(curCol)) { curCol++; x = padX + curCol * stepX; ctx.lineTo(x, nextY); }
+          else if (rungs[r].includes(curCol - 1)) { curCol--; x = padX + curCol * stepX; ctx.lineTo(x, nextY); }
+          y = nextY;
+        }
+        ctx.lineTo(x, H - padBot);
+        ctx.stroke();
+        pIdx++;
+      }
     }
+
+    function playShuffleAnimation(pool) {
+      stopShuffleAnimation();
+      document.getElementById("teamResult").innerHTML = `
+        <div class="shuffling-box">
+          <div class="shuffling-label">ORGANIZING TEAMS...</div>
+          <div class="shuffling-name" id="slotName">-</div>
+        </div>`;
+      const names = pool.length ? pool : ["???"];
+      shuffleTimer = setInterval(() => {
+        const el = document.getElementById("slotName");
+        if (el) el.textContent = names[Math.floor(Math.random() * names.length)];
+      }, 65);
+    }
+    function stopShuffleAnimation() {
+      if (shuffleTimer) { clearInterval(shuffleTimer); shuffleTimer = null; }
+    }
+    function renderTeams(teamsObj) {
+      const entries = Object.entries(teamsObj).sort((a, b) => a[0].localeCompare(b[0], undefined, { numeric: true }));
+      document.getElementById("teamResult").innerHTML = `<div class="team-grid">` +
+        entries.map(([name, members], idx) => `
+          <div class="team-card" style="--team-color:${TEAM_COLORS[idx % TEAM_COLORS.length]}">
+            <div class="team-header"><span>${escapeHtml(name)}</span><span>${members.length}</span></div>
+            ${members.map(m => `<div class="team-member">${escapeHtml(m)}</div>`).join("")}
+          </div>`).join("") + `</div>`;
+    }
+    window.resetResults = async () => {
+      if (!confirm("結果をリセットしますか？")) return;
+      await updateDoc(roomRef, { status: "idle", teams: null, amidaData: null });
+    };
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
   </script>
 </body>
 </html>
