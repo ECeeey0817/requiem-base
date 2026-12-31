@@ -315,8 +315,18 @@
 
     .fullscreen-modal { padding: 0; z-index: 1000; }
     .fullscreen-modal .modal-box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: none; border-radius: 0; display: flex; flex-direction: column; padding: 12px 12px 126px; }
-    .fullscreen-modal canvas.draw-canvas { flex: 1; width: 100%; height: auto; min-height: 0; }
-    #logoEditorModal.fullscreen-modal .logo-canvas-wrap { flex: 1; min-height: 0; aspect-ratio: auto; }
+    .fullscreen-modal .draw-canvas { flex: 0 0 auto; width: 100%; max-height: 54dvh; margin: auto; }
+    .fullscreen-modal.draw-focus .modal-box > h3,
+    .fullscreen-modal.draw-focus .modal-box > .status-note,
+    .fullscreen-modal.draw-focus .modal-box > .row { display: none; }
+    .fullscreen-modal.draw-focus .draw-canvas { max-height: 74dvh; }
+    #logoEditorModal.fullscreen-modal .logo-canvas-wrap {
+      flex: 0 0 auto; width: 100%; max-height: 44dvh; margin: auto;
+      display: flex; align-items: center; justify-content: center;
+      border: none; background: transparent; overflow: visible;
+    }
+    #logoEditorModal.fullscreen-modal.draw-focus .logo-canvas-wrap { max-height: 72dvh; }
+    #amidaExpandModal .draw-canvas { flex: 1; width: 100%; max-height: none; margin: 0; }
 
     #stageOverlayModal { padding: 0; z-index: 1050; }
     #stageOverlayModal .modal-box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: none; border-radius: 0; display: flex; flex-direction: column; padding: 14px 14px 128px; }
@@ -336,7 +346,7 @@
   <div class="container">
     <header>
       <div class="header-top-actions">
-        <span class="version-badge" id="appVersionBadge">v1.2.4β</span>
+        <span class="version-badge" id="appVersionBadge">v1.2.5β</span>
         <div class="row" style="gap:6px;">
           <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">弾幕: ON</button>
           <button class="nav-btn" onclick="openLogoEditor()">ロゴ装飾</button>
@@ -577,7 +587,7 @@
     </div>
 
     <footer>
-      ReQuiEm Base <strong id="footerVersion">v1.2.4β</strong> &nbsp;|&nbsp; Created by <strong>ECeeey•</strong>
+      ReQuiEm Base <strong id="footerVersion">v1.2.5β</strong> &nbsp;|&nbsp; Created by <strong>ECeeey•</strong>
     </footer>
   </div>
 
@@ -608,6 +618,7 @@
         <span>ReQuiEm Base ロゴ装飾</span>
         <div class="row" style="gap:6px;">
           <button class="nav-btn" onclick="undoLogoPaint()">Undo</button>
+          <button class="nav-btn" id="logoFocusBtn" onclick="toggleLogoDrawFocus()">書く枠を拡大</button>
           <button class="nav-btn" id="logoExpandBtn" onclick="toggleLogoExpand()">拡大</button>
           <button class="nav-btn" onclick="closeLogoEditor()">閉じる</button>
         </div>
@@ -647,6 +658,7 @@
         <span>拡大お絵かきモード</span>
         <div class="row" style="gap:6px;">
           <button class="nav-btn" onclick="undoDoodle()">Undo</button>
+          <button class="nav-btn" id="doodleFocusBtn" onclick="toggleDoodleDrawFocus()">書く枠を拡大</button>
           <button class="nav-btn" onclick="closeExpandedDoodle()">閉じる</button>
         </div>
       </h3>
@@ -718,6 +730,13 @@
         <button class="nav-btn" onclick="closeModal('changelogModal')">閉じる</button>
       </h3>
       <div class="log-entry">
+        <div class="log-ver">v1.2.5β</div>
+        <ul>
+          <li>縦表示での比率制限と「書く枠を拡大」トグルを追加</li>
+          <li>ヘッダーへの画像アップロード機能を削除</li>
+        </ul>
+      </div>
+      <div class="log-entry">
         <div class="log-ver">v1.2.4β</div>
         <ul>
           <li>投票の締め切り機能と結果弾幕を追加</li>
@@ -746,10 +765,10 @@
   </div>
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
-      <h3><span>使い方（v1.2.4β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
+      <h3><span>使い方（v1.2.5β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
       <ul>
+        <li>拡大時は縦表示でも比率が崩れないように制限し、「書く枠を拡大」でキャンバスを最大化できます。</li>
         <li>投票は締め切り（分）を指定でき、終了時に結果が弾幕で流れます。</li>
-        <li>フリーコメントは大きく波打つ弾幕で流れます。</li>
         <li>通り名ガチャは1日1回。設定した日は外せません（翌日から外す・回す可）。</li>
       </ul>
       <button class="btn-primary" style="width: 100%; margin-top: 14px;" onclick="closeModal('helpModal')">閉じる</button>
@@ -769,7 +788,7 @@
     import { getFirestore, doc, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, collection, query, orderBy, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    const APP_VERSION = "v1.2.4β";
+    const APP_VERSION = "v1.2.5β";
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
       authDomain: "requiem-base.firebaseapp.com",
@@ -813,8 +832,8 @@
     let amidaSlots = {}, amidaStrokes = {}, amidaLive = {};
     let doodleStrokes = {}, doodleLive = {}, myDoodleStrokeKeys = [];
     let pollVotes = {}, shuffleTimer = null, amidaAnimFrame = null;
-    let brushColor = "#ffffff", brushSize = 4, doodleEraserMode = false;
-    let logoBrushColor = "#f2a900", logoBrushSize = 7, logoEraserMode = false, logoExpanded = false, logoNormStrokes = [], logoCurrentStroke = null;
+    let brushColor = "#ffffff", brushSize = 4, doodleEraserMode = false, doodleFocusMode = false;
+    let logoBrushColor = "#f2a900", logoBrushSize = 7, logoEraserMode = false, logoExpanded = false, logoFocusMode = false, logoNormStrokes = [], logoCurrentStroke = null;
 
     const roomRef = doc(db, "rooms", roomId);
     const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
@@ -860,6 +879,29 @@
     window.addEventListener("error", (e) => reportError("window.error", e.error || e.message));
     window.addEventListener("unhandledrejection", (e) => reportError("unhandledrejection", e.reason));
 
+    function fitCanvasToRatio(canvas, ratioW, ratioH, maxHeightRatio = 0.54) {
+      const box = canvas.parentElement;
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      const availW = Math.max(240, (rect.width || window.innerWidth) - 16);
+      const availH = Math.max(120, Math.min((rect.height || window.innerHeight * maxHeightRatio), window.innerHeight * maxHeightRatio));
+
+      let cssW = availW;
+      let cssH = cssW * (ratioH / ratioW);
+      if (cssH > availH) {
+        cssH = availH;
+        cssW = cssH * (ratioW / ratioH);
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.style.width = `${Math.round(cssW)}px`;
+      canvas.style.height = `${Math.round(cssH)}px`;
+      canvas.style.marginLeft = "auto";
+      canvas.style.marginRight = "auto";
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+
     // ===== ロゴ装飾エディタ =====
     const logoGuideCanvas = document.getElementById("logoGuideCanvas");
     const logoPaintCanvas = document.getElementById("logoPaintCanvas");
@@ -875,14 +917,28 @@
       ctx.strokeText("TEAM ORGANIZER", W / 2, H / 2 + 36 * scale); ctx.restore();
     }
     function syncLogoCanvasSize() {
-      const ratio = 520 / 140;
-      const r = logoPaintCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.max(320, Math.round((r.width || 520) * dpr));
-      const h = Math.round(w / ratio);
-      [logoGuideCanvas, logoPaintCanvas].forEach((c) => {
-        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-      });
+      const wrap = logoPaintCanvas.parentElement;
+      if (!wrap) return;
+      if (logoExpanded || logoFocusMode) {
+        fitCanvasToRatio(wrap, 520, 140, logoFocusMode ? 0.72 : 0.44);
+        const w = wrap.clientWidth, h = wrap.clientHeight;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [logoGuideCanvas, logoPaintCanvas].forEach((c) => {
+          c.style.width = "100%"; c.style.height = "100%"; c.style.margin = "0";
+          c.width = Math.max(320, Math.round(w * dpr));
+          c.height = Math.max(90, Math.round(h * dpr));
+        });
+      } else {
+        wrap.style.width = ""; wrap.style.height = ""; wrap.style.margin = "";
+        const r = wrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(320, Math.round((r.width || 520) * dpr));
+        const h = Math.round(w * (140 / 520));
+        [logoGuideCanvas, logoPaintCanvas].forEach((c) => {
+          c.style.width = ""; c.style.height = ""; c.style.margin = "";
+          c.width = w; c.height = h;
+        });
+      }
       drawLogoOutlineGuide(); redrawLogoPaint();
     }
     function redrawLogoPaint() {
@@ -900,13 +956,27 @@
     }
     window.openLogoEditor = () => { openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
     window.closeLogoEditor = () => {
-      logoExpanded = false; logoEditorModal.classList.remove("fullscreen-modal"); logoExpandBtn.textContent = "拡大";
-      [logoGuideCanvas, logoPaintCanvas].forEach((c) => { c.width = 520; c.height = 140; });
+      logoExpanded = false; logoFocusMode = false;
+      logoEditorModal.classList.remove("fullscreen-modal", "draw-focus");
+      logoExpandBtn.textContent = "拡大"; logoFocusBtn.textContent = "書く枠を拡大";
+      const wrap = logoPaintCanvas.parentElement;
+      if (wrap) { wrap.style.width = ""; wrap.style.height = ""; wrap.style.margin = ""; }
+      [logoGuideCanvas, logoPaintCanvas].forEach((c) => { c.style.width = ""; c.style.height = ""; c.style.margin = ""; c.width = 520; c.height = 140; });
       closeModal("logoEditorModal");
       requestAnimationFrame(() => requestAnimationFrame(() => { drawLogoOutlineGuide(); redrawLogoPaint(); }));
     };
     window.toggleLogoExpand = () => {
-      logoExpanded = logoEditorModal.classList.toggle("fullscreen-modal"); logoExpandBtn.textContent = logoExpanded ? "縮小" : "拡大";
+      logoExpanded = logoEditorModal.classList.toggle("fullscreen-modal");
+      if (!logoExpanded) { logoFocusMode = false; logoEditorModal.classList.remove("draw-focus"); logoFocusBtn.textContent = "書く枠を拡大"; }
+      logoExpandBtn.textContent = logoExpanded ? "縮小" : "拡大";
+      requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize));
+    };
+    window.toggleLogoDrawFocus = () => {
+      if (!logoEditorModal.classList.contains("fullscreen-modal")) {
+        logoEditorModal.classList.add("fullscreen-modal"); logoExpanded = true; logoExpandBtn.textContent = "縮小";
+      }
+      logoFocusMode = logoEditorModal.classList.toggle("draw-focus");
+      logoFocusBtn.textContent = logoFocusMode ? "通常枠" : "書く枠を拡大";
       requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize));
     };
     window.undoLogoPaint = () => { if (logoNormStrokes.length) { logoNormStrokes.pop(); redrawLogoPaint(); } };
@@ -1124,12 +1194,13 @@
     function getCanvasPoint(canvas, e) { const r = canvas.getBoundingClientRect(); return { x: Math.round((e.clientX - r.left) * (canvas.width / Math.max(1, r.width))), y: Math.round((e.clientY - r.top) * (canvas.height / Math.max(1, r.height))) }; }
     function normPoint(canvas, e) { const r = canvas.getBoundingClientRect(); return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))), y: Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height))) }; }
     function syncFullscreenCanvasSize(canvas) {
-      const ratio = (canvas.id === "logoPaintCanvas" || canvas.id === "logoGuideCanvas") ? (520 / 140) : (520 / 220);
+      if (canvas.id === "doodleExpandCanvas") {
+        fitCanvasToRatio(canvas, 520, 220, doodleFocusMode ? 0.74 : 0.54);
+        return;
+      }
       const r = canvas.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.round(r.width * dpr);
-        const h = Math.round(w / ratio);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
         if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       }
     }
@@ -1218,10 +1289,20 @@
       if (doodleDrawing && doodleCurrentPts.length > 1) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size); const last = doodleCurrentPts[doodleCurrentPts.length - 1]; drawAuthorTag(ctx, { x: last.x * W, y: last.y * H }, myName || "自分"); }
     }
     function renderDoodleAll() { renderDoodleOn(doodleCanvas); renderDoodleOn(doodleExpandCanvas); const authors = getDoodleAuthors(); doodleAuthorsNote.textContent = authors.length ? `描いた人：${authors.join("、")}` : "描いた人：まだいません"; }
-    window.openExpandedDoodle = () => { openModal("doodleExpandModal"); requestAnimationFrame(() => requestAnimationFrame(() => { syncFullscreenCanvasSize(doodleExpandCanvas); renderDoodleAll(); })); };
+    window.openExpandedDoodle = () => {
+      doodleFocusMode = false; doodleExpandModal.classList.remove("draw-focus"); doodleFocusBtn.textContent = "書く枠を拡大";
+      openModal("doodleExpandModal");
+      requestAnimationFrame(() => requestAnimationFrame(() => { syncFullscreenCanvasSize(doodleExpandCanvas); renderDoodleAll(); }));
+    };
+    window.toggleDoodleDrawFocus = () => {
+      doodleFocusMode = doodleExpandModal.classList.toggle("draw-focus");
+      doodleFocusBtn.textContent = doodleFocusMode ? "通常枠" : "書く枠を拡大";
+      requestAnimationFrame(() => requestAnimationFrame(() => { syncFullscreenCanvasSize(doodleExpandCanvas); renderDoodleAll(); }));
+    };
     window.closeExpandedDoodle = () => {
+      doodleFocusMode = false; doodleExpandModal.classList.remove("draw-focus"); doodleFocusBtn.textContent = "書く枠を拡大";
       closeModal("doodleExpandModal");
-      [doodleExpandCanvas, doodleCanvas].forEach((c) => { c.style.width = ""; c.style.height = ""; c.width = 520; c.height = 220; });
+      [doodleExpandCanvas, doodleCanvas].forEach((c) => { c.style.width = ""; c.style.height = ""; c.style.marginLeft = ""; c.style.marginRight = ""; c.width = 520; c.height = 220; });
       requestAnimationFrame(() => requestAnimationFrame(() => renderDoodleAll()));
     };
     window.clearDoodle = () => { if (confirm("全消去しますか？")) { myDoodleStrokeKeys = []; remove(doodleStrokesRef); remove(doodleLiveRef); } };
