@@ -635,6 +635,7 @@
       <div class="log-entry">
         <div class="log-ver">v1.2.8β</div>
         <ul>
+          <li>あみだくじの横線確定時に始点・終点が左端へ飛ぶ／ズレる不具合を修正</li>
           <li>Match Shuffle・投票締め切り時の結果コメントをHOSTのみ送信に変更（人数分の重複を防止）</li>
           <li>各セクションタイトルに日本語の説明（カッコ書き）を追加（08は「落書きコーナー」）</li>
           <li>上部の「弾幕: ON/OFF」を「コメント: ON/OFF」、下部バーを「Comment」表記に変更</li>
@@ -1284,7 +1285,33 @@
     const amidaCanvas = document.getElementById("amidaCanvas"), amidaExpandCanvas = document.getElementById("amidaExpandCanvas"), stageAmidaCanvas = document.getElementById("stageAmidaCanvas");
     let amidaDrawing = false, amidaCurrentPts = [], lastAmidaSync = 0, activeAmidaDrawCanvas = amidaCanvas;
     function getNearestLaneX(x, slotCount, W) { const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0; let bestCol = 0, bestDist = Infinity; for (let c = 0; c < slotCount; c++) { const d = Math.abs(x - (PAD_X + c * stepX)); if (d < bestDist) { bestDist = d; bestCol = c; } } return { col: bestCol, x: PAD_X + bestCol * stepX }; }
-    function attachAmidaEvents(canvas) { canvas.addEventListener("pointerdown", (e) => { if ((roomData.mode || "random") !== "amida" || roomData.status === "amida_run" || roomData.status === "done") return; activeAmidaDrawCanvas = canvas; amidaDrawing = true; amidaCurrentPts = [normPoint(canvas, e)]; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener("pointermove", (e) => { if (!amidaDrawing || activeAmidaDrawCanvas !== canvas) return; amidaCurrentPts.push(normPoint(canvas, e)); drawAmidaPreview(); if (Date.now() - lastAmidaSync > 60) { lastAmidaSync = Date.now(); set(ref(rtdb, `amidaLive/${roomId}/${userId}`), { points: amidaCurrentPts, by: myName || "メンバー" }); } }); const finish = () => { if (!amidaDrawing || activeAmidaDrawCanvas !== canvas) return; amidaDrawing = false; remove(ref(rtdb, `amidaLive/${roomId}/${userId}`)); if (amidaCurrentPts.length >= 2) { const slotCount = roomData.amidaSlotCount || 4; const sLane = getNearestLaneX(amidaCurrentPts[0].x, slotCount, 1), eLane = getNearestLaneX(amidaCurrentPts[amidaCurrentPts.length - 1].x, slotCount, 1); push(amidaStrokesRef, { points: [{ x: sLane.x, y: amidaCurrentPts[0].y }, ...amidaCurrentPts, { x: eLane.x, y: amidaCurrentPts[amidaCurrentPts.length - 1].y }], by: myName || "メンバー" }); } amidaCurrentPts = []; drawAmidaPreview(); }; canvas.addEventListener("pointerup", finish); canvas.addEventListener("pointercancel", finish); }
+    function attachAmidaEvents(canvas) {
+      canvas.addEventListener("pointerdown", (e) => { if ((roomData.mode || "random") !== "amida" || roomData.status === "amida_run" || roomData.status === "done") return; activeAmidaDrawCanvas = canvas; amidaDrawing = true; amidaCurrentPts = [normPoint(canvas, e)]; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener("pointermove", (e) => { if (!amidaDrawing || activeAmidaDrawCanvas !== canvas) return; amidaCurrentPts.push(normPoint(canvas, e)); drawAmidaPreview(); if (Date.now() - lastAmidaSync > 60) { lastAmidaSync = Date.now(); set(ref(rtdb, `amidaLive/${roomId}/${userId}`), { points: amidaCurrentPts, by: myName || "メンバー" }); } });
+      const finish = () => {
+        if (!amidaDrawing || activeAmidaDrawCanvas !== canvas) return;
+        amidaDrawing = false;
+        remove(ref(rtdb, `amidaLive/${roomId}/${userId}`));
+        if (amidaCurrentPts.length >= 2) {
+          const slotCount = roomData.amidaSlotCount || 4;
+          const W = canvas.width;
+          const sLane = getNearestLaneX(amidaCurrentPts[0].x * W, slotCount, W);
+          const eLane = getNearestLaneX(amidaCurrentPts[amidaCurrentPts.length - 1].x * W, slotCount, W);
+          push(amidaStrokesRef, {
+            points: [
+              { x: sLane.x / W, y: amidaCurrentPts[0].y },
+              ...amidaCurrentPts,
+              { x: eLane.x / W, y: amidaCurrentPts[amidaCurrentPts.length - 1].y }
+            ],
+            by: myName || "メンバー"
+          });
+        }
+        amidaCurrentPts = [];
+        drawAmidaPreview();
+      };
+      canvas.addEventListener("pointerup", finish);
+      canvas.addEventListener("pointercancel", finish);
+    }
     attachAmidaEvents(amidaCanvas); attachAmidaEvents(amidaExpandCanvas);
     onValue(amidaSlotsRef, (snap) => { amidaSlots = snap.val() || {}; renderAmidaSlots(); drawAmidaPreview(); });
     onValue(amidaStrokesRef, (snap) => { amidaStrokes = snap.val() || {}; drawAmidaPreview(); });
