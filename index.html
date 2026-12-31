@@ -604,7 +604,7 @@
         <div class="log-ver">v1.0.0β</div>
         <p style="margin:4px 0 0;">
           カスタムマッチやTDMで気軽に使えるチーム決めツールを作ってみました！<br>
-          ランダム決め、フリーハンド横線あみだくじ（名前バッジ追跡アニメーション付き）、お絵かき待機ゾーン、画廊、ヘッダーへの落書き＆画像アップロード機能などをとりあえず盛り込んでいます。
+          ランダム決め、フリーハンド横線あみだくじ（曲線追跡＆可変速度アニメーション付き）、お絵かき待機ゾーン、画廊、ヘッダーへの落書き＆画像アップロード機能などをとりあえず盛り込んでいます。
         </p>
         <p class="status-note" style="margin-top:8px;">※ まだβ版なので、気づいたことや欲しい機能があれば「要望」ボタンから気軽に書いてください。</p>
       </div>
@@ -663,7 +663,7 @@
         <li>上半分をなぞると、描いている途中の軌跡と名前が全員にリアルタイム表示されます。</li>
         <li>指を離すと一番近い縦線へ自動で繋がります。<strong>参加枠（縦線）の数を変更するとフリーハンド線は自動でリセット</strong>されます。</li>
         <li>下半分は <code>???</code> で隠れており、開始時に自動でランダム生成されるため公平です。</li>
-        <li>開始すると、<strong>描かれた線の量に応じてアニメーション速度が自動で変わる（ゆっくりめ）</strong>演出で、名前バッジが線に沿ってゴールまで移動します。</li>
+        <li>開始すると、<strong>描かれた線の量に応じてアニメーション速度が自動で変わる（ゆっくりめ）</strong>演出で、名前バッジがフリーハンドの曲線に沿ってゴールまで移動します。</li>
       </ul>
       <h4>お絵かき・ヘッダー画像・画廊</h4>
       <ul>
@@ -1080,6 +1080,86 @@
       }
     };
 
+    // フリーハンド線から「渡るブリッジ情報」を抽出してルートを計算する共通関数
+    function buildAmidaPaths(slotCount, strokes, hiddenRungs, W, H) {
+      const stepX = slotCount > 1 ? (W - PAD_X * 2) / (slotCount - 1) : 0;
+      const maskTop = H * 0.52;
+      const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
+
+      const bridges = [];
+      if (strokes) {
+        Object.values(strokes).forEach(s => {
+          const pts = s.points;
+          if (!pts || pts.length < 2) return;
+          const sLane = getNearestLaneX(pts[0].x, slotCount, W);
+          const eLane = getNearestLaneX(pts[pts.length - 1].x, slotCount, W);
+          if (sLane.col === eLane.col) return;
+
+          const startPt = { x: sLane.x, y: pts[0].y };
+          const endPt = { x: eLane.x, y: pts[pts.length - 1].y };
+          const leftToRight = sLane.col < eLane.col;
+          const orderedPts = leftToRight
+            ? [startPt, ...pts, endPt]
+            : [endPt, ...[...pts].reverse(), startPt];
+
+          bridges.push({
+            leftCol: Math.min(sLane.col, eLane.col),
+            rightCol: Math.max(sLane.col, eLane.col),
+            y: Math.min(startPt.y, endPt.y),
+            pts: orderedPts
+          });
+        });
+      }
+      bridges.sort((a, b) => a.y - b.y);
+
+      const results = [];
+      for (let startCol = 0; startCol < slotCount; startCol++) {
+        let curCol = startCol;
+        let curY = PAD_TOP;
+        const pathPts = [{ x: PAD_X + curCol * stepX, y: PAD_TOP }];
+
+        // ① 上半分：フリーハンド線を順にたどる
+        for (const b of bridges) {
+          if (b.y < curY - 2) continue;
+          if (curCol === b.leftCol) {
+            pathPts.push({ x: PAD_X + curCol * stepX, y: b.pts[0].y });
+            pathPts.push(...b.pts);
+            curCol = b.rightCol;
+            curY = b.pts[b.pts.length - 1].y;
+          } else if (curCol === b.rightCol) {
+            const rev = [...b.pts].reverse();
+            pathPts.push({ x: PAD_X + curCol * stepX, y: rev[0].y });
+            pathPts.push(...rev);
+            curCol = b.leftCol;
+            curY = rev[rev.length - 1].y;
+          }
+        }
+
+        // 目隠しラインまで降りる
+        let x = PAD_X + curCol * stepX;
+        pathPts.push({ x, y: maskTop });
+
+        // ② 下半分：自動ランダム横線をたどる
+        for (let r = 0; r < hiddenRungs.length; r++) {
+          const nextY = maskTop + (r + 1) * stepY;
+          pathPts.push({ x, y: nextY });
+          if (hiddenRungs[r].includes(curCol)) {
+            curCol++;
+            x = PAD_X + curCol * stepX;
+            pathPts.push({ x, y: nextY });
+          } else if (hiddenRungs[r].includes(curCol - 1)) {
+            curCol--;
+            x = PAD_X + curCol * stepX;
+            pathPts.push({ x, y: nextY });
+          }
+        }
+
+        pathPts.push({ x, y: H - PAD_BOT });
+        results.push({ startCol, endCol: curCol, pts: pathPts });
+      }
+      return results;
+    }
+
     // ===== お絵かき待機ゾーン（通常＆拡大＋名前軌跡） =====
     const doodleCanvas = document.getElementById("doodleCanvas");
     const doodleExpandCanvas = document.getElementById("doodleExpandCanvas");
@@ -1353,7 +1433,7 @@
       } catch (e) { reportError("startRandomShuffle", e); }
     };
 
-    // あみだ開始（描かれた線の量に応じてアニメーション時間を可変）
+    // あみだ開始（上半分フリーハンド線＋下半分ランダム横線を両方たどる）
     window.startAmida = async () => {
       try {
         const slotCount = roomData.amidaSlotCount || 4;
@@ -1380,9 +1460,9 @@
           [goals[i], goals[j]] = [goals[j], goals[i]];
         }
 
-        // 基本 4.5秒 ＋ 線1本につき 0.35秒（最大 12秒）
+        // 基本 4.5秒 ＋ 線1本につき 0.45秒（最大 12秒）
         const strokeCount = Object.keys(amidaStrokes || {}).length;
-        const animDuration = Math.min(12000, 4500 + strokeCount * 350);
+        const animDuration = Math.min(12000, 4500 + strokeCount * 450);
 
         await updateDoc(roomRef, {
           status: "amida_run",
@@ -1397,15 +1477,14 @@
           teams: null
         });
 
+        // フリーハンド線込みで最終ゴールを計算
+        const computed = buildAmidaPaths(slotCount, amidaStrokes, hiddenRungs, amidaCanvas.width, amidaCanvas.height);
         const teamsObj = {};
         for (let i = 0; i < teamCount; i++) teamsObj[`TEAM ${i + 1}`] = [];
         participants.forEach(p => {
-          let col = p.idx;
-          for (let r = 0; r < hiddenRungs.length; r++) {
-            if (hiddenRungs[r].includes(col)) col++;
-            else if (hiddenRungs[r].includes(col - 1)) col--;
-          }
-          teamsObj[goals[col]].push(p.name);
+          const route = computed.find(r => r.startCol === p.idx);
+          const endCol = route ? route.endCol : p.idx;
+          teamsObj[goals[endCol]].push(p.name);
         });
 
         setTimeout(async () => {
@@ -1415,7 +1494,7 @@
       } catch (e) { reportError("startAmida", e); }
     };
 
-    // あみだ結果アニメーション（名前バッジが線に沿って移動）
+    // あみだ結果アニメーション（フリーハンド曲線＋ランダム横線を名前バッジがたどる）
     function drawFinalAmida(data) {
       try {
         if (amidaAnimFrame) {
@@ -1430,25 +1509,14 @@
         const maskTop = H * 0.52;
         const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
 
+        const computed = buildAmidaPaths(slotCount, strokes, hiddenRungs, W, H);
         const paths = [];
         let pIdx = 0;
         for (let c = 0; c < slotCount; c++) {
           if (!slots[c]) continue;
           const color = TEAM_COLORS[pIdx % TEAM_COLORS.length];
-          const pts = [];
-          let curCol = c, x = PAD_X + curCol * stepX;
-          pts.push({ x, y: PAD_TOP });
-          pts.push({ x, y: maskTop });
-          for (let r = 0; r < hiddenRungs.length; r++) {
-            const nextY = maskTop + (r + 1) * stepY;
-            pts.push({ x, y: nextY });
-            if (hiddenRungs[r].includes(curCol)) {
-              curCol++; x = PAD_X + curCol * stepX; pts.push({ x, y: nextY });
-            } else if (hiddenRungs[r].includes(curCol - 1)) {
-              curCol--; x = PAD_X + curCol * stepX; pts.push({ x, y: nextY });
-            }
-          }
-          pts.push({ x, y: H - PAD_BOT });
+          const route = computed.find(r => r.startCol === c);
+          const pts = route ? route.pts : [{ x: PAD_X + c * stepX, y: PAD_TOP }, { x: PAD_X + c * stepX, y: H - PAD_BOT }];
 
           const cumDist = [0];
           let totalDist = 0;
