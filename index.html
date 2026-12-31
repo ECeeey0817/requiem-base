@@ -604,7 +604,7 @@
         <div class="log-ver">v1.0.0β</div>
         <p style="margin:4px 0 0;">
           カスタムマッチやTDMで気軽に使えるチーム決めツールを作ってみました！<br>
-          ランダム決め、フリーハンド横線あみだくじ、お絵かき待機ゾーン、画廊、ヘッダーへの落書き＆画像アップロード機能などをとりあえず盛り込んでいます。
+          ランダム決め、フリーハンド横線あみだくじ（名前バッジ追跡アニメーション付き）、お絵かき待機ゾーン、画廊、ヘッダーへの落書き＆画像アップロード機能などをとりあえず盛り込んでいます。
         </p>
         <p class="status-note" style="margin-top:8px;">※ まだβ版なので、気づいたことや欲しい機能があれば「要望」ボタンから気軽に書いてください。</p>
       </div>
@@ -663,6 +663,7 @@
         <li>上半分をなぞると、描いている途中の軌跡と名前が全員にリアルタイム表示されます。</li>
         <li>指を離すと一番近い縦線へ自動で繋がります。<strong>参加枠（縦線）の数を変更するとフリーハンド線は自動でリセット</strong>されます。</li>
         <li>下半分は <code>???</code> で隠れており、開始時に自動でランダム生成されるため公平です。</li>
+        <li>開始すると、<strong>描かれた線の量に応じてアニメーション速度が自動で変わる（ゆっくりめ）</strong>演出で、名前バッジが線に沿ってゴールまで移動します。</li>
       </ul>
       <h4>お絵かき・ヘッダー画像・画廊</h4>
       <ul>
@@ -735,6 +736,7 @@
     let doodleStrokes = {};
     let doodleLive = {};
     let shuffleTimer = null;
+    let amidaAnimFrame = null;
     let pendingHeaderUploadSide = "left";
 
     let brushColor = "#ffffff";
@@ -1011,6 +1013,7 @@
     function drawAmidaPreview() {
       if ((roomData.mode || "random") !== "amida") return;
       if (roomData.status === "amida_run" || roomData.status === "done") return;
+      if (amidaAnimFrame) { cancelAnimationFrame(amidaAnimFrame); amidaAnimFrame = null; }
       const ctx = amidaCanvas.getContext("2d");
       const W = amidaCanvas.width, H = amidaCanvas.height;
       const slotCount = roomData.amidaSlotCount || 4;
@@ -1350,7 +1353,7 @@
       } catch (e) { reportError("startRandomShuffle", e); }
     };
 
-    // あみだ開始（JSON文字列化でFirestoreエラー回避）
+    // あみだ開始（描かれた線の量に応じてアニメーション時間を可変）
     window.startAmida = async () => {
       try {
         const slotCount = roomData.amidaSlotCount || 4;
@@ -1377,6 +1380,10 @@
           [goals[i], goals[j]] = [goals[j], goals[i]];
         }
 
+        // 基本 4.5秒 ＋ 線1本につき 0.35秒（最大 12秒）
+        const strokeCount = Object.keys(amidaStrokes || {}).length;
+        const animDuration = Math.min(12000, 4500 + strokeCount * 350);
+
         await updateDoc(roomRef, {
           status: "amida_run",
           amidaData: {
@@ -1384,7 +1391,8 @@
             hiddenRungsJson: JSON.stringify(hiddenRungs),
             goals,
             slots: amidaSlots,
-            strokes: amidaStrokes
+            strokes: amidaStrokes,
+            animDuration
           },
           teams: null
         });
@@ -1403,12 +1411,17 @@
         setTimeout(async () => {
           try { await updateDoc(roomRef, { status: "done", teams: teamsObj }); }
           catch (e) { reportError("startAmida.finish", e); }
-        }, 2200);
+        }, animDuration + 600);
       } catch (e) { reportError("startAmida", e); }
     };
 
+    // あみだ結果アニメーション（名前バッジが線に沿って移動）
     function drawFinalAmida(data) {
       try {
+        if (amidaAnimFrame) {
+          cancelAnimationFrame(amidaAnimFrame);
+          amidaAnimFrame = null;
+        }
         const ctx = amidaCanvas.getContext("2d");
         const W = amidaCanvas.width, H = amidaCanvas.height;
         const { slotCount, hiddenRungsJson, goals, slots, strokes } = data;
@@ -1417,40 +1430,106 @@
         const maskTop = H * 0.52;
         const stepY = (H - PAD_BOT - maskTop) / (hiddenRungs.length + 1);
 
-        ctx.clearRect(0, 0, W, H);
-        ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
-        for (let c = 0; c < slotCount; c++) {
-          const x = PAD_X + c * stepX;
-          ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
-          ctx.fillStyle = slots[c] ? "#fff" : "#555";
-          ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
-          ctx.fillStyle = "#f2a900";
-          ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
-        }
-        if (strokes) Object.values(strokes).forEach(s => drawPolyline(ctx, s.points, "rgba(242,169,0,0.45)", 2));
-        ctx.strokeStyle = "#607d8b"; ctx.lineWidth = 2;
-        for (let r = 0; r < hiddenRungs.length; r++) {
-          const y = maskTop + (r + 1) * stepY;
-          hiddenRungs[r].forEach(c => {
-            ctx.beginPath(); ctx.moveTo(PAD_X + c * stepX, y); ctx.lineTo(PAD_X + (c + 1) * stepX, y); ctx.stroke();
-          });
-        }
+        const paths = [];
         let pIdx = 0;
         for (let c = 0; c < slotCount; c++) {
           if (!slots[c]) continue;
-          ctx.strokeStyle = TEAM_COLORS[pIdx % TEAM_COLORS.length]; ctx.lineWidth = 3;
-          ctx.beginPath();
+          const color = TEAM_COLORS[pIdx % TEAM_COLORS.length];
+          const pts = [];
           let curCol = c, x = PAD_X + curCol * stepX;
-          ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, maskTop);
+          pts.push({ x, y: PAD_TOP });
+          pts.push({ x, y: maskTop });
           for (let r = 0; r < hiddenRungs.length; r++) {
             const nextY = maskTop + (r + 1) * stepY;
-            ctx.lineTo(x, nextY);
-            if (hiddenRungs[r].includes(curCol)) { curCol++; x = PAD_X + curCol * stepX; ctx.lineTo(x, nextY); }
-            else if (hiddenRungs[r].includes(curCol - 1)) { curCol--; x = PAD_X + curCol * stepX; ctx.lineTo(x, nextY); }
+            pts.push({ x, y: nextY });
+            if (hiddenRungs[r].includes(curCol)) {
+              curCol++; x = PAD_X + curCol * stepX; pts.push({ x, y: nextY });
+            } else if (hiddenRungs[r].includes(curCol - 1)) {
+              curCol--; x = PAD_X + curCol * stepX; pts.push({ x, y: nextY });
+            }
           }
-          ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
+          pts.push({ x, y: H - PAD_BOT });
+
+          const cumDist = [0];
+          let totalDist = 0;
+          for (let i = 1; i < pts.length; i++) {
+            totalDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+            cumDist.push(totalDist);
+          }
+          paths.push({ name: slots[c].name.slice(0, 6), color, pts, cumDist, totalDist });
           pIdx++;
+        }
+
+        function drawFrame(progress) {
+          ctx.clearRect(0, 0, W, H);
+          ctx.strokeStyle = "#455a64"; ctx.lineWidth = 2;
+          for (let c = 0; c < slotCount; c++) {
+            const x = PAD_X + c * stepX;
+            ctx.beginPath(); ctx.moveTo(x, PAD_TOP); ctx.lineTo(x, H - PAD_BOT); ctx.stroke();
+            ctx.fillStyle = slots[c] ? "#fff" : "#555";
+            ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(slots[c] ? slots[c].name.slice(0, 5) : `#${c + 1}`, x, PAD_TOP - 10);
+            ctx.fillStyle = "#f2a900";
+            ctx.fillText(goals[c].replace("TEAM ", "T"), x, H - 12);
+          }
+          if (strokes) Object.values(strokes).forEach(s => drawPolyline(ctx, s.points, "rgba(242,169,0,0.4)", 2));
+          ctx.strokeStyle = "#607d8b"; ctx.lineWidth = 2;
+          for (let r = 0; r < hiddenRungs.length; r++) {
+            const y = maskTop + (r + 1) * stepY;
+            hiddenRungs[r].forEach(c => {
+              ctx.beginPath(); ctx.moveTo(PAD_X + c * stepX, y); ctx.lineTo(PAD_X + (c + 1) * stepX, y); ctx.stroke();
+            });
+          }
+
+          paths.forEach(p => {
+            const targetDist = p.totalDist * progress;
+            ctx.strokeStyle = p.color; ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(p.pts[0].x, p.pts[0].y);
+            let headX = p.pts[0].x, headY = p.pts[0].y;
+            for (let i = 1; i < p.pts.length; i++) {
+              if (p.cumDist[i] <= targetDist) {
+                ctx.lineTo(p.pts[i].x, p.pts[i].y);
+                headX = p.pts[i].x; headY = p.pts[i].y;
+              } else {
+                const segDist = p.cumDist[i] - p.cumDist[i - 1];
+                const ratio = segDist > 0 ? (targetDist - p.cumDist[i - 1]) / segDist : 0;
+                headX = p.pts[i - 1].x + (p.pts[i].x - p.pts[i - 1].x) * ratio;
+                headY = p.pts[i - 1].y + (p.pts[i].y - p.pts[i - 1].y) * ratio;
+                ctx.lineTo(headX, headY);
+                break;
+              }
+            }
+            ctx.stroke();
+
+            ctx.save();
+            ctx.font = "bold 10px sans-serif";
+            const tw = ctx.measureText(p.name).width;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(headX - tw / 2 - 4, headY - 8, tw + 8, 16);
+            ctx.fillStyle = "#000";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(p.name, headX, headY);
+            ctx.restore();
+          });
+        }
+
+        if (roomData.status === "amida_run") {
+          const duration = data.animDuration || 4500;
+          const startTime = performance.now();
+          function step(now) {
+            const progress = Math.min(1, (now - startTime) / duration);
+            drawFrame(progress);
+            if (progress < 1 && roomData.status === "amida_run") {
+              amidaAnimFrame = requestAnimationFrame(step);
+            } else {
+              amidaAnimFrame = null;
+            }
+          }
+          amidaAnimFrame = requestAnimationFrame(step);
+        } else {
+          drawFrame(1);
         }
       } catch (e) { reportError("drawFinalAmida", e); }
     }
