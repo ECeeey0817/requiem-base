@@ -15,7 +15,7 @@ import {
   PAD_X,
   PAD_TOP,
   PAD_BOT
-} from "./presets.js";
+} from "./presets.js?v=223b";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -47,7 +47,9 @@ function resizeLiveBgCanvas() {
 window.addEventListener("resize", resizeLiveBgCanvas);
 setTimeout(resizeLiveBgCanvas, 0);
 
+let allowSplashDismiss = false;
 window.dismissBootSplash = () => {
+  if (!allowSplashDismiss) return;
   if (!bootSplash.classList.contains("fade-out")) {
     bootSplash.classList.add("fade-out");
     setTimeout(() => { bootSplash.style.display = "none"; }, 500);
@@ -209,6 +211,7 @@ window.enterBase = () => {
     sendDanmaku(`💬 ${myName}が参加しました`, "#a5d6a7", "custom");
   }
 
+  allowSplashDismiss = true;
   window.dismissBootSplash();
 };
 
