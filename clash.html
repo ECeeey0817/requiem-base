@@ -38,7 +38,6 @@
     header {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; gap: 8px;
-      flex-wrap: wrap;
     }
     .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }
     .brand span { color: var(--pubg-yellow); }
@@ -47,7 +46,6 @@
       padding: 6px 11px; font-size: 11px; font-weight: 800; border-radius: 3px; cursor: pointer;
       text-decoration: none; white-space: nowrap;
     }
-    .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
 
     #danmakuLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200; }
     .danmaku-item {
@@ -111,30 +109,44 @@
       cursor: pointer; transition: opacity 0.15s; touch-action: manipulation;
     }
     button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
-    .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
     .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
 
     .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
     .num-btn {
-      padding: 16px 0; font-size: 20px; font-weight: 900; border-radius: 6px;
+      padding: 15px 0; font-size: 20px; font-weight: 900; border-radius: 6px;
       background: #0d0f10; border: 2px solid var(--border); color: #fff;
       transition: transform 0.1s ease, border-color 0.1s ease;
     }
     .num-btn.selected {
-      border-color: var(--pubg-yellow); background: rgba(242,169,0,0.2); color: var(--pubg-yellow);
+      border-color: var(--pubg-yellow); background: rgba(242,169,0,0.22); color: var(--pubg-yellow);
       transform: scale(1.05);
     }
+    .num-btn.used {
+      opacity: 0.22; text-decoration: line-through; cursor: not-allowed;
+      border-style: dashed;
+    }
+
+    .score-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; }
+    .score-box {
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px;
+      padding: 8px 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .score-box.top { border-color: var(--pubg-yellow); background: rgba(242,169,0,0.12); }
+    .score-box.champ { border-color: var(--online); background: rgba(76,175,80,0.2); }
+    .score-name { font-size: 13px; font-weight: 800; color: #fff; }
+    .score-val { font-size: 16px; font-weight: 900; color: var(--pubg-yellow); }
+    .score-box.champ .score-val { color: #a5d6a7; }
 
     .result-banner {
       padding: 12px; border-radius: 4px; text-align: center; font-size: 16px; font-weight: 900;
       margin-bottom: 12px; border: 2px solid var(--pubg-yellow); background: rgba(242,169,0,0.14); color: #fff;
     }
+    .result-banner.finished { border-color: var(--online); background: rgba(76,175,80,0.22); }
+
     .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 8px; }
-    .pick-card {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px;
-      padding: 10px; text-align: center;
-    }
+    .pick-card { background: #0d0f10; border: 1px solid var(--border); border-radius: 4px; padding: 10px; text-align: center; }
     .pick-card.winner { border-color: var(--online); background: rgba(76,175,80,0.2); }
     .pick-card.clash { border-color: var(--danger); background: rgba(217,83,79,0.15); opacity: 0.8; }
     .pick-name { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 4px; }
@@ -151,11 +163,7 @@
   <div class="container">
     <header>
       <h1 class="brand">ReQuiEm <span>数字かぶりNG</span></h1>
-      <div class="row" style="gap:6px;">
-        <button class="nav-btn" id="ttsToggleBtn" onclick="toggleTts()">読上: ON</button>
-        <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
-        <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
-      </div>
+      <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
     </header>
 
     <div id="nameCard" class="card hidden">
@@ -168,24 +176,33 @@
 
     <div class="card">
       <div class="card-title">
-        <span>01 / ルール（1〜10を選んで一斉オープン）</span>
-        <span id="stateBadge" style="color:var(--text-muted);">選択中</span>
+        <span>01 / スコアボード（15pt先取 or カード消化で終了）</span>
+        <span id="roundBadge" style="color:#fff;">R1 / 残10枚</span>
+      </div>
+      <div id="scoreGrid" class="score-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>02 / 共通プール（一度選ばれた数字は全員使用不可）</span>
+        <span id="stateBadge" style="color:var(--text-muted);">選択受付中</span>
       </div>
       <div class="status-note" style="margin-top:0; margin-bottom:10px;">
-        他の人と<strong>かぶった数字は無効</strong>！かぶらなかった人の中で<strong>一番大きい数字</strong>を出した人の勝ちです。
+        誰かが一度選んだ数字は次回以降<strong>全員選択不可</strong>。かぶらず最大を出した人がその数字分のポイントを獲得し、<strong>合計15pt以上</strong>または<strong>カードがなくなる</strong>と終了！
       </div>
 
       <div id="numGrid" class="num-grid"></div>
 
       <div class="row">
-        <button class="btn-primary" style="flex:1;" onclick="revealPicks()">一斉オープン！</button>
-        <button class="btn-danger" onclick="resetRound()">次のラウンド</button>
+        <button id="revealBtn" class="btn-primary" style="flex:1;" onclick="revealPicks()">一斉オープン！</button>
+        <button id="nextRoundBtn" class="btn-primary hidden" style="flex:1;" onclick="nextRound()">次のラウンドへ →</button>
+        <button class="btn-danger" onclick="resetGame()">ゲーム初期化</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>02 / みんなの選択</span>
+        <span>03 / このラウンドの選択</span>
         <span id="pickCount" style="color:#fff;">0人</span>
       </div>
       <div id="resultBanner" class="result-banner hidden"></div>
@@ -236,6 +253,7 @@
     const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
     const gameRef = ref(rtdb, `games/clash/${roomId}`);
 
+    const TARGET_SCORE = 15;
     const DEFAULT_GAYA_PRESETS = [
       { text: "10いくか…？", color: "#f2a900" },
       { text: "かぶるな！", color: "#ef5350" },
@@ -248,7 +266,6 @@
     if (!userId) { userId = Math.random().toString(36).slice(2, 10); localStorage.setItem("rqb_userId", userId); }
     let myName = localStorage.getItem("rqb_myName") || "";
     let gameState = null;
-    let danmakuEnabled = true;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
 
     // ===== 現在地（presence）送信 =====
@@ -268,50 +285,21 @@
     }
     startPresence();
 
-    // ===== フリーコメント読み上げ（Web Speech API） =====
-    let ttsEnabled = localStorage.getItem("rqb_ttsEnabled") !== "0";
-
-    function updateTtsUI() {
-      const btn = document.getElementById("ttsToggleBtn");
-      if (!btn) return;
-      btn.textContent = `読上: ${ttsEnabled ? "ON" : "OFF"}`;
-      btn.classList.toggle("off", !ttsEnabled);
-    }
-
-    window.toggleTts = () => {
-      ttsEnabled = !ttsEnabled;
-      localStorage.setItem("rqb_ttsEnabled", ttsEnabled ? "1" : "0");
-      updateTtsUI();
-      if (!ttsEnabled && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      } else if (ttsEnabled) {
-        speakText("読み上げオン");
-      }
-    };
-
+    // ===== フリーコメント読み上げ（常時ON） =====
     function speakText(rawText) {
-      if (!ttsEnabled || !("speechSynthesis" in window)) return;
-      const cleaned = String(rawText || "")
-        .replace(/^💬\s*/, "")
-        .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
-        .trim();
+      if (!("speechSynthesis" in window)) return;
+      const cleaned = String(rawText || "").replace(/^💬\s*/, "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
       if (!cleaned) return;
       const uttr = new SpeechSynthesisUtterance(cleaned);
-      uttr.lang = "ja-JP";
-      uttr.rate = 1.15;
-      uttr.pitch = 1.0;
+      uttr.lang = "ja-JP"; uttr.rate = 1.15; uttr.pitch = 1.0;
       window.speechSynthesis.speak(uttr);
     }
-
-    updateTtsUI();
 
     if (!myName) nameCard.classList.remove("hidden");
     window.registerName = () => {
       const n = nameInput.value.trim(); if (!n) return;
       myName = n; localStorage.setItem("rqb_myName", n);
-      nameCard.classList.add("hidden");
-      startPresence();
-      render();
+      nameCard.classList.add("hidden"); startPresence(); render();
     };
 
     function renderGayaPresets() {
@@ -329,12 +317,6 @@
       const c = gayaDock.classList.toggle("collapsed");
       gayaDockToggleBtn.textContent = c ? "開く" : "畳む";
     };
-    window.toggleDanmaku = () => {
-      danmakuEnabled = !danmakuEnabled;
-      danmakuToggleBtn.textContent = `コメ: ${danmakuEnabled ? "ON" : "OFF"}`;
-      danmakuToggleBtn.classList.toggle("off", !danmakuEnabled);
-      if (!danmakuEnabled) danmakuLayer.innerHTML = "";
-    };
     window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => {
       if (!text) return;
       const r = push(danmakuRef);
@@ -351,11 +333,9 @@
       if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
       const isCustom = v.kind === "custom";
       if (isCustom) speakText(v.text);
-      if (!danmakuEnabled) return;
       const el = document.createElement("div");
       el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
-      el.textContent = v.text;
-      el.style.color = v.color || "#ffffff";
+      el.textContent = v.text; el.style.color = v.color || "#ffffff";
       el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
       const dur = isCustom ? 6.8 : 4.8;
       el.style.animationDuration = dur + "s";
@@ -364,44 +344,120 @@
     });
 
     onValue(gameRef, (snap) => {
-      gameState = snap.val() || { status: "picking", picks: {} };
+      gameState = snap.val() || { round: 1, status: "picking", picks: {}, scores: {}, usedCards: [] };
       render();
     });
 
     window.pickNumber = async (num) => {
       if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
-      if (gameState && gameState.status === "revealed") return;
+      const st = gameState || { round: 1, status: "picking", picks: {}, usedCards: [] };
+      if (st.status !== "picking") return;
+      const usedCards = Array.isArray(st.usedCards) ? st.usedCards : [];
+      if (usedCards.includes(num)) return;
       await set(ref(rtdb, `games/clash/${roomId}/picks/${userId}`), { name: myName, num, at: Date.now() });
     };
+
     window.revealPicks = async () => {
-      const picks = (gameState && gameState.picks) || {};
-      if (Object.keys(picks).length < 2) { alert("2人以上選んでからオープンしてください。"); return; }
-      await set(ref(rtdb, `games/clash/${roomId}/status`), "revealed");
-    };
-    window.resetRound = async () => {
-      await set(gameRef, { status: "picking", picks: {} });
+      const st = JSON.parse(JSON.stringify(gameState || { round: 1, status: "picking", picks: {}, scores: {}, usedCards: [] }));
+      if (st.status !== "picking") return;
+      const entries = Object.entries(st.picks || {});
+      if (entries.length < 2) { alert("2人以上選んでからオープンしてください。"); return; }
+
+      st.scores = st.scores || {};
+      const usedSet = new Set(Array.isArray(st.usedCards) ? st.usedCards : []);
+
+      // このラウンドで誰かが選んだ数字は、次回以降「全員使用不可」にする
+      entries.forEach(([uid, v]) => {
+        usedSet.add(v.num);
+        if (!st.scores[uid]) st.scores[uid] = { name: v.name, total: 0 };
+        else st.scores[uid].name = v.name;
+      });
+      st.usedCards = [...usedSet].sort((a, b) => a - b);
+
+      // 勝敗計算（かぶりNG・最大値）
+      const counts = {};
+      entries.forEach(([, v]) => { counts[v.num] = (counts[v.num] || 0) + 1; });
+      const uniqueNums = entries.map(([, v]) => v.num).filter(n => counts[n] === 1);
+      const maxUnique = uniqueNums.length ? Math.max(...uniqueNums) : null;
+      const winnerEntry = maxUnique !== null ? entries.find(([, v]) => v.num === maxUnique) : null;
+      if (winnerEntry) {
+        const [wUid] = winnerEntry;
+        st.scores[wUid].total = (st.scores[wUid].total || 0) + maxUnique;
+      }
+
+      // 終了判定：合計15pt以上 or 残りカード0枚
+      const hasReachedTarget = Object.values(st.scores).some(s => (s.total || 0) >= TARGET_SCORE);
+      const noCardsLeft = st.usedCards.length >= 10;
+
+      st.lastWinnerUid = winnerEntry ? winnerEntry[0] : null;
+      st.lastWinnerNum = maxUnique;
+      st.status = (hasReachedTarget || noCardsLeft) ? "finished" : "revealed";
+      await set(gameRef, st);
+
+      if (st.status === "finished") {
+        const sorted = Object.values(st.scores).sort((a, b) => (b.total || 0) - (a.total || 0));
+        if (sorted[0]) sendDanmaku(`🏆 最終優勝：${sorted[0].name}（${sorted[0].total}pt）！`, "#4caf50", "custom");
+      }
     };
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
-    }
+    window.nextRound = async () => {
+      const st = JSON.parse(JSON.stringify(gameState || {}));
+      if (st.status !== "revealed") return;
+      st.round = (st.round || 1) + 1;
+      st.status = "picking";
+      st.picks = {};
+      st.lastWinnerUid = null;
+      st.lastWinnerNum = null;
+      await set(gameRef, st);
+    };
+
+    window.resetGame = async () => {
+      if (!confirm("スコアと使用済みカードをすべてリセットしますか？")) return;
+      await set(gameRef, { round: 1, status: "picking", picks: {}, scores: {}, usedCards: [] });
+    };
+
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
 
     function render() {
-      const st = gameState || { status: "picking", picks: {} };
+      const st = gameState || { round: 1, status: "picking", picks: {}, scores: {}, usedCards: [] };
+      const round = st.round || 1;
       const picks = st.picks || {};
       const entries = Object.entries(picks);
       const myPick = picks[userId] ? picks[userId].num : null;
+      const usedCards = Array.isArray(st.usedCards) ? st.usedCards : [];
+      const remainCount = Math.max(0, 10 - usedCards.length);
 
-      stateBadge.textContent = st.status === "revealed" ? "オープン済み" : "選択受付中";
+      roundBadge.textContent = st.status === "finished" ? "ゲーム終了" : `R${round} / 残${remainCount}枚`;
+      stateBadge.textContent = st.status === "finished" ? "最終結果" : (st.status === "revealed" ? "オープン済み" : "選択受付中");
       pickCount.textContent = `${entries.length}人`;
 
+      revealBtn.classList.toggle("hidden", st.status !== "picking");
+      nextRoundBtn.classList.toggle("hidden", st.status !== "revealed");
+
+      // スコアボード
+      const scoreEntries = Object.values(st.scores || {}).sort((a, b) => (b.total || 0) - (a.total || 0));
+      const topScore = scoreEntries.length ? (scoreEntries[0].total || 0) : 0;
+      scoreGrid.innerHTML = scoreEntries.length ? scoreEntries.map(s => {
+        const val = s.total || 0;
+        const isChamp = st.status === "finished" && val === topScore && topScore > 0;
+        const isTop = !isChamp && val === topScore && topScore > 0;
+        return `<div class="score-box ${isChamp ? "champ" : (isTop ? "top" : "")}">
+          <span class="score-name">${escapeHtml(s.name)}</span>
+          <span class="score-val">${val}pt</span>
+        </div>`;
+      }).join("") : `<span class="status-note" style="margin:0;">まだスコアはありません。</span>`;
+
+      // 共通プール（1〜10）
       numGrid.innerHTML = Array.from({ length: 10 }).map((_, i) => {
         const n = i + 1;
-        return `<button type="button" class="num-btn ${myPick === n ? "selected" : ""}" onclick="pickNumber(${n})">${n}</button>`;
+        const isUsed = usedCards.includes(n);
+        const isSel = myPick === n && st.status === "picking";
+        return `<button type="button" class="num-btn ${isUsed ? "used" : ""} ${isSel ? "selected" : ""}" ${isUsed || st.status !== "picking" ? "disabled" : `onclick="pickNumber(${n})"`}>${n}</button>`;
       }).join("");
 
-      if (st.status === "revealed" && entries.length >= 2) {
+      // 結果表示
+      if ((st.status === "revealed" || st.status === "finished") && entries.length >= 2) {
         const counts = {};
         entries.forEach(([, v]) => { counts[v.num] = (counts[v.num] || 0) + 1; });
         const uniqueNums = entries.map(([, v]) => v.num).filter(n => counts[n] === 1);
@@ -409,9 +465,18 @@
         const winnerEntry = maxUnique !== null ? entries.find(([, v]) => v.num === maxUnique) : null;
 
         resultBanner.classList.remove("hidden");
-        resultBanner.textContent = winnerEntry
-          ? `🏆 勝者：${winnerEntry[1].name}（数字 ${maxUnique}）！`
-          : `💀 全員かぶり！勝者なし！`;
+        resultBanner.className = `result-banner ${st.status === "finished" ? "finished" : ""}`;
+        if (st.status === "finished") {
+          const champ = scoreEntries[0];
+          const reason = (champ && (champ.total || 0) >= TARGET_SCORE) ? "15pt到達！" : "全カード消化！";
+          resultBanner.textContent = champ
+            ? `🏆 ${reason} 優勝：${champ.name}（合計 ${champ.total || 0}pt）`
+            : `ゲーム終了！`;
+        } else {
+          resultBanner.textContent = winnerEntry
+            ? `R${round} 勝者：${winnerEntry[1].name}（+${maxUnique}pt）`
+            : `💀 R${round} 全員かぶり！得点なし`;
+        }
 
         pickGrid.innerHTML = entries
           .sort((a, b) => b[1].num - a[1].num)
@@ -419,22 +484,14 @@
             const isClash = counts[v.num] > 1;
             const isWin = maxUnique !== null && v.num === maxUnique;
             const cls = isWin ? "winner" : (isClash ? "clash" : "");
-            const tag = isWin ? "🏆 勝利" : (isClash ? "× かぶり" : "");
-            return `<div class="pick-card ${cls}">
-              <div class="pick-name">${escapeHtml(v.name)}</div>
-              <div class="pick-num">${v.num}</div>
-              <div class="pick-tag">${tag}</div>
-            </div>`;
+            const tag = isWin ? `🏆 +${v.num}pt` : (isClash ? "× かぶり" : "");
+            return `<div class="pick-card ${cls}"><div class="pick-name">${escapeHtml(v.name)}</div><div class="pick-num">${v.num}</div><div class="pick-tag">${tag}</div></div>`;
           }).join("");
       } else {
         resultBanner.classList.add("hidden");
         pickGrid.innerHTML = entries.length ? entries.map(([uid, v]) => {
           const isMe = uid === userId;
-          return `<div class="pick-card">
-            <div class="pick-name">${escapeHtml(v.name)}${isMe ? " (自分)" : ""}</div>
-            <div class="pick-num">${isMe ? v.num : "?"}</div>
-            <div class="pick-tag" style="color:var(--online);">ロック済</div>
-          </div>`;
+          return `<div class="pick-card"><div class="pick-name">${escapeHtml(v.name)}${isMe ? " (自分)" : ""}</div><div class="pick-num">${isMe ? v.num : "?"}</div><div class="pick-tag" style="color:var(--online);">ロック済</div></div>`;
         }).join("") : `<span class="status-note" style="margin:0;">まだ誰も選んでいません。</span>`;
       }
     }
