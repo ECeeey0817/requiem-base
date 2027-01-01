@@ -244,6 +244,7 @@
     <header>
       <h1 class="brand">ReQuiEm <span>UNO</span></h1>
       <div class="row" style="gap:6px;">
+        <button class="nav-btn" id="ttsToggleBtn" onclick="toggleTts()">読上: ON</button>
         <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
         <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
       </div>
@@ -388,6 +389,43 @@
     let danmakuEnabled = true;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
 
+    // ===== フリーコメント読み上げ（Web Speech API） =====
+    let ttsEnabled = localStorage.getItem("rqb_ttsEnabled") !== "0";
+
+    function updateTtsUI() {
+      const btn = document.getElementById("ttsToggleBtn");
+      if (!btn) return;
+      btn.textContent = `読上: ${ttsEnabled ? "ON" : "OFF"}`;
+      btn.classList.toggle("off", !ttsEnabled);
+    }
+
+    window.toggleTts = () => {
+      ttsEnabled = !ttsEnabled;
+      localStorage.setItem("rqb_ttsEnabled", ttsEnabled ? "1" : "0");
+      updateTtsUI();
+      if (!ttsEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      } else if (ttsEnabled) {
+        speakText("読み上げオン");
+      }
+    };
+
+    function speakText(rawText) {
+      if (!ttsEnabled || !("speechSynthesis" in window)) return;
+      const cleaned = String(rawText || "")
+        .replace(/^💬\s*/, "")
+        .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
+        .trim();
+      if (!cleaned) return;
+      const uttr = new SpeechSynthesisUtterance(cleaned);
+      uttr.lang = "ja-JP";
+      uttr.rate = 1.15;
+      uttr.pitch = 1.0;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    updateTtsUI();
+
     if (!myName) nameCard.classList.remove("hidden");
     window.registerName = () => {
       const n = nameInput.value.trim();
@@ -434,10 +472,11 @@
       sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom");
     };
     onChildAdded(danmakuRef, (snap) => {
-      if (!danmakuEnabled) return;
       const v = snap.val();
       if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
       const isCustom = v.kind === "custom";
+      if (isCustom) speakText(v.text);
+      if (!danmakuEnabled) return;
       const el = document.createElement("div");
       el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
       el.textContent = v.text;
