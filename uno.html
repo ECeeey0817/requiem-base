@@ -134,6 +134,10 @@
       font-size: 15px; font-weight: 900; margin-bottom: 12px;
     }
     .turn-banner.winner { border-color: var(--online); background: rgba(76,175,80,0.22); }
+    .turn-banner.stacking {
+      border-color: var(--uno-red); background: rgba(229,57,53,0.22);
+      box-shadow: 0 0 16px rgba(229,57,53,0.45);
+    }
 
     .table-center { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 0; }
     .color-pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 900; color: #fff; margin-left: 6px; }
@@ -154,15 +158,16 @@
     .uno-card.g { background: var(--uno-green); }
     .uno-card.b { background: var(--uno-blue); }
     .uno-card.w { background: linear-gradient(135deg, #212121 0%, #424242 100%); color: #fff; }
-    .uno-card.back { background: #1a1a1a; border-color: #f2a900; color: var(--uno-red); font-size: 18px; letter-spacing: 1px; }
+    .uno-card.back { background: #1a1a1a; border-color: #f2a900; color: var(--uno-red); font-size: 16px; letter-spacing: 0.5px; text-align: center; }
+    .uno-card.back.danger { border-color: var(--uno-red); background: #2b1414; color: #ff8a80; box-shadow: 0 0 14px rgba(229,57,53,0.55); }
     .uno-card.playable { box-shadow: 0 0 0 2px var(--pubg-yellow), 0 8px 20px rgba(242,169,0,0.45); }
     .uno-card.dim { opacity: 0.45; cursor: not-allowed; }
     .uno-card.playable:hover, .uno-card.playable:active { transform: translateY(-8px) scale(1.05); }
 
     .uno-oval { position: absolute; width: 54px; height: 74px; border-radius: 50%; transform: rotate(22deg); background: rgba(255,255,255,0.22); pointer-events: none; }
-    .uno-center { position: relative; z-index: 1; font-size: 26px; line-height: 1; text-shadow: 1px 1px 0 rgba(0,0,0,0.35); }
+    .uno-center { position: relative; z-index: 1; font-size: 26px; line-height: 1.1; text-shadow: 1px 1px 0 rgba(0,0,0,0.35); }
     .uno-card.y .uno-center { text-shadow: none; }
-    .uno-center.small { font-size: 17px; }
+    .uno-center.small { font-size: 14px; }
     .uno-corner { position: absolute; font-size: 11px; font-weight: 900; line-height: 1; z-index: 1; }
     .uno-corner.tl { top: 4px; left: 5px; }
     .uno-corner.br { bottom: 4px; right: 5px; transform: rotate(180deg); }
@@ -216,7 +221,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>01 / Table Players（参加者）</span>
+        <span>01 / Table Players（重ね出しあり）</span>
         <span id="stateBadge" style="color:var(--text-muted);">待機中</span>
       </div>
       <div id="playerGrid" class="player-grid"></div>
@@ -226,6 +231,7 @@
         <button id="startBtn" class="btn-primary hidden" style="flex:1;" onclick="startGame()">ゲーム開始</button>
         <button id="resetBtn" class="btn-danger" onclick="resetGame()">リセット</button>
       </div>
+      <div class="status-note">※ +2 に +2/+4、+4 に +4 を重ねて次の人へ回せます。</div>
     </div>
 
     <div id="gameBoard" class="hidden">
@@ -238,7 +244,7 @@
         </div>
         <div class="table-center">
           <div style="text-align:center;">
-            <div id="deckCard" class="uno-card back" onclick="drawFromDeck()"><span class="uno-center small">引く</span></div>
+            <div id="deckCard" class="uno-card back" onclick="drawFromDeck()"><span class="uno-center small" id="deckActionLabel">引く</span></div>
             <div id="deckCount" class="status-note" style="margin-top:4px;">山札 -- 枚</div>
           </div>
           <div style="text-align:center;">
@@ -257,7 +263,7 @@
           </div>
         </div>
         <div id="myCards" class="cards-area"></div>
-        <div class="status-note" style="text-align:center;">※ 黄色く光っているカードを出せます。出せるカードがない場合は「引く」をタップ。</div>
+        <div class="status-note" style="text-align:center;">※ 黄色く光っているカードを出せます。重ねられないときは山札を押してまとめて引きます。</div>
       </div>
     </div>
 
@@ -359,15 +365,10 @@
     // ===== フリーコメント読み上げ（常時ON） =====
     function speakText(rawText) {
       if (!("speechSynthesis" in window)) return;
-      const cleaned = String(rawText || "")
-        .replace(/^💬\s*/, "")
-        .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
-        .trim();
+      const cleaned = String(rawText || "").replace(/^💬\s*/, "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
       if (!cleaned) return;
       const uttr = new SpeechSynthesisUtterance(cleaned);
-      uttr.lang = "ja-JP";
-      uttr.rate = 1.15;
-      uttr.pitch = 1.0;
+      uttr.lang = "ja-JP"; uttr.rate = 1.15; uttr.pitch = 1.0;
       window.speechSynthesis.speak(uttr);
     }
 
@@ -411,8 +412,7 @@
       if (isCustom) speakText(v.text);
       const el = document.createElement("div");
       el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
-      el.textContent = v.text;
-      el.style.color = v.color || "#ffffff";
+      el.textContent = v.text; el.style.color = v.color || "#ffffff";
       el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
       const dur = isCustom ? 6.8 : 4.8;
       el.style.animationDuration = dur + "s";
@@ -436,10 +436,18 @@
       return shuffleArr(deck);
     }
     function cardLabel(v) { return v === "SKIP" ? "⊘" : (v === "REV" ? "⇄" : (v === "WILD" ? "W" : v)); }
-    function isPlayable(card, topCard, currentColor) {
+
+    // 重ね出し対応の出せるカード判定
+    function isPlayable(card, topCard, currentColor, pendingDraw) {
       if (!card || !topCard) return false;
+      if (pendingDraw > 0) {
+        if (topCard.v === "+4") return card.v === "+4";
+        if (topCard.v === "+2") return card.v === "+2" || card.v === "+4";
+        return false;
+      }
       return card.c === "w" || card.c === currentColor || card.v === topCard.v;
     }
+
     function renderUnoCardHtml(card, opts = {}) {
       const lbl = cardLabel(card.v);
       const small = card.v === "+2" || card.v === "+4" || card.v === "WILD" ? "small" : "";
@@ -476,7 +484,7 @@
       const [topCard] = deck.splice(firstIdx, 1);
       await set(gameRef, {
         status: "playing", players: playersMap, order, hands, deck, discard: [topCard],
-        topCard, currentColor: topCard.c, dir: 1, turnUid: order[0], winnerUid: null,
+        topCard, currentColor: topCard.c, dir: 1, pendingDraw: 0, turnUid: order[0], winnerUid: null,
         logs: [`ゲームスタート！最初のカード：${COLOR_NAMES[topCard.c]}の${topCard.v}`]
       });
     };
@@ -495,7 +503,7 @@
     window.playCard = (idx) => {
       const st = gameState; if (!st || st.status !== "playing" || st.turnUid !== userId) return;
       const card = ((st.hands && st.hands[userId]) || [])[idx];
-      if (!card || !isPlayable(card, st.topCard, st.currentColor)) return;
+      if (!card || !isPlayable(card, st.topCard, st.currentColor, st.pendingDraw || 0)) return;
       if (card.c === "w") { pendingWildIdx = idx; colorModal.classList.remove("hidden"); return; }
       executePlayCard(idx, card.c);
     };
@@ -516,23 +524,27 @@
       if (card.c === "w") msg += `（色：${COLOR_NAMES[chosenColor]}）`;
 
       if (myHand.length === 0) {
-        st.status = "finished"; st.winnerUid = userId; st.turnUid = null;
+        st.status = "finished"; st.winnerUid = userId; st.turnUid = null; st.pendingDraw = 0;
         st.logs.unshift(`🎉 ${mName} が上がり！優勝！`);
         sendDanmaku(`🎉 ${mName} がUNO勝利！`, "#f2a900", "custom");
         await set(gameRef, st); return;
       }
 
       let step = 1;
-      if (card.v === "REV") { st.dir = (st.dir || 1) * -1; if (n === 2) step = 2; }
-      else if (card.v === "SKIP") step = 2;
-      else if (card.v === "+2") {
-        const nextUid = order[(curPos + st.dir + n) % n]; drawN(st, nextUid, 2);
-        msg += ` → ${st.players[nextUid]?.name || "相手"} が2枚引く！`; step = 2;
+      if (card.v === "REV") {
+        st.dir = (st.dir || 1) * -1;
+        if (n === 2) step = 2;
+      } else if (card.v === "SKIP") {
+        step = 2;
+      } else if (card.v === "+2") {
+        st.pendingDraw = (st.pendingDraw || 0) + 2;
+        msg += ` → 現在 +${st.pendingDraw} 枚累積中！`;
       } else if (card.v === "+4") {
-        const nextUid = order[(curPos + st.dir + n) % n]; drawN(st, nextUid, 4);
-        msg += ` → ${st.players[nextUid]?.name || "相手"} が4枚引く！`; step = 2;
+        st.pendingDraw = (st.pendingDraw || 0) + 4;
+        msg += ` → 現在 +${st.pendingDraw} 枚累積中！`;
       }
-      st.turnUid = order[(curPos + st.dir * step + n * 4) % n];
+
+      st.turnUid = order[(curPos + (st.dir || 1) * step + n * 4) % n];
       st.logs.unshift(msg); st.logs = st.logs.slice(0, 20);
       await set(gameRef, st);
     }
@@ -540,10 +552,16 @@
     window.drawFromDeck = async () => {
       const st = JSON.parse(JSON.stringify(gameState));
       if (!st || st.status !== "playing" || st.turnUid !== userId) return;
-      drawN(st, userId, 1);
+      const drawCount = (st.pendingDraw || 0) > 0 ? st.pendingDraw : 1;
+      drawN(st, userId, drawCount);
+      const mName = st.players[userId]?.name || "自分";
       const order = st.order, curPos = order.indexOf(userId), n = order.length;
+      st.pendingDraw = 0;
       st.turnUid = order[(curPos + (st.dir || 1) + n) % n];
-      st.logs = [`${st.players[userId]?.name || "自分"} が山札から1枚引いた`, ...(st.logs || [])].slice(0, 20);
+      st.logs = [
+        drawCount > 1 ? `💥 ${mName} が累積の ${drawCount} 枚を引いた！` : `${mName} が山札から1枚引いた`,
+        ...(st.logs || [])
+      ].slice(0, 20);
       await set(gameRef, st);
     };
     window.callUno = () => { sendDanmaku(`🔥 ${myName || "誰か"}：UNO！！`, "#e53935", "custom"); };
@@ -555,6 +573,7 @@
       const st = gameState || { status: "lobby", players: {}, order: [], logs: [] };
       const playersMap = st.players || {}, uids = (st.order && st.order.length) ? st.order : Object.keys(playersMap);
       const isJoined = !!playersMap[userId], hands = st.hands || {};
+      const pendingDraw = st.pendingDraw || 0;
 
       stateBadge.textContent = st.status === "lobby" ? "待機中" : (st.status === "playing" ? "プレイ中" : "終了");
       joinBtn.classList.toggle("hidden", isJoined || st.status === "playing");
@@ -575,6 +594,11 @@
         if (st.status === "finished") {
           turnBanner.className = "turn-banner winner";
           turnBanner.textContent = `🏆 優勝：${playersMap[st.winnerUid]?.name || "誰か"}！`;
+        } else if (pendingDraw > 0) {
+          turnBanner.className = "turn-banner stacking";
+          turnBanner.textContent = isMyTurn
+            ? `⚠️ +${pendingDraw}枚累積中！重ねるか山札を押して引いてください`
+            : `⚠️ ${playersMap[st.turnUid]?.name || "誰か"} に +${pendingDraw}枚 迫ってます...`;
         } else {
           turnBanner.className = "turn-banner";
           turnBanner.textContent = isMyTurn ? "あなたのターン！カードを出すか「引く」を押してください" : `${playersMap[st.turnUid]?.name || "誰か"} のターンです...`;
@@ -582,6 +606,9 @@
         dirLabel.textContent = (st.dir || 1) === 1 ? "回り方：↻ 正順" : "回り方：↺ 逆順";
         deckCount.textContent = `山札 ${(st.deck || []).length} 枚`;
         deckCard.classList.toggle("dim", !isMyTurn);
+        deckCard.classList.toggle("danger", isMyTurn && pendingDraw > 0);
+        deckActionLabel.textContent = pendingDraw > 0 ? `+${pendingDraw}枚\n引く` : "引く";
+
         if (st.topCard) {
           topCardWrap.innerHTML = renderUnoCardHtml(st.topCard);
           currentColorLabel.innerHTML = `現在の色:<span class="color-pill ${st.currentColor}">${COLOR_NAMES[st.currentColor] || ""}</span>`;
@@ -590,7 +617,7 @@
         myCount.textContent = `${myHand.length} 枚`;
         unoCallBtn.classList.toggle("hidden", st.status !== "playing" || myHand.length > 2 || myHand.length === 0);
         myCards.innerHTML = myHand.length ? myHand.map((c, idx) => {
-          const ok = isMyTurn && isPlayable(c, st.topCard, st.currentColor);
+          const ok = isMyTurn && isPlayable(c, st.topCard, st.currentColor, pendingDraw);
           return renderUnoCardHtml(c, { playable: ok, dim: isMyTurn && !ok, onClick: ok ? `playCard(${idx})` : "" });
         }).join("") : `<span class="status-note" style="margin:0;">手札なし</span>`;
       }
