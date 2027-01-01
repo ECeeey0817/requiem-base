@@ -158,8 +158,15 @@ const requestColRef = collection(db, "rooms", roomId, "featureRequests");
 window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
 window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-// ===== 起動画面（キャッシュに名前があれば入力欄を隠して1タップ入室） =====
+// ===== 起動画面（キャッシュに名前があれば1タップ、同セッション内ならスキップ） =====
+const enteredSessionKey = `rqb_entered_session_${roomId}`;
+
 function syncBootSplashUI() {
+  if (sessionStorage.getItem(enteredSessionKey) === "1") {
+    allowSplashDismiss = true;
+    bootSplash.style.display = "none";
+    return;
+  }
   if (myName) {
     bootNameWrap.classList.add("hidden");
     enterBaseBtn.textContent = `${myName} として参加する`;
@@ -211,6 +218,7 @@ window.enterBase = () => {
     sendDanmaku(`💬 ${myName}が参加しました`, "#a5d6a7", "custom");
   }
 
+  sessionStorage.setItem(enteredSessionKey, "1");
   allowSplashDismiss = true;
   window.dismissBootSplash();
 };
