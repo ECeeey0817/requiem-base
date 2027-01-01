@@ -4,653 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ReQuiEm Base</title>
-  <style>
-    :root {
-      --bg: #0c0e0f;
-      --surface: #16191b;
-      --surface-light: #1f2326;
-      --border: #2f3538;
-      --text: #eceff1;
-      --text-muted: #8c969c;
-      --pubg-yellow: #f2a900;
-      --online: #4caf50;
-      --danger: #d9534f;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 32px 32px, 32px 32px;
-      color: var(--text);
-      margin: 0;
-      padding: 16px 16px 160px;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* ===== リアルタイムお絵かき背景キャンバス ===== */
-    #liveBgDoodleCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.22;
-      transition: opacity 0.25s ease;
-    }
-    #liveBgDoodleCanvas.active {
-      opacity: 0.36;
-    }
-
-    .container { max-width: 640px; margin: 0 auto; position: relative; z-index: 2; }
-
-    /* ===== クイックアクション（ミニゲーム ＆ お絵かき） ===== */
-    .quick-hub-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .quick-hub-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 14px 10px;
-      background: linear-gradient(145deg, #1b1f22 0%, #121517 100%);
-      border: 2px solid var(--pubg-yellow);
-      border-radius: 4px;
-      color: #fff;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(242, 169, 0, 0.16);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-    }
-    .quick-hub-btn:active {
-      transform: scale(0.97);
-    }
-    .quick-hub-btn .qh-icon {
-      font-size: 24px;
-      line-height: 1;
-    }
-    .quick-hub-btn .qh-title {
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      color: var(--pubg-yellow);
-    }
-    .quick-hub-btn .qh-sub {
-      font-size: 10px;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .quick-hub-btn.drawing-now {
-      border-color: var(--online);
-      box-shadow: 0 0 18px rgba(76, 175, 80, 0.38);
-    }
-    .quick-hub-btn.drawing-now .qh-sub {
-      color: #a5d6a7;
-    }
-
-    /* プレイ中ゲームジャンプバー */
-    #liveGamesBar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .live-game-btn {
-      flex: 1;
-      min-width: 150px;
-      padding: 10px 12px;
-      border-radius: 4px;
-      border: 2px solid var(--online);
-      background: rgba(76, 175, 80, 0.18);
-      color: #c8e6c9;
-      font-size: 12px;
-      font-weight: 900;
-      text-transform: none;
-      box-shadow: 0 0 14px rgba(76, 175, 80, 0.25);
-    }
-    .live-game-btn:hover {
-      background: rgba(76, 175, 80, 0.3);
-      color: #fff;
-    }
-
-    /* ===== シネマティック起動スプラッシュ ===== */
-    #bootSplash {
-      position: fixed; inset: 0; z-index: 3000;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(242, 169, 0, 0.14) 0%, rgba(12, 14, 15, 0.98) 65%),
-        #070809;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      overflow: hidden; cursor: pointer;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
-    #bootSplash.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
-    .boot-scanline {
-      position: absolute; left: 0; right: 0; height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(242,169,0,0.85), transparent);
-      box-shadow: 0 0 18px rgba(242,169,0,0.7);
-      animation: bootScan 1.5s ease-in-out infinite;
-    }
-    @keyframes bootScan {
-      0% { top: 0%; opacity: 0; }
-      20% { opacity: 1; }
-      80% { opacity: 1; }
-      100% { top: 100%; opacity: 0; }
-    }
-    .boot-frame {
-      position: relative; padding: 26px 38px; text-align: center;
-      border: 1px solid rgba(242,169,0,0.35);
-      background: rgba(16,19,21,0.75);
-      box-shadow: 0 0 40px rgba(242,169,0,0.18), inset 0 0 24px rgba(242,169,0,0.06);
-      animation: bootReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    .boot-frame::before, .boot-frame::after {
-      content: ""; position: absolute; width: 16px; height: 16px;
-      border-color: var(--pubg-yellow); border-style: solid;
-    }
-    .boot-frame::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
-    .boot-frame::after { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
-    @keyframes bootReveal {
-      from { opacity: 0; transform: scale(0.88); filter: blur(6px); }
-      to { opacity: 1; transform: scale(1); filter: blur(0); }
-    }
-    .boot-title {
-      font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #fff; margin: 0;
-      text-shadow: 0 0 20px rgba(242,169,0,0.45);
-    }
-    .boot-title span { color: var(--pubg-yellow); }
-    .boot-sub {
-      margin-top: 8px; font-size: 11px; letter-spacing: 4px; color: var(--pubg-yellow); font-weight: 800;
-    }
-    .boot-bar-wrap {
-      width: 220px; height: 3px; background: rgba(255,255,255,0.1);
-      margin: 18px auto 0; overflow: hidden; border-radius: 99px;
-    }
-    .boot-bar-fill {
-      height: 100%; width: 0%; background: var(--pubg-yellow);
-      box-shadow: 0 0 10px var(--pubg-yellow);
-      animation: bootLoad 1.7s ease-out forwards;
-    }
-    @keyframes bootLoad {
-      0% { width: 0%; }
-      60% { width: 78%; }
-      100% { width: 100%; }
-    }
-    .boot-skip { margin-top: 14px; font-size: 10px; color: var(--text-muted); letter-spacing: 1px; }
-
-    /* ===== 全画面パーティクルCanvas ===== */
-    #fxCanvas {
-      position: fixed; inset: 0; width: 100vw; height: 100vh;
-      pointer-events: none; z-index: 1500;
-    }
-
-    /* ===== 画面どこでもステッカー ===== */
-    #stickerLayer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 900; overflow: hidden;
-    }
-    body.stickers-hidden #stickerLayer { display: none; }
-    .sticker-item {
-      position: absolute; width: 96px; pointer-events: auto;
-      transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.65));
-      transition: transform 0.15s ease;
-    }
-    .sticker-item img {
-      display: block; width: 100%; height: auto; border-radius: 4px;
-      border: 2px solid rgba(242,169,0,0.55); background: rgba(12,14,15,0.85);
-    }
-    .sticker-del {
-      position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; padding: 0;
-      border-radius: 50%; background: var(--danger); color: #fff; font-size: 13px;
-      line-height: 22px; text-align: center; border: 1px solid #fff; cursor: pointer;
-    }
-    body.sticker-placing { cursor: crosshair; }
-    #stickerPlaceBanner {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-      z-index: 1600; background: rgba(22,25,27,0.96);
-      border: 2px solid var(--pubg-yellow); border-radius: 999px;
-      padding: 8px 16px; display: flex; align-items: center; gap: 10px;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.75); font-size: 12px; font-weight: 800; color: #fff;
-    }
-
-    /* 画面外アクティビティ通知（↑ / ↓） */
-    .activity-nav {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      z-index: 1150; display: flex; flex-direction: column; gap: 6px;
-      pointer-events: none; max-width: calc(100vw - 24px);
-    }
-    #activityNavTop { top: 10px; }
-    #activityNavBottom { bottom: 132px; transition: bottom 0.2s ease; }
-    body.dock-collapsed #activityNavBottom { bottom: 48px; }
-    .activity-pill {
-      pointer-events: auto; background: rgba(22, 25, 27, 0.94);
-      border: 1px solid var(--pubg-yellow); color: #fff;
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.65); cursor: pointer;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 28px);
-      animation: pillPop 0.2s ease-out;
-    }
-    .activity-pill:active { transform: scale(0.96); }
-    .activity-pill span.dir { color: var(--pubg-yellow); margin-right: 4px; }
-    @keyframes pillPop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* 弾幕レイヤー（文字＋画像スタンプ） */
-    #danmakuLayer {
-      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200;
-    }
-    .danmaku-item {
-      position: absolute; left: 100vw; white-space: nowrap; font-weight: 900; font-size: 20px;
-      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-      will-change: transform; animation: danmakuMove linear forwards;
-    }
-    .danmaku-item.custom {
-      font-size: 30px; padding: 3px 12px; border-left: 4px solid var(--pubg-yellow);
-      background: rgba(12, 14, 15, 0.65); border-radius: 3px;
-      text-shadow: 0 0 12px rgba(242, 169, 0, 0.55), 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-      animation-name: danmakuCustomMove;
-    }
-    .danmaku-stamp {
-      position: absolute; left: 100vw; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      will-change: transform; animation: danmakuMove linear forwards;
-      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.75));
-    }
-    .danmaku-stamp img {
-      height: 112px; width: auto; border-radius: 6px;
-      border: 2px solid rgba(242,169,0,0.75); background: rgba(12,14,15,0.88);
-    }
-    .danmaku-stamp span {
-      font-size: 10px; font-weight: 800; color: #fff; background: rgba(0,0,0,0.75);
-      padding: 1px 6px; border-radius: 99px;
-    }
-    @keyframes danmakuMove {
-      from { transform: translateX(0); }
-      to { transform: translateX(calc(-100vw - 120%)); }
-    }
-    @keyframes danmakuCustomMove {
-      0%   { transform: translateX(0) translateY(0) rotate(0deg); }
-      15%  { transform: translateX(calc(-15vw - 10%)) translateY(-26px) rotate(-2deg); }
-      35%  { transform: translateX(calc(-35vw - 30%)) translateY(24px) rotate(2deg); }
-      55%  { transform: translateX(calc(-55vw - 50%)) translateY(-28px) rotate(-2deg); }
-      75%  { transform: translateX(calc(-75vw - 75%)) translateY(22px) rotate(1.5deg); }
-      100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
-    }
-
-    /* 下部固定コメントバー */
-    #gayaDock {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
-      background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
-      backdrop-filter: blur(6px); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65);
-      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-    }
-    .gaya-dock-inner { max-width: 640px; margin: 0 auto; }
-    .gaya-dock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; touch-action: manipulation; gap: 6px; }
-    .gaya-dock-title { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--pubg-yellow); text-transform: uppercase; }
-    .gaya-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; touch-action: manipulation; }
-    .gaya-scroll::-webkit-scrollbar { display: none; }
-    .gaya-btn { flex: 0 0 auto; background: #101314; border: 1px solid var(--border); color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 3px; text-transform: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    .gaya-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
-    #gayaDock.collapsed .gaya-dock-body { display: none; }
-    #gayaDock.collapsed .gaya-dock-head { margin-bottom: 0; }
-
-    /* ヘッダー */
-    header { text-align: center; padding: 12px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
-    .header-top-actions { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; }
-    .version-badge { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--pubg-yellow); border: 1px solid rgba(242,169,0,0.45); background: #0d0f10; padding: 3px 7px; border-radius: 2px; flex-shrink: 0; }
-    .nav-btn { background: var(--surface-light); color: var(--pubg-yellow); border: 1px solid var(--border); padding: 5px 9px; font-size: 11px; font-weight: 800; border-radius: 2px; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
-    .nav-btn.active { border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.18); color: #fff; }
-    .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
-    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .header-hero { display: flex; align-items: flex-start; justify-content: center; gap: 10px; }
-    .header-art-slot { width: 132px; min-height: 82px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
-    .header-art-frame { border: 1px solid rgba(242, 169, 0, 0.55); background: #0d0f10; border-radius: 3px; padding: 2px; width: 100%; height: 82px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-    .header-art-img { display: block; width: 100%; height: 100%; object-fit: contain; }
-    .header-art-outside { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
-    .header-art-meta { font-size: 9px; color: var(--text-muted); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .header-art-del { font-size: 9px; color: var(--danger); background: none; border: none; padding: 1px 3px; cursor: pointer; text-decoration: underline; flex-shrink: 0; }
-    .header-art-del:disabled { opacity: 0.35; text-decoration: none; cursor: not-allowed; }
-    .brand-center { flex: 1; min-width: 0; padding-top: 4px; }
-    .brand-title { font-size: 26px; font-weight: 900; letter-spacing: 2px; margin: 0; color: #fff; }
-    .brand-title span { color: var(--pubg-yellow); }
-    .brand-sub { font-size: 10px; letter-spacing: 3px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; font-weight: 700; }
-    #customLogoImg { display: block; margin: 0 auto; aspect-ratio: 520 / 140; width: auto; height: auto; max-width: 100%; max-height: 68px; object-fit: contain; }
-    .badge-host { display: inline-block; margin-top: 6px; padding: 2px 9px; font-size: 10px; font-weight: 800; letter-spacing: 1px; color: #000; background: var(--pubg-yellow); border-radius: 2px; }
-
-    /* スリムプレイヤーバー（登録済み時） */
-    .player-slim-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .player-slim-info { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
-    .player-slim-name { font-size: 14px; font-weight: 900; color: #fff; }
-    .chip-prof-btn {
-      background: rgba(242,169,0,0.16); border: 1px solid rgba(242,169,0,0.45);
-      color: var(--pubg-yellow); border-radius: 2px; padding: 1px 5px; font-size: 11px;
-      margin-left: 3px; cursor: pointer; line-height: 1.3;
-    }
-
-    /* ===== プロフィールページ・レーダーチャート ===== */
-    .profile-hero {
-      display: flex; align-items: center; gap: 14px; margin-bottom: 12px;
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px; padding: 12px;
-    }
-    .profile-avatar {
-      width: 82px; height: 82px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-      border: 2px solid var(--pubg-yellow); background: #1f2326;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 28px; font-weight: 900; color: var(--pubg-yellow);
-    }
-    .profile-hero-info { flex: 1; min-width: 0; }
-    .profile-name-big { font-size: 20px; font-weight: 900; color: #fff; margin: 0; }
-    .profile-bio-text { font-size: 13px; color: #cfd8dc; white-space: pre-wrap; line-height: 1.5; margin-top: 6px; }
-    .radar-wrap {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px;
-      padding: 10px; text-align: center; margin-bottom: 12px;
-    }
-    #profileRadarCanvas, #warRoomRadarCanvas { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
-    .stat-summary-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 8px;
-    }
-    .stat-pill {
-      background: #16191b; border: 1px solid var(--border); border-radius: 3px;
-      padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12px;
-    }
-    .stat-pill strong { color: var(--pubg-yellow); font-size: 13px; }
-    .stat-edit-row {
-      display: flex; align-items: center; gap: 6px; background: #0d0f10;
-      border: 1px solid var(--border); border-radius: 3px; padding: 7px 8px; margin-bottom: 6px;
-    }
-    .stat-edit-row input[type="text"] { min-width: 0; flex: 1; padding: 6px 8px; font-size: 13px; }
-    .stat-edit-row input[type="range"] { flex: 1.2; min-width: 80px; accent-color: var(--pubg-yellow); }
-    .stat-val-badge { width: 34px; text-align: right; font-size: 12px; font-weight: 800; color: var(--pubg-yellow); flex-shrink: 0; }
-    .member-dir-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .member-dir-card {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px;
-      padding: 10px; text-align: center; cursor: pointer; transition: border-color 0.15s;
-    }
-    .member-dir-card:hover { border-color: var(--pubg-yellow); }
-    .member-dir-avatar {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover; margin: 0 auto 6px;
-      border: 2px solid rgba(242,169,0,0.6); background: #1f2326;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 900; color: var(--pubg-yellow);
-    }
-
-    /* ===== 戦力会議モーダル ===== */
-    .war-member-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
-      padding: 8px 10px; margin-bottom: 6px; cursor: pointer;
-    }
-    .war-member-row.selected { border-color: var(--pubg-yellow); background: rgba(242,169,0,0.1); }
-    .war-member-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .war-badge {
-      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 2px;
-      border: 1px solid var(--border); color: var(--text-muted); flex-shrink: 0;
-    }
-    .war-badge.on { border-color: var(--online); color: var(--online); }
-    .war-score { font-size: 13px; font-weight: 900; color: var(--pubg-yellow); white-space: nowrap; }
-    .war-legend { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 8px; }
-    .war-legend-item {
-      display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800;
-      background: #16191b; border: 1px solid var(--border); padding: 3px 8px; border-radius: 99px;
-    }
-    .war-legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
-    .war-team-box {
-      background: #0d0f10; border: 1px solid var(--border); border-top: 3px solid var(--team-color, var(--pubg-yellow));
-      border-radius: 3px; padding: 10px;
-    }
-    .war-team-member {
-      display: flex; justify-content: space-between; align-items: center; gap: 6px;
-      background: #16191b; border: 1px solid var(--border); border-radius: 2px;
-      padding: 5px 8px; margin-bottom: 5px; font-size: 12px; font-weight: 700;
-    }
-    .war-move-btn {
-      background: #1f2326; color: var(--pubg-yellow); border: 1px solid var(--border);
-      padding: 2px 6px; font-size: 10px; border-radius: 2px; cursor: pointer;
-    }
-
-    /* メニュー（背景のリアルタイム落書きが透けて見える半透明化） */
-    #menuModal {
-      background: rgba(0, 0, 0, 0.58);
-      backdrop-filter: blur(2px);
-    }
-    #menuModal .modal-box {
-      background: rgba(22, 25, 27, 0.86);
-    }
-    .menu-list { display: flex; flex-direction: column; gap: 8px; }
-    .menu-item-btn {
-      width: 100%; text-align: left; background: rgba(13, 15, 16, 0.88); border: 1px solid var(--border);
-      color: #eceff1; padding: 12px 14px; border-radius: 3px; font-size: 13px; font-weight: 800;
-      text-transform: none; display: flex; justify-content: space-between; align-items: center;
-    }
-    .menu-item-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
-    .menu-item-btn.danger { border-color: rgba(217,83,79,0.5); color: #ff9e9b; }
-
-    .unlock-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .unlock-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 9px 12px;
-    }
-    .unlock-info { min-width: 0; }
-    .unlock-name { font-size: 14px; font-weight: 800; color: #fff; }
-    .unlock-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
-    .btn-unlock-one {
-      background: transparent; border: 1px solid var(--danger); color: var(--danger);
-      padding: 6px 12px; font-size: 11px; font-weight: 800; border-radius: 2px; flex-shrink: 0;
-    }
-
-    .card { background: rgba(22, 25, 27, 0.94); border: 1px solid var(--border); border-radius: 3px; padding: 15px; margin-bottom: 14px; position: relative; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); scroll-margin-top: 56px; }
-    .card.slim { padding: 10px 13px; }
-    .card::before, .card::after { content: ""; position: absolute; width: 9px; height: 9px; border-color: var(--pubg-yellow); border-style: solid; pointer-events: none; opacity: 0.7; }
-    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-    .card-title { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--pubg-yellow); text-transform: uppercase; margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 7px; }
-
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], input[type="color"], input[type="password"], textarea, select {
-      background: #0d0f10; border: 1px solid var(--border); color: var(--text);
-      padding: 9px 12px; border-radius: 2px; font-size: 14px; font-weight: 600; outline: none; font-family: inherit;
-    }
-    input[type="color"] { width: 46px; height: 38px; padding: 2px; cursor: pointer; }
-    input[type="text"], input[type="password"] { flex: 1; min-width: 140px; }
-    textarea { width: 100%; resize: vertical; min-height: 76px; }
-    input:focus, textarea:focus, select:focus { border-color: var(--pubg-yellow); }
-
-    button { padding: 9px 13px; border: none; border-radius: 2px; font-size: 12px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: opacity 0.15s; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-    button:active { opacity: 0.8; }
-
-    .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
-    .btn-shuffle { width: 100%; padding: 13px; font-size: 15px; letter-spacing: 2px; background: var(--pubg-yellow); color: #0a0b0c; margin-top: 10px; }
-    .btn-reset { width: 100%; background: transparent; border: 1px solid var(--danger); color: var(--danger); margin-top: 8px; padding: 8px; font-size: 12px; }
-    .btn-sub { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text-muted); margin-top: 8px; padding: 8px; font-size: 12px; }
-    .btn-step { background: var(--surface-light); color: var(--text); border: 1px solid var(--border); width: 38px; height: 38px; padding: 0; font-size: 18px; }
-
-    .role-tag { font-size: 10px; font-weight: 800; color: #000; background: var(--pubg-yellow); padding: 1px 6px; border-radius: 2px; margin-left: 4px; }
-    .place-tag { font-size: 10px; font-weight: 700; color: #cfd8dc; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 1px 5px; border-radius: 2px; margin-left: 3px; }
-    .role-chip { display: inline-flex; align-items: center; gap: 6px; background: #101314; border: 1px solid var(--border); color: #eceff1; padding: 6px 10px; border-radius: 2px; font-size: 12px; font-weight: 700; }
-    .role-chip-del { background: none; border: none; color: var(--danger); font-size: 14px; font-weight: 900; padding: 0 2px; cursor: pointer; }
-
-    .preset-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .preset-chip { background: #101314; border: 1px solid var(--border); color: #cfd8dc; padding: 5px 9px; font-size: 11px; font-weight: 800; border-radius: 2px; text-transform: none; cursor: pointer; }
-    .preset-chip:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
-
-    .mk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
-    .mk-tile { background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 800; color: #cfd8dc; position: relative; transition: transform 0.08s ease, border-color 0.08s ease, background 0.08s ease; }
-    .mk-tile.active { border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.22); color: #fff; transform: scale(1.04); box-shadow: 0 0 14px rgba(242, 169, 0, 0.45); }
-    .mk-tile.locked { border-color: var(--online); background: rgba(76, 175, 80, 0.22); color: #fff; transform: scale(1.06); box-shadow: 0 0 22px rgba(76, 175, 80, 0.55); }
-    .mk-tile-del { position: absolute; top: 2px; right: 4px; background: none; border: none; color: var(--text-muted); font-size: 12px; padding: 0 2px; cursor: pointer; }
-    .mk-tile-del:hover { color: var(--danger); }
-    .mk-winner-box { text-align: center; padding: 14px; border-radius: 3px; border: 2px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.14); margin-top: 10px; }
-    .mk-winner-label { font-size: 11px; letter-spacing: 2px; color: var(--pubg-yellow); font-weight: 900; }
-    .mk-winner-text { font-size: 22px; font-weight: 900; color: #fff; margin-top: 4px; }
-
-    .poll-meta-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--pubg-yellow); font-weight: 800; }
-    .poll-option-btn { width: 100%; position: relative; overflow: hidden; background: #0d0f10; border: 1px solid var(--border); color: #fff; text-align: left; padding: 10px 12px; margin-bottom: 8px; border-radius: 2px; text-transform: none; }
-    .poll-option-btn.voted { border-color: var(--pubg-yellow); }
-    .poll-bar { position: absolute; inset: 0 auto 0 0; background: rgba(242, 169, 0, 0.22); transition: width 0.3s ease; pointer-events: none; }
-    .poll-content { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 800; }
-
-    .mode-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .mode-tab { flex: 1; padding: 10px; background: #0d0f10; border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; font-weight: 800; text-align: center; cursor: pointer; }
-    .mode-tab.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.1); }
-
-    .viewer-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-    .viewer-chip { display: inline-flex; align-items: center; gap: 5px; background: #1f2421; border: 1px solid #3a4f3c; color: #e2f1e3; padding: 5px 9px; border-radius: 2px; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; }
-    .viewer-chip.excluded { background: #1a1a1a; border-color: #444; color: #777; text-decoration: line-through; }
-    .viewer-chip.manual { background: #232018; border-color: #6b5320; color: #ffe099; }
-    .dot { width: 7px; height: 7px; background: var(--online); border-radius: 50%; box-shadow: 0 0 6px var(--online); }
-    .chip-x { color: var(--danger); margin-left: 4px; font-weight: 900; }
-
-    .my-team-banner {
-      background: linear-gradient(90deg, rgba(242,169,0,0.08), rgba(242,169,0,0.22), rgba(242,169,0,0.08));
-      border: 2px solid var(--pubg-yellow); color: #fff; padding: 13px 14px;
-      border-radius: 3px; text-align: center; font-size: 16px; font-weight: 900; margin-bottom: 12px;
-      box-shadow: 0 0 24px rgba(242,169,0,0.28);
-      animation: bannerSlam 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .my-team-banner span { color: var(--pubg-yellow); font-size: 22px; }
-    @keyframes bannerSlam {
-      from { opacity: 0; transform: scale(1.12); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
-    .team-card { background: #101314; border: 1px solid var(--border); border-top: 3px solid var(--team-color, var(--pubg-yellow)); border-radius: 2px; padding: 11px; transition: transform 0.12s ease, box-shadow 0.12s ease; }
-    .team-card.cinematic-in {
-      animation: rosterSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-      animation-delay: calc(var(--i, 0) * 90ms);
-    }
-    @keyframes rosterSlideIn {
-      from { opacity: 0; transform: translateY(22px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .team-card.is-mine { border-color: var(--pubg-yellow); box-shadow: 0 0 0 1px var(--pubg-yellow), 0 0 22px rgba(242, 169, 0, 0.35); }
-    .team-card.is-rolling { border-color: var(--pubg-yellow); transform: scale(1.02); box-shadow: 0 0 16px rgba(242, 169, 0, 0.35); }
-    .team-header { font-size: 12px; font-weight: 900; letter-spacing: 1px; color: var(--team-color, var(--pubg-yellow)); margin-bottom: 8px; display: flex; justify-content: space-between; }
-    .team-member { background: var(--surface-light); padding: 6px 9px; border-radius: 2px; margin-bottom: 5px; font-size: 13px; font-weight: 700; border-left: 3px solid var(--team-color, var(--pubg-yellow)); }
-    .team-member.mine { background: rgba(242, 169, 0, 0.22); color: #fff; }
-    .team-member.rolling { background: rgba(242, 169, 0, 0.14); color: var(--pubg-yellow); border-left-style: dashed; }
-    .team-member.empty-slot { background: rgba(255, 255, 255, 0.03); color: var(--text-muted); border-left-color: var(--border); }
-
-    .shuffling-box { text-align: center; padding: 14px 12px; border: 1px solid var(--pubg-yellow); background: rgba(242, 169, 0, 0.06); margin-bottom: 12px; border-radius: 3px; }
-    .shuffling-label { font-size: 11px; letter-spacing: 2.5px; color: var(--pubg-yellow); font-weight: 800; margin-bottom: 6px; }
-    .shuffling-name { font-size: 22px; font-weight: 900; color: #fff; min-height: 30px; }
-
-    .amida-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .amida-slot-btn { padding: 10px 4px; background: #0d0f10; border: 1px solid var(--border); color: var(--text); font-size: 12px; font-weight: 700; text-align: center; border-radius: 2px; cursor: pointer; }
-    .amida-slot-btn.mine { border-color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.18); color: var(--pubg-yellow); }
-    .amida-slot-btn.taken { background: #1f2421; border-color: #3a4f3c; color: #a7f3d0; }
-    .amida-slot-btn.excluded { background: #1a1414; border-color: var(--danger); color: #ff9e9b; text-decoration: line-through; }
-
-    canvas.draw-canvas { width: 100%; background: #0d0f10; border: 1px solid var(--border); border-radius: 2px; display: block; margin-top: 8px; touch-action: none; cursor: crosshair; }
-    #doodleCanvas { width: 100%; aspect-ratio: 520 / 220; height: auto; }
-
-    .logo-canvas-wrap { position: relative; width: 100%; aspect-ratio: 520 / 140; border: 1px solid var(--border); background: #0d0f10; border-radius: 3px; overflow: hidden; touch-action: none; }
-    #logoGuideCanvas, #logoPaintCanvas { position: absolute; inset: 0; width: 100%; height: 100%; margin-top: 0; background: transparent; pointer-events: none; }
-    #logoPaintCanvas { pointer-events: auto; touch-action: none; }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-    .palette-grid { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .color-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); padding: 0; cursor: pointer; }
-    .color-btn.active { border-color: #fff; transform: scale(1.16); box-shadow: 0 0 8px rgba(255,255,255,0.35); }
-    .size-btn, .eraser-btn { padding: 4px 8px; font-size: 11px; background: #0d0f10; border: 1px solid var(--border); color: var(--text-muted); border-radius: 2px; }
-    .size-btn.active, .eraser-btn.active { border-color: var(--pubg-yellow); color: var(--pubg-yellow); background: rgba(242, 169, 0, 0.14); }
-
-    .hsl-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 7px 10px; margin-bottom: 8px; }
-    .hsl-label { font-size: 10px; font-weight: 800; color: var(--text-muted); letter-spacing: 0.5px; }
-    .hue-slider {
-      flex: 1; min-width: 110px; height: 14px; appearance: none; border-radius: 999px;
-      border: 1px solid var(--border); cursor: pointer; padding: 0; margin: 0;
-      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
-    }
-    .lightness-slider {
-      flex: 1; min-width: 96px; height: 14px; appearance: none; border-radius: 999px;
-      border: 1px solid var(--border); cursor: pointer; padding: 0; margin: 0;
-      background: linear-gradient(to right, #000000 0%, var(--hue-color, #ff0000) 50%, #ffffff 100%);
-    }
-    .color-preview-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; background: #ffffff; }
-
-    .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 12px; margin-top: 10px; }
-    .gallery-item { background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 8px; }
-    .gallery-item img { width: 100%; height: 110px; object-fit: contain; background: #0c0e0f; border-radius: 2px; cursor: pointer; }
-    .gallery-meta { font-size: 10px; color: var(--text-muted); margin: 6px 0; line-height: 1.4; }
-    .gallery-preview-img { width: 100%; max-height: 68dvh; object-fit: contain; background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; display: block; }
-
-    .req-item { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); border-radius: 2px; padding: 10px 12px; margin-bottom: 8px; }
-    .req-text { font-size: 13px; color: #eceff1; white-space: pre-wrap; line-height: 1.5; }
-    .req-meta { font-size: 10px; color: var(--text-muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .log-entry { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); padding: 12px; border-radius: 2px; margin-bottom: 10px; }
-    .log-ver { font-size: 14px; font-weight: 900; color: var(--pubg-yellow); margin-bottom: 4px; }
-
-    .help-step-box { background: #0d0f10; border: 1px solid var(--border); border-left: 3px solid var(--pubg-yellow); border-radius: 3px; padding: 10px 12px; margin-bottom: 10px; }
-    .help-step-box h4 { margin: 0 0 6px !important; font-size: 13px; color: var(--pubg-yellow) !important; }
-    .help-step-box p, .help-step-box li { font-size: 12.5px; color: #cfd8dc; line-height: 1.65; margin: 4px 0; }
-
-    footer { text-align: center; margin-top: 20px; padding: 14px 0 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted); letter-spacing: 0.8px; }
-    footer strong { color: var(--pubg-yellow); }
-
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
-    .modal-box { background: var(--surface); border: 1px solid var(--pubg-yellow); border-radius: 4px; max-width: 540px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
-    .modal-box.wide { max-width: 96vw; }
-    .modal-box h3 { margin: 0 0 10px; color: var(--pubg-yellow); font-size: 16px; letter-spacing: 1px; border-bottom: 1px solid var(--border); padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .modal-box h4 { margin: 14px 0 6px; font-size: 13px; color: #fff; }
-    .modal-box p, .modal-box li { font-size: 13px; color: #cfd8dc; line-height: 1.6; }
-    .modal-box ul { padding-left: 18px; margin: 4px 0; }
-
-    .fullscreen-modal { padding: 0; z-index: 1000; }
-    .fullscreen-modal .modal-box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: none; border-radius: 0; display: flex; flex-direction: column; padding: 12px 12px 126px; }
-    .fullscreen-modal .draw-canvas { flex: 0 0 auto; width: 100%; max-height: 54dvh; margin: auto; }
-
-    .fullscreen-modal.draw-focus .modal-box > .status-note,
-    .fullscreen-modal.draw-focus .modal-box > .row,
-    .fullscreen-modal.draw-focus .toolbar,
-    .fullscreen-modal.draw-focus .hsl-bar { display: none; }
-    .fullscreen-modal.draw-focus .modal-box > h3 {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(22, 25, 27, 0.94); backdrop-filter: blur(6px);
-      padding: 6px 8px; border-radius: 4px; margin-bottom: 6px;
-    }
-    .fullscreen-modal.draw-focus .modal-box > h3 > span { display: none; }
-    .fullscreen-modal.draw-focus .modal-box > h3 .nav-btn:not(.keep-in-focus) { display: none; }
-    .fullscreen-modal.draw-focus .draw-canvas { max-height: 74dvh; }
-
-    #logoEditorModal.fullscreen-modal .logo-canvas-wrap {
-      flex: 0 0 auto; width: 100%; max-height: 44dvh; margin: auto;
-      display: flex; align-items: center; justify-content: center;
-      border: none; background: transparent; overflow: visible;
-    }
-    #logoEditorModal.fullscreen-modal.draw-focus .logo-canvas-wrap { max-height: 72dvh; }
-    #amidaExpandModal .draw-canvas { flex: 1; width: 100%; max-height: none; margin: 0; }
-
-    .view-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 6px; }
-
-    #stageOverlayModal { padding: 0; z-index: 1050; }
-    #stageOverlayModal .modal-box { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: none; border-radius: 0; display: flex; flex-direction: column; padding: 14px 14px 128px; }
-    .stage-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-    #stageAmidaCanvas { width: 100%; max-height: 56dvh; object-fit: contain; }
-
-    .error-box { border-color: var(--danger); }
-    .error-code-badge { background: #2b1414; border: 1px solid var(--danger); color: #ff8a80; padding: 10px; border-radius: 3px; font-family: monospace; font-size: 15px; font-weight: 800; text-align: center; margin: 10px 0; }
-    .status-note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
-    .hidden { display: none !important; }
-    .host-card { border-color: rgba(242, 169, 0, 0.5); }
-  </style>
+  <link rel="stylesheet" href="./assets/app.css">
 </head>
 <body>
-  <!-- リアルタイムお絵かき背景キャンバス -->
   <canvas id="liveBgDoodleCanvas"></canvas>
 
-  <!-- シネマティック起動演出 -->
   <div id="bootSplash" onclick="dismissBootSplash()">
     <div class="boot-scanline"></div>
     <div class="boot-frame">
@@ -661,10 +19,8 @@
     </div>
   </div>
 
-  <!-- 全画面パーティクル演出 -->
   <canvas id="fxCanvas"></canvas>
 
-  <!-- 画面どこでもステッカーレイヤー -->
   <div id="stickerLayer"></div>
   <div id="stickerPlaceBanner" class="hidden">
     <span>画面の好きな場所をタップして貼り付け</span>
@@ -740,7 +96,7 @@
       <div class="status-note">※ 各メンバーの `[Base]` `[UNO]` などで今いる場所が分かります。「👤」から個人ページを開けます。</div>
     </div>
 
-    <!-- 目立つクイックボタン：ミニゲーム ＆ お絵かき -->
+    <!-- クイックボタン（ミニゲーム ＆ お絵かき） -->
     <div class="quick-hub-grid">
       <button type="button" class="quick-hub-btn" onclick="location.href='./games.html' + location.search">
         <span class="qh-icon">🎮</span>
@@ -754,7 +110,7 @@
       </button>
     </div>
 
-    <!-- プレイ中ゲームへのジャンプバー -->
+    <!-- プレイ中ゲームジャンプバー -->
     <div id="liveGamesBar" class="hidden"></div>
 
     <!-- 03 / HOSTパネル -->
@@ -910,43 +266,6 @@
       <div id="mkGuestNote" class="status-note">※ 候補の追加・モード抽選の実行は HOST 限定です。</div>
     </div>
 
-    <!-- 08 / お絵かき待機ゾーン -->
-    <div id="doodleCard" class="card">
-      <div class="card-title">
-        <span>08 / Drawing Lounge（落書きコーナー）</span>
-        <div class="row" style="gap:6px;">
-          <button class="nav-btn" onclick="undoDoodle()">Undo</button>
-          <button class="nav-btn" onclick="openExpandedDoodle()">拡大して描く</button>
-        </div>
-      </div>
-      <div class="toolbar">
-        <div class="palette-grid" id="doodlePaletteMain"></div>
-        <div class="row">
-          <button class="eraser-btn" id="doodleEraserMain" onclick="toggleDoodleEraser()">消しゴム</button>
-          <button class="size-btn doodle-size-btn" onclick="setBrushSize(2, this)">細</button>
-          <button class="size-btn doodle-size-btn active" onclick="setBrushSize(4, this)">中</button>
-          <button class="size-btn doodle-size-btn" onclick="setBrushSize(8, this)">太</button>
-        </div>
-      </div>
-      <div class="hsl-bar">
-        <span class="color-preview-dot" id="doodleColorPreviewMain"></span>
-        <span class="hsl-label">色相</span>
-        <input type="range" class="hue-slider" id="doodleHueMain" min="0" max="360" value="0" oninput="onHslSliderChange('doodle', this.value, null)">
-        <span class="hsl-label">明度</span>
-        <input type="range" class="lightness-slider" id="doodleLightMain" min="8" max="96" value="55" oninput="onHslSliderChange('doodle', null, this.value)">
-      </div>
-      <canvas id="doodleCanvas" class="draw-canvas" width="520" height="220"></canvas>
-      <div id="doodleAuthorsNote" class="status-note">描いた人：まだいません</div>
-      <div class="row" style="margin-top: 8px;">
-        <button class="btn-primary" style="flex:1;" onclick="applyToHeader('left')">落書きをヘッダー左に</button>
-        <button class="btn-primary" style="flex:1;" onclick="applyToHeader('right')">落書きをヘッダー右に</button>
-      </div>
-      <div class="row" style="margin-top: 8px;">
-        <button class="btn-sub" style="flex:1; margin-top:0; color:#fff; border-color:#546e7a;" onclick="saveToGallery()">画廊に保存</button>
-        <button class="btn-reset" style="flex:1; margin-top:0;" onclick="clearDoodle()">全消去</button>
-      </div>
-    </div>
-
     <footer>
       ReQuiEm Base <strong id="footerVersion">v2.2.3</strong> &nbsp;|&nbsp; Created by <strong>ECeeey•</strong>
     </footer>
@@ -973,7 +292,7 @@
     </div>
   </div>
 
-  <!-- ≡ メニューモーダル -->
+  <!-- モーダル群（メニュー / 戦力会議 / 名鑑 / プロフィール / ロック解除 / ロゴ装飾 / 拡大お絵かき / 画廊 / プリセット / ステージ / 通り名 / コメント / 更新履歴 / 要望 / ガイド / エラー） -->
   <div id="menuModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('menuModal')">
     <div class="modal-box">
       <h3><span>≡ メニュー</span><button class="nav-btn" onclick="closeModal('menuModal')">閉じる</button></h3>
@@ -990,17 +309,10 @@
     </div>
   </div>
 
-  <!-- 戦力会議モーダル -->
   <div id="warRoomModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('warRoomModal')">
     <div class="modal-box wide" style="max-width: 760px;">
-      <h3>
-        <span>戦力会議（比較・チーム編成）</span>
-        <button class="nav-btn" onclick="closeModal('warRoomModal')">閉じる</button>
-      </h3>
-      <div class="status-note" style="margin-top:0; margin-bottom:10px;">
-        ※ 一度でも名前登録した全員（オフライン含む）を表示しています。メンバーをタップで選択すると、下のレーダーチャートに重ねて比較できます（全員操作OK）。
-      </div>
-
+      <h3><span>戦力会議（比較・チーム編成）</span><button class="nav-btn" onclick="closeModal('warRoomModal')">閉じる</button></h3>
+      <div class="status-note" style="margin-top:0; margin-bottom:10px;">※ 一度でも名前登録した全員（オフライン含む）を表示しています。</div>
       <div class="row" style="justify-content:space-between; margin-bottom:8px;">
         <select id="warSortSelect" onchange="renderWarRoom()" style="padding:6px 10px; font-size:12px;">
           <option value="total_desc">総合戦力が高い順</option>
@@ -1011,19 +323,15 @@
           <button class="nav-btn" style="color:#cfd8dc;" onclick="warClearSelection()">選択解除</button>
         </div>
       </div>
-
       <div id="warMemberList" style="max-height:220px; overflow-y:auto; margin-bottom:12px;"></div>
-
       <div class="radar-wrap">
         <div style="font-size:11px; font-weight:800; color:var(--pubg-yellow); letter-spacing:1.5px; margin-bottom:4px;">OVERLAP RADAR / 重ね比較チャート</div>
         <canvas id="warRoomRadarCanvas" width="340" height="300"></canvas>
         <div id="warRadarLegend" class="war-legend"></div>
       </div>
-
       <h4>共有メモ（作戦・組み合わせ相談）</h4>
-      <textarea id="warRoomMemoInput" placeholder="例：AさんとBさんは別チームにする、今日は紅白戦3本勝負など..." style="min-height:68px;"></textarea>
+      <textarea id="warRoomMemoInput" placeholder="例：AさんとBさんは別チームにする..." style="min-height:68px;"></textarea>
       <button class="nav-btn" style="width:100%; margin-top:6px; padding:8px;" onclick="saveWarRoomMemo()">メモを全員に共有・保存</button>
-
       <h4>チーム編成（選択メンバーから作成）</h4>
       <div class="row" style="justify-content:space-between; margin-bottom:8px;">
         <div class="row" style="gap:6px;">
@@ -1037,7 +345,6 @@
     </div>
   </div>
 
-  <!-- メンバー名鑑モーダル -->
   <div id="memberDirModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('memberDirModal')">
     <div class="modal-box wide" style="max-width: 680px;">
       <h3><span>メンバー名鑑（個人ページ）</span><button class="nav-btn" onclick="closeModal('memberDirModal')">閉じる</button></h3>
@@ -1045,7 +352,6 @@
     </div>
   </div>
 
-  <!-- 個人ページ（プロフィール＆PUBG能力レーダーチャート）モーダル -->
   <div id="profileModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('profileModal')">
     <div class="modal-box">
       <h3>
@@ -1055,7 +361,6 @@
           <button class="nav-btn" onclick="closeModal('profileModal')">閉じる</button>
         </div>
       </h3>
-
       <div id="profileViewArea">
         <div class="profile-hero">
           <div id="profileAvatarView" class="profile-avatar">?</div>
@@ -1071,25 +376,20 @@
           <div id="profileStatSummary" class="stat-summary-grid"></div>
         </div>
       </div>
-
       <div id="profileEditArea" class="hidden">
         <div class="row" style="margin-bottom:10px; align-items:center;">
           <div id="profileAvatarEditPreview" class="profile-avatar" style="width:64px; height:64px; font-size:22px;">?</div>
           <div style="flex:1; min-width:160px;">
             <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">プロフィール画像（自動で正方形に整えます）</div>
             <div class="row" style="gap:6px;">
-              <label class="nav-btn" style="display:inline-block;">
-                画像を選ぶ
-                <input type="file" id="profileAvatarInput" accept="image/*" class="hidden" onchange="onProfileAvatarPicked(event)">
-              </label>
+              <label class="nav-btn" style="display:inline-block;">画像を選ぶ<input type="file" id="profileAvatarInput" accept="image/*" class="hidden" onchange="onProfileAvatarPicked(event)"></label>
               <button class="header-art-del" type="button" onclick="clearProfileAvatarDraft()">画像を削除</button>
             </div>
           </div>
         </div>
-        <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">紹介文・ひとこと（任意）</div>
         <textarea id="profileBioInput" placeholder="得意武器・好きなマップ・プレイスタイルなど自由に..." maxlength="200" style="margin-bottom:12px;"></textarea>
         <div class="row" style="justify-content:space-between; margin-bottom:6px;">
-          <span style="font-size:12px; font-weight:800; color:var(--pubg-yellow);">レーダーチャート項目（名前・数値・増減すべて自由）</span>
+          <span style="font-size:12px; font-weight:800; color:var(--pubg-yellow);">レーダーチャート項目</span>
           <button class="nav-btn" type="button" onclick="addProfileStatRow()">＋ 項目追加</button>
         </div>
         <div id="profileStatEditorList"></div>
@@ -1102,16 +402,13 @@
     </div>
   </div>
 
-  <!-- 管理者：名前ロック一覧＆個別解除モーダル -->
   <div id="nameUnlockModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('nameUnlockModal')">
     <div class="modal-box">
       <h3><span>名前ロック解除（管理者）</span><button class="nav-btn" onclick="closeModal('nameUnlockModal')">閉じる</button></h3>
-      <p style="margin-top:0;">登録済みの名前一覧です。「解除」を押すと、そのメンバーの端末側でもロックが外れて再登録できるようになります。</p>
       <div id="nameUnlockList" class="unlock-list"></div>
     </div>
   </div>
 
-  <!-- ロゴ装飾エディタモーダル -->
   <div id="logoEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeLogoEditor()">
     <div class="modal-box">
       <h3>
@@ -1123,7 +420,6 @@
           <button class="nav-btn keep-in-focus" onclick="closeLogoEditor()">閉じる</button>
         </div>
       </h3>
-      <div class="status-note" style="margin-top:0;">1本指で描画（タップで点々も可）、2本指ドラッグで移動／ピンチで拡大縮小できます。</div>
       <div class="toolbar" style="margin-top:8px;">
         <div class="palette-grid" id="logoPaletteGrid"></div>
         <div class="row">
@@ -1145,7 +441,7 @@
         <canvas id="logoGuideCanvas" width="520" height="140"></canvas>
         <canvas id="logoPaintCanvas" class="draw-canvas" width="520" height="140"></canvas>
       </div>
-      <div id="logoViewLabel" class="view-hint">表示倍率: 1.0x（2本指ドラッグで移動・ピンチで拡大縮小）</div>
+      <div id="logoViewLabel" class="view-hint">表示倍率: 1.0x</div>
       <div class="row" style="margin-top:10px;">
         <button class="btn-primary" style="flex:2;" onclick="applyLogoArtToRoom()">ヘッダーに反映</button>
         <button class="btn-sub" style="flex:1; margin-top:0;" onclick="clearLogoPaint()">塗り直し</button>
@@ -1154,7 +450,6 @@
     </div>
   </div>
 
-  <!-- お絵かき拡大モーダル -->
   <div id="doodleExpandModal" class="modal-overlay fullscreen-modal hidden" onclick="if(event.target===this) closeExpandedDoodle()">
     <div class="modal-box">
       <h3>
@@ -1183,11 +478,16 @@
         <input type="range" class="lightness-slider" id="doodleLightExpand" min="8" max="96" value="55" oninput="onHslSliderChange('doodle', null, this.value)">
       </div>
       <canvas id="doodleExpandCanvas" class="draw-canvas" width="520" height="220"></canvas>
-      <div id="doodleViewLabel" class="view-hint">表示倍率: 1.0x（2本指ドラッグで移動・ピンチで拡大縮小）</div>
+      <div id="doodleViewLabel" class="view-hint">表示倍率: 1.0x</div>
+      <div class="row" style="margin-top:8px;">
+        <button class="btn-primary" style="flex:1;" onclick="applyToHeader('left')">ヘッダー左に</button>
+        <button class="btn-primary" style="flex:1;" onclick="applyToHeader('right')">ヘッダー右に</button>
+        <button class="btn-sub" style="flex:1; margin-top:0; color:#fff;" onclick="saveToGallery()">画廊に保存</button>
+        <button class="btn-reset" style="flex:1; margin-top:0;" onclick="clearDoodle()">全消去</button>
+      </div>
     </div>
   </div>
 
-  <!-- 画廊プレビューモーダル -->
   <div id="galleryPreviewModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('galleryPreviewModal')">
     <div class="modal-box wide" style="max-width: 720px;">
       <h3><span id="galleryPreviewTitle">作品プレビュー</span><button class="nav-btn" onclick="closeModal('galleryPreviewModal')">閉じる</button></h3>
@@ -1201,7 +501,6 @@
     </div>
   </div>
 
-  <!-- その他モーダル -->
   <div id="presetEditorModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('presetEditorModal')">
     <div class="modal-box">
       <h3><span>投票＆Match Shuffle 共通プリセット編集</span><button class="nav-btn" onclick="closeModal('presetEditorModal')">閉じる</button></h3>
@@ -1210,7 +509,7 @@
         <button class="btn-primary" onclick="addActivityPreset()">追加</button>
       </div>
       <div id="activityPresetEditorList" class="viewer-grid" style="margin-bottom:14px;"></div>
-      <button class="btn-sub" onclick="resetActivityPresetsToDefault()">初期プリセットに戻す</button>
+      <button class="btn-sub" onclick="resetActivityPresetsToDefault()">初期プリセット（11種）に戻す</button>
     </div>
   </div>
 
@@ -1240,7 +539,7 @@
       </div>
       <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">現在の登録数：<strong id="roleCountLabel" style="color:#fff;">0</strong> 件</div>
       <div id="roleEditorList" class="viewer-grid" style="margin-bottom:14px;"></div>
-      <button class="btn-sub" onclick="resetRolesToDefault()">初期プリセット（9種）に戻す</button>
+      <button class="btn-sub" onclick="resetRolesToDefault()">初期プリセット（18種）に戻す</button>
     </div>
   </div>
 
@@ -1260,14 +559,34 @@
   <div id="changelogModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('changelogModal')">
     <div class="modal-box">
       <h3><span>更新履歴</span><button class="nav-btn" onclick="closeModal('changelogModal')">閉じる</button></h3>
-      <div class="log-entry">
-        <div class="log-ver">v2.2.3</div>
-        <ul>
-          <li>誰かがミニゲームで遊んでいるとき、メイン画面に「プレイ中！」ジャンプボタンを表示</li>
-          <li>「ミニゲーム」をメニューから外に出し、ロビー下に「🎮 ミニゲーム」「🎨 お絵かき」の2列クイックボタンを追加</li>
-          <li>誰かがお絵かきしているとき、メイン画面＆メニュー背景にリアルタイムで反映されるように対応</li>
-          <li>プロフィールボタン押下時のエラー（<code>Can't find variable: userId</code>）を修正</li>
-        </ul>
+      <div class="changelog-scroll">
+        <div class="log-entry">
+          <div class="log-ver">v2.2.3</div>
+          <ul>
+            <li>誰かがミニゲームで遊んでいるとき、メイン画面に「プレイ中！」ジャンプボタンを表示</li>
+            <li>「ミニゲーム」をメニューから外し、ロビー下に「🎮 ミニゲーム」「🎨 お絵かき」の2列クイックボタンを追加</li>
+            <li><code>08 / Drawing Lounge</code> カードを削除し、背景お絵かきを縦持ちでも <code>520:220</code> 比率固定で反映</li>
+            <li>プロフィールボタン押下時のエラー（<code>Can't find variable: userId</code>）を修正</li>
+          </ul>
+        </div>
+        <div class="log-entry">
+          <div class="log-ver">v2.2.2</div>
+          <ul>
+            <li>クイックアクション導線と背景お絵かき反映の整理</li>
+          </ul>
+        </div>
+        <div class="log-entry">
+          <div class="log-ver">v2.2.1</div>
+          <ul>
+            <li>SE・読み上げ・コメント弾幕の常時ON運用とロビー現在地表示を追加</li>
+          </ul>
+        </div>
+        <div class="log-entry">
+          <div class="log-ver">v2.2.0</div>
+          <ul>
+            <li>「戦力会議」モーダルを追加</li>
+          </ul>
+        </div>
       </div>
     </div>
   </div>
@@ -1288,38 +607,17 @@
     </div>
   </div>
 
-  <!-- ? 使い方ガイド（フル版） -->
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
       <h3><span>ReQuiEm Base 使い方ガイド（v2.2.3）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
-      <p style="margin-top:0;">みんなでチーム分け・作戦会議・次ゲームの投票・ミニゲーム・お絵かきをリアルタイムで楽しむためのツールです。</p>
-
       <div class="help-step-box">
-        <h4>STEP 1｜参加する ＆ プロフィールを作る</h4>
-        <ol style="padding-left:18px; margin:4px 0;">
-          <li><strong>「01 / Player ID」</strong>で名前を入力して <strong>READY</strong> を押します（登録後は変更不可）。</li>
-          <li><strong>「通り名ガチャ」</strong>は1日1回まで回せます。「編集」からみんなで中身を増やせます。</li>
-          <li><strong>「プロフィール」</strong>から画像・紹介文・<strong>能力レーダーチャート</strong>を設定できます。</li>
-        </ol>
+        <h4>STEP 1｜参加 ＆ プロフィール</h4>
+        <p>名前登録・通り名ガチャ・レーダーチャート編集ができます。</p>
       </div>
-
       <div class="help-step-box">
-        <h4>STEP 2｜ロビー ＆ クイックボタン</h4>
-        <ul>
-          <li>ロビーのすぐ下の <strong>「🎮 ミニゲーム」</strong> から4つのゲームへ、<strong>「🎨 お絵かき」</strong> から拡大お絵かきモードへすぐ移動できます。</li>
-          <li>誰かがゲーム中のときは、<strong>「🟢 プレイ中！（参加）」</strong> ボタンからワンタップで合流できます。</li>
-          <li>誰かがお絵かきしているときは、<strong>背景やメニューの裏にリアルタイムで反映</strong>されます。</li>
-        </ul>
+        <h4>STEP 2｜ミニゲーム ＆ お絵かき</h4>
+        <p>ロビー下のボタンから移動でき、プレイ中バッジから合流できます。</p>
       </div>
-
-      <div class="help-step-box">
-        <h4>STEP 3｜戦力会議・チーム分け・投票・コメント</h4>
-        <ul>
-          <li>戦力会議・ランダム決め・あみだくじ・リアルタイム投票・Match Shuffle・画廊・ステッカーに対応しています。</li>
-          <li>※ iPhone / Safari 等では、<strong>最初に画面を1回タップすると</strong>他の人のコメント読み上げやSEが有効になります。</li>
-        </ul>
-      </div>
-
       <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="closeModal('helpModal')">閉じる</button>
     </div>
   </div>
@@ -1333,816 +631,6 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, collection, query, orderBy, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    const APP_VERSION = "v2.2.3";
-    const ADMIN_PASSWORD = "O51a1516";
-    const DEFAULT_PUBG_STATS = [
-      { label: "エイム", value: 70 },
-      { label: "立ち回り", value: 70 },
-      { label: "索敵", value: 70 },
-      { label: "状況判断", value: 70 },
-      { label: "連携", value: 70 },
-      { label: "メンタル", value: 70 }
-    ];
-    const firebaseConfig = {
-      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
-      authDomain: "requiem-base.firebaseapp.com",
-      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "requiem-base",
-      storageBucket: "requiem-base.firebasestorage.app",
-      messagingSenderId: "545871009365",
-      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
-    };
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const rtdb = getDatabase(app);
-
-    const TEAM_COLORS = ["#f2a900", "#ff6b2b", "#29b6f6", "#66bb6a", "#ef5350", "#ab47bc", "#26c6da", "#d4e157"];
-    const DEFAULT_ROLES = ["スズメ", "酔っぱらい", "ポテチ", "酒乱", "泣き上戸", "前後に動くよ", "左右に動くよ", "横に動くよ", "画伯"];
-    const DEFAULT_GAYA_PRESETS = [
-      { text: "ナイス！", color: "#4caf50" },
-      { text: "草", color: "#66bb6a" },
-      { text: "フラグ回収w", color: "#ff6b2b" },
-      { text: "ドン勝確定🍗", color: "#f2a900" },
-      { text: "神エイム🎯", color: "#29b6f6" },
-      { text: "待ってw", color: "#ef5350" },
-      { text: "GG!!", color: "#f2a900" },
-      { text: "🔥🔥🔥", color: "#ff6b2b" },
-      { text: "👏👏👏", color: "#ffffff" }
-    ];
-    const DEFAULT_ACTIVITY_PRESETS = ["クラシック", "TDM / アリーナ", "カスタム / ルーム", "Erangel", "Livik", "Sanhok / Miramar", "休憩・雑談"];
-    const DOODLE_PALETTE = ["#ffffff", "#f2a900", "#ff6b2b", "#ef5350", "#f48fb1", "#ab47bc", "#29b6f6", "#1e88e5", "#66bb6a", "#d4e157", "#90a4ae", "#111315"];
-    const PAD_X = 36, PAD_TOP = 30, PAD_BOT = 34;
-
-    const params = new URLSearchParams(window.location.search);
-    const roomId = params.get("room") || "default";
-    const pageJoinedAt = Date.now();
-    appVersionBadge.textContent = APP_VERSION;
-    footerVersion.textContent = APP_VERSION;
-    gayaDock.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
-
-    const liveBgDoodleCanvas = document.getElementById("liveBgDoodleCanvas");
-    function resizeLiveBgCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      liveBgDoodleCanvas.width = Math.round(window.innerWidth * dpr);
-      liveBgDoodleCanvas.height = Math.round(window.innerHeight * dpr);
-      renderDoodleBackground();
-    }
-    window.addEventListener("resize", resizeLiveBgCanvas);
-    setTimeout(resizeLiveBgCanvas, 0);
-
-    window.dismissBootSplash = () => {
-      if (!bootSplash.classList.contains("fade-out")) {
-        bootSplash.classList.add("fade-out");
-        setTimeout(() => { bootSplash.style.display = "none"; }, 500);
-      }
-    };
-    setTimeout(window.dismissBootSplash, 2100);
-
-    let fxParticles = [], fxAnimId = null;
-    function resizeFxCanvas() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
-    window.addEventListener("resize", resizeFxCanvas);
-    resizeFxCanvas();
-
-    function launchConfetti(count = 85) {
-      resizeFxCanvas();
-      const colors = ["#f2a900", "#ffffff", "#ff6b2b", "#29b6f6", "#66bb6a", "#ffd54f"];
-      const ox = window.innerWidth / 2, oy = window.innerHeight * 0.36;
-      for (let i = 0; i < count; i++) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = 4 + Math.random() * 11;
-        fxParticles.push({
-          x: ox + (Math.random() - 0.5) * 140, y: oy + (Math.random() - 0.5) * 40,
-          vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 4,
-          size: 4 + Math.random() * 6, color: colors[Math.floor(Math.random() * colors.length)],
-          rot: Math.random() * 360, vrot: (Math.random() - 0.5) * 14,
-          life: 1, decay: 0.008 + Math.random() * 0.01
-        });
-      }
-      if (!fxAnimId) stepFx();
-    }
-    function stepFx() {
-      const ctx = fxCanvas.getContext("2d");
-      ctx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      fxParticles = fxParticles.filter(p => p.life > 0);
-      for (const p of fxParticles) {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.vx *= 0.99; p.rot += p.vrot; p.life -= p.decay;
-        ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
-        ctx.translate(p.x, p.y); ctx.rotate((p.rot * Math.PI) / 180);
-        ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-        ctx.restore();
-      }
-      if (fxParticles.length) fxAnimId = requestAnimationFrame(stepFx);
-      else fxAnimId = null;
-    }
-
-    let userId = localStorage.getItem("rqb_userId");
-    if (!userId) { userId = Math.random().toString(36).slice(2, 10); localStorage.setItem("rqb_userId", userId); }
-    let myName = localStorage.getItem("rqb_myName") || "";
-    let myRole = localStorage.getItem("rqb_myRole") || "";
-    let roleState = JSON.parse(localStorage.getItem("rqb_roleDayState") || "{}");
-    let stickersVisible = localStorage.getItem("rqb_stickersVisible") !== "0";
-    let placingStickerId = null;
-    let prevRoomStatus = null, lastMkRunId = null, mkAnimTimer = null;
-    let lastAmidaCelebratedKey = null;
-    let pollCountdownTimer = null, lastFinalizedPollId = null;
-    let lastShuffleRunId = null, shuffleStepTimers = [], shuffleSpinTimer = null;
-
-    let currentViewers = [], currentHostId = null, roomData = {};
-    let nameLocksMap = {}, myLockConfirmed = false;
-    let profilesMap = {}, activeProfileUid = null, profileEditDraft = null, profileEditMode = false;
-    let warSelectedUids = new Set(), warDraftTeams = [];
-    let amidaSlots = {}, amidaStrokes = {}, amidaLive = {}, amidaExcludeMode = false;
-    let doodleStrokes = {}, doodleLive = {}, myDoodleStrokeKeys = [];
-    let galleryItemsMap = {}, stickersMap = {}, pollVotes = {}, amidaAnimFrame = null;
-    let brushColor = "#ffffff", brushSize = 4, doodleEraserMode = false, doodleFocusMode = false;
-    let doodleHue = 0, doodleLight = 55;
-    let logoBrushColor = "#f2a900", logoBrushSize = 6, logoEraserMode = false, logoExpanded = false, logoFocusMode = false, logoNormStrokes = [], logoCurrentStroke = null;
-    let logoHue = 40, logoLight = 55;
-
-    const viewTransform = { doodle: { scale: 1, cx: 0.5, cy: 0.5 }, logo: { scale: 1, cx: 0.5, cy: 0.5 } };
-
-    const roomRef = doc(db, "rooms", roomId);
-    const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
-    const nameLocksRef = ref(rtdb, `nameLocks/${roomId}`);
-    const profilesRef = ref(rtdb, `profiles/${roomId}`);
-    const stickersRef = ref(rtdb, `stickers/${roomId}`);
-    const hostRef = ref(rtdb, `host/${roomId}`);
-    const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
-    const activityRef = ref(rtdb, `activity/${roomId}`);
-    const pollVotesRef = ref(rtdb, `pollVotes/${roomId}`);
-    const amidaSlotsRef = ref(rtdb, `amidaSlots/${roomId}`);
-    const amidaStrokesRef = ref(rtdb, `amidaStrokes/${roomId}`);
-    const amidaLiveRef = ref(rtdb, `amidaLive/${roomId}`);
-    const doodleStrokesRef = ref(rtdb, `doodleStrokes/${roomId}`);
-    const doodleLiveRef = ref(rtdb, `doodleLive/${roomId}`);
-    const galleryColRef = collection(db, "rooms", roomId, "gallery");
-    const requestColRef = collection(db, "rooms", roomId, "featureRequests");
-
-    window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
-    window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
-
-    // ===== 誰かがミニゲームで遊んでいたら「プレイ中」バッジを出してジャンプ =====
-    const liveGamesBar = document.getElementById("liveGamesBar");
-    const GAME_META = [
-      { key: "oldmaid", label: "ババ抜き", file: "./oldmaid.html", check: (v) => v && v.status === "playing" },
-      { key: "uno",     label: "UNO",      file: "./uno.html",     check: (v) => v && v.status === "playing" },
-      { key: "sync",    label: "以心伝心", file: "./sync.html",    check: (v) => v && v.status === "answering" },
-      { key: "clash",   label: "数字かぶりNG", file: "./clash.html", check: (v) => v && v.status === "picking" && v.picks && Object.keys(v.picks).length > 0 }
-    ];
-    const activeGamesMap = {};
-
-    function renderLiveGamesBar() {
-      if (!liveGamesBar) return;
-      const list = GAME_META.filter(g => activeGamesMap[g.key]);
-      if (!list.length) {
-        liveGamesBar.classList.add("hidden");
-        liveGamesBar.innerHTML = "";
-        return;
-      }
-      liveGamesBar.classList.remove("hidden");
-      liveGamesBar.innerHTML = list.map(g =>
-        `<button type="button" class="live-game-btn" onclick="location.href='${g.file}' + location.search">🟢 ${escapeHtml(g.label)} プレイ中！（参加）</button>`
-      ).join("");
-    }
-
-    GAME_META.forEach(g => {
-      onValue(ref(rtdb, `games/${g.key}/${roomId}`), (snap) => {
-        activeGamesMap[g.key] = g.check(snap.val());
-        renderLiveGamesBar();
-      });
-    });
-
-    // ===== フリーコメント読み上げ =====
-    let ttsUnlocked = false, cachedJaVoice = null;
-    function loadJaVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      cachedJaVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja")) || voices.find(v => v.name && /kyoko|otoya|siri|japanese|ja/i.test(v.name)) || null;
-      return cachedJaVoice;
-    }
-    if ("speechSynthesis" in window) { loadJaVoice(); window.speechSynthesis.onvoiceschanged = loadJaVoice; }
-    function unlockTts() {
-      if (!("speechSynthesis" in window) || ttsUnlocked) return;
-      try {
-        loadJaVoice();
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        const u = new SpeechSynthesisUtterance(" ");
-        u.lang = "ja-JP"; u.volume = 0.01; u.rate = 2.0;
-        if (cachedJaVoice) u.voice = cachedJaVoice;
-        u.onend = () => { ttsUnlocked = true; };
-        window.speechSynthesis.speak(u);
-      } catch (e) {}
-    }
-    ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unlockTts, { passive: true, capture: true }));
-    function speakText(rawText) {
-      if (!("speechSynthesis" in window)) return;
-      const cleaned = String(rawText || "").replace(/^💬\s*/, "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
-      if (!cleaned) return;
-      try {
-        if (!cachedJaVoice) loadJaVoice();
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        const uttr = new SpeechSynthesisUtterance(cleaned);
-        uttr.lang = "ja-JP"; uttr.rate = 1.15; uttr.pitch = 1.0; uttr.volume = 1.0;
-        if (cachedJaVoice) uttr.voice = cachedJaVoice;
-        window.speechSynthesis.speak(uttr);
-      } catch (e) {}
-    }
-
-    // ===== プロフィール＆レーダーチャート =====
-    onValue(profilesRef, (snap) => {
-      profilesMap = snap.val() || {};
-      if (!memberDirModal.classList.contains("hidden")) renderMemberDirectory();
-      if (!warRoomModal.classList.contains("hidden")) renderWarRoom();
-      if (!profileModal.classList.contains("hidden") && activeProfileUid && !profileEditMode) renderProfileView(activeProfileUid);
-    });
-    function getAllKnownUids() {
-      const s = new Set();
-      currentViewers.forEach(v => s.add(v.userId));
-      Object.keys(nameLocksMap || {}).forEach(u => s.add(u));
-      Object.keys(profilesMap || {}).forEach(u => s.add(u));
-      if (userId && myName) s.add(userId);
-      return [...s];
-    }
-    function getMemberDisplayName(uid) {
-      const v = currentViewers.find(x => x.userId === uid);
-      if (v && v.name) return v.name;
-      if (nameLocksMap[uid]?.name) return nameLocksMap[uid].name;
-      if (profilesMap[uid]?.name) return profilesMap[uid].name;
-      if (uid === userId && myName) return myName;
-      return "メンバー";
-    }
-    function getMemberRole(uid) {
-      const v = currentViewers.find(x => x.userId === uid);
-      if (v && v.role) return v.role;
-      if (uid === userId && myRole) return myRole;
-      return "";
-    }
-    function isMemberOnline(uid) { return currentViewers.some(v => v.userId === uid); }
-    function getProfileData(uid) {
-      const p = profilesMap[uid] || {};
-      const stats = Array.isArray(p.stats) && p.stats.length >= 3
-        ? p.stats.map(s => ({ label: String(s.label || "項目"), value: Math.max(0, Math.min(100, Number(s.value) || 0)) }))
-        : DEFAULT_PUBG_STATS.map(s => ({ ...s }));
-      const avg = stats.length ? Math.round(stats.reduce((a, b) => a + b.value, 0) / stats.length) : 0;
-      return { userId: uid, name: getMemberDisplayName(uid), avatar: p.avatar || "", bio: p.bio || "", stats, avg };
-    }
-    function setAvatarElement(el, avatarUrl, fallbackName) {
-      el.innerHTML = avatarUrl ? `<img src="${avatarUrl}" alt="" style="width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;">` : (fallbackName || "?").slice(0, 1).toUpperCase();
-    }
-    function drawRadarChart(canvas, stats) {
-      const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2 + 4, radius = Math.min(W, H) * 0.33, n = Math.max(3, stats.length);
-      ctx.clearRect(0, 0, W, H);
-      for (let level = 1; level <= 5; level++) {
-        const r = (radius * level) / 5;
-        ctx.beginPath();
-        for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.PI * 2 * i) / n; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-        ctx.closePath(); ctx.strokeStyle = level === 5 ? "rgba(242,169,0,0.45)" : "rgba(255,255,255,0.12)"; ctx.lineWidth = level === 5 ? 1.5 : 1; ctx.stroke();
-      }
-      ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (let i = 0; i < n; i++) {
-        const a = -Math.PI / 2 + (Math.PI * 2 * i) / n;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-        ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = "#eceff1"; ctx.fillText(stats[i].label.slice(0, 7), cx + Math.cos(a) * (radius + 26), cy + Math.sin(a) * (radius + 22));
-      }
-      ctx.beginPath();
-      for (let i = 0; i < n; i++) {
-        const val = Math.max(0, Math.min(100, Number(stats[i].value) || 0)) / 100, a = -Math.PI / 2 + (Math.PI * 2 * i) / n;
-        const x = cx + Math.cos(a) * (radius * val), y = cy + Math.sin(a) * (radius * val); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-      }
-      ctx.closePath(); ctx.fillStyle = "rgba(242, 169, 0, 0.28)"; ctx.fill(); ctx.strokeStyle = "#f2a900"; ctx.lineWidth = 2.5; ctx.stroke();
-    }
-    function hexToRgba(hex, alpha) {
-      const h = hex.replace("#", "");
-      return `rgba(${parseInt(h.slice(0, 2), 16) || 242}, ${parseInt(h.slice(2, 4), 16) || 169}, ${parseInt(h.slice(4, 6), 16) || 0}, ${alpha})`;
-    }
-    function drawOverlapRadarChart(canvas, members) {
-      const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height, cx = W / 2, cy = H / 2 + 4, radius = Math.min(W, H) * 0.33;
-      const labels = DEFAULT_PUBG_STATS.map(s => s.label), n = labels.length;
-      ctx.clearRect(0, 0, W, H);
-      for (let level = 1; level <= 5; level++) {
-        const r = (radius * level) / 5;
-        ctx.beginPath();
-        for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.PI * 2 * i) / n; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
-        ctx.closePath(); ctx.strokeStyle = level === 5 ? "rgba(242,169,0,0.45)" : "rgba(255,255,255,0.12)"; ctx.lineWidth = level === 5 ? 1.5 : 1; ctx.stroke();
-      }
-      ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      for (let i = 0; i < n; i++) {
-        const a = -Math.PI / 2 + (Math.PI * 2 * i) / n;
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * radius, cy + Math.sin(a) * radius);
-        ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 1; ctx.stroke();
-        ctx.fillStyle = "#eceff1"; ctx.fillText(labels[i], cx + Math.cos(a) * (radius + 26), cy + Math.sin(a) * (radius + 22));
-      }
-      if (!members.length) { ctx.fillStyle = "#8c969c"; ctx.fillText("上のリストからメンバーを選択", cx, cy); return; }
-      members.slice(0, 6).forEach((m, mIdx) => {
-        const color = TEAM_COLORS[mIdx % TEAM_COLORS.length];
-        ctx.beginPath();
-        for (let i = 0; i < n; i++) {
-          const found = m.stats.find(s => s.label === labels[i]), val = (found ? found.value : m.avg) / 100, a = -Math.PI / 2 + (Math.PI * 2 * i) / n;
-          const x = cx + Math.cos(a) * (radius * val), y = cy + Math.sin(a) * (radius * val); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.closePath(); ctx.fillStyle = hexToRgba(color, 0.16); ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.stroke();
-      });
-    }
-    function renderWarTeams() {
-      if (!warDraftTeams.length) { warTeamsGrid.innerHTML = `<span class="status-note">メンバーを選択して「戦力バランスで自動編成」を押してください。</span>`; warApplyTeamsBtn.classList.add("hidden"); return; }
-      warApplyTeamsBtn.classList.remove("hidden");
-      warTeamsGrid.innerHTML = warDraftTeams.map((team, tIdx) => {
-        const avg = team.length ? Math.round(team.reduce((a, b) => a + b.avg, 0) / team.length) : 0, nextIdx = (tIdx + 1) % warDraftTeams.length;
-        const rows = team.map((m, mIdx) => `<div class="war-team-member"><span>${escapeHtml(m.name)} <small style="color:var(--pubg-yellow);">${m.avg}</small></span>${warDraftTeams.length > 1 ? `<button type="button" class="war-move-btn" onclick="moveWarMember(${tIdx}, ${mIdx}, ${nextIdx})">T${nextIdx + 1}へ</button>` : ""}</div>`).join("");
-        return `<div class="war-team-box" style="--team-color:${TEAM_COLORS[tIdx % TEAM_COLORS.length]}"><div class="team-header"><span>TEAM ${tIdx + 1}</span><span>平均 ${avg}</span></div>${rows || `<div class="status-note" style="margin:0;">なし</div>`}</div>`;
-      }).join("");
-    }
-    window.renderWarRoom = () => {
-      const sortMode = warSortSelect.value, list = getAllKnownUids().map(uid => getProfileData(uid));
-      sortMode === "total_desc" ? list.sort((a, b) => b.avg - a.avg || a.name.localeCompare(b.name, "ja")) : list.sort((a, b) => a.name.localeCompare(b.name, "ja"));
-      warMemberList.innerHTML = list.length ? list.map(m => `<div class="war-member-row ${warSelectedUids.has(m.userId) ? "selected" : ""}" onclick="toggleWarSelect('${escapeAttr(m.userId)}')"><div class="war-member-left"><span>${warSelectedUids.has(m.userId) ? "☑" : "☐"}</span><span class="war-badge ${isMemberOnline(m.userId) ? "on" : ""}">${isMemberOnline(m.userId) ? "ON" : "OFF"}</span><span style="font-size:13px;font-weight:800;color:#fff;">${escapeHtml(m.name)}</span></div><span class="war-score">総合 ${m.avg}</span></div>`).join("") : `<span class="status-note">登録されているメンバーがまだいません。</span>`;
-      const selectedProfiles = list.filter(m => warSelectedUids.has(m.userId));
-      drawOverlapRadarChart(warRoomRadarCanvas, selectedProfiles);
-      warRadarLegend.innerHTML = selectedProfiles.slice(0, 6).map((m, idx) => `<span class="war-legend-item"><span class="war-legend-dot" style="background:${TEAM_COLORS[idx % TEAM_COLORS.length]};"></span>${escapeHtml(m.name)} (${m.avg})</span>`).join("");
-      renderWarTeams();
-    };
-    window.openWarRoom = () => {
-      if (document.activeElement !== warRoomMemoInput) warRoomMemoInput.value = roomData.warRoomMemo || "";
-      if (!warSelectedUids.size) getAllKnownUids().slice(0, 4).forEach(uid => warSelectedUids.add(uid));
-      renderWarRoom(); openModal("warRoomModal");
-    };
-    window.toggleWarSelect = (uid) => { warSelectedUids.has(uid) ? warSelectedUids.delete(uid) : warSelectedUids.add(uid); renderWarRoom(); };
-    window.warSelectAll = () => { getAllKnownUids().forEach(uid => warSelectedUids.add(uid)); renderWarRoom(); };
-    window.warClearSelection = () => { warSelectedUids.clear(); renderWarRoom(); };
-    window.saveWarRoomMemo = async () => { await setDoc(roomRef, { warRoomMemo: warRoomMemoInput.value }, { merge: true }); playSe("lock"); alert("戦力会議メモを保存しました！"); };
-    window.autoBalanceWarTeams = () => {
-      const selected = [...warSelectedUids].map(uid => getProfileData(uid));
-      if (selected.length < 2) { alert("2人以上選択してください。"); return; }
-      const count = Math.max(2, Math.min(selected.length, parseInt(warTeamCount.value, 10) || 2));
-      selected.sort((a, b) => b.avg - a.avg);
-      const teams = Array.from({ length: count }, () => []);
-      selected.forEach((m) => { teams.sort((a, b) => a.reduce((s, x) => s + x.avg, 0) - b.reduce((s, x) => s + x.avg, 0)); teams[0].push(m); });
-      warDraftTeams = teams; playSe("lock"); renderWarTeams();
-    };
-    window.moveWarMember = (fromIdx, memberIdx, toIdx) => { const [m] = warDraftTeams[fromIdx].splice(memberIdx, 1); if (m) warDraftTeams[toIdx].push(m); renderWarTeams(); };
-    window.applyWarTeamsToResult = async () => {
-      if (!warDraftTeams.length) return;
-      const teamsObj = {};
-      warDraftTeams.forEach((t, idx) => { teamsObj[`TEAM ${idx + 1}`] = t.map(m => m.name); });
-      await setDoc(roomRef, { mode: "random", status: "done", teams: teamsObj, shuffleRunId: null, updatedAt: Date.now() }, { merge: true });
-      closeModal("warRoomModal"); playSe("fanfare"); launchConfetti(80);
-      teamResultCard.scrollIntoView({ behavior: "smooth", block: "center" });
-    };
-    function renderProfileView(uid) {
-      const p = getProfileData(uid);
-      profileModalTitle.textContent = `${p.name} のページ`; profileNameView.textContent = p.name;
-      const role = getMemberRole(uid);
-      profileRoleView.innerHTML = role ? `<span class="role-tag" style="margin-left:0;">${escapeHtml(role)}</span>` : "";
-      profileBioView.textContent = p.bio || "まだ紹介文がありません。「編集する」から設定できます。";
-      setAvatarElement(profileAvatarView, p.avatar, p.name); drawRadarChart(profileRadarCanvas, p.stats);
-      profileStatSummary.innerHTML = p.stats.map(s => `<div class="stat-pill"><span>${escapeHtml(s.label)}</span><strong>${s.value}</strong></div>`).join("");
-    }
-    function renderProfileStatEditor() {
-      if (!profileEditDraft) return;
-      profileStatEditorList.innerHTML = profileEditDraft.stats.map((s, idx) => `<div class="stat-edit-row"><input type="text" value="${escapeAttr(s.label)}" maxlength="10" oninput="updateDraftStatLabel(${idx}, this.value)"><input type="range" min="0" max="100" value="${s.value}" oninput="updateDraftStatVal(${idx}, this.value)"><span class="stat-val-badge" id="draftStatVal_${idx}">${s.value}</span><button type="button" class="role-chip-del" onclick="removeProfileStatRow(${idx})">×</button></div>`).join("");
-    }
-    window.openProfileModal = (uid) => {
-      const targetUid = uid || userId;
-      if (!targetUid) return;
-      activeProfileUid = targetUid; profileEditMode = false;
-      profileViewArea.classList.remove("hidden"); profileEditArea.classList.add("hidden");
-      profileEditToggleBtn.textContent = "編集する"; renderProfileView(targetUid); openModal("profileModal");
-    };
-    window.toggleProfileEditMode = () => {
-      if (!activeProfileUid) return;
-      if (profileEditMode) { cancelProfileEdit(); return; }
-      const p = getProfileData(activeProfileUid);
-      profileEditDraft = { avatar: p.avatar, bio: p.bio, stats: p.stats.map(s => ({ ...s })) };
-      profileEditMode = true; profileViewArea.classList.add("hidden"); profileEditArea.classList.remove("hidden");
-      profileEditToggleBtn.textContent = "閲覧に戻る"; profileBioInput.value = profileEditDraft.bio;
-      setAvatarElement(profileAvatarEditPreview, profileEditDraft.avatar, p.name); renderProfileStatEditor();
-    };
-    window.cancelProfileEdit = () => { profileEditMode = false; profileEditDraft = null; profileViewArea.classList.remove("hidden"); profileEditArea.classList.add("hidden"); profileEditToggleBtn.textContent = "編集する"; if (activeProfileUid) renderProfileView(activeProfileUid); };
-    window.updateDraftStatLabel = (idx, val) => { if (profileEditDraft?.stats[idx]) profileEditDraft.stats[idx].label = val; };
-    window.updateDraftStatVal = (idx, val) => { const num = Math.max(0, Math.min(100, Number(val) || 0)); if (profileEditDraft?.stats[idx]) profileEditDraft.stats[idx].value = num; const b = document.getElementById(`draftStatVal_${idx}`); if (b) b.textContent = num; };
-    window.addProfileStatRow = () => { if (!profileEditDraft || profileEditDraft.stats.length >= 10) return; profileEditDraft.stats.push({ label: "新項目", value: 50 }); renderProfileStatEditor(); };
-    window.removeProfileStatRow = (idx) => { if (!profileEditDraft || profileEditDraft.stats.length <= 3) return; profileEditDraft.stats.splice(idx, 1); renderProfileStatEditor(); };
-    window.resetProfileStatsDefault = () => { if (!profileEditDraft) return; profileEditDraft.stats = DEFAULT_PUBG_STATS.map(s => ({ ...s })); renderProfileStatEditor(); };
-    window.clearProfileAvatarDraft = () => { if (!profileEditDraft) return; profileEditDraft.avatar = ""; setAvatarElement(profileAvatarEditPreview, "", getMemberDisplayName(activeProfileUid)); };
-    window.onProfileAvatarPicked = (e) => {
-      const file = e.target.files?.[0]; if (!file || !profileEditDraft) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas"); c.width = 160; c.height = 160;
-          const ctx = c.getContext("2d"), m = Math.min(img.naturalWidth, img.naturalHeight);
-          ctx.drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, 160, 160);
-          profileEditDraft.avatar = c.toDataURL("image/jpeg", 0.78);
-          setAvatarElement(profileAvatarEditPreview, profileEditDraft.avatar, getMemberDisplayName(activeProfileUid));
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file); e.target.value = "";
-    };
-    window.saveProfileEdit = async () => {
-      if (!activeProfileUid || !profileEditDraft) return;
-      const stats = profileEditDraft.stats.map(s => ({ label: (s.label || "項目").trim().slice(0, 10) || "項目", value: Math.max(0, Math.min(100, Number(s.value) || 0)) }));
-      const payload = { userId: activeProfileUid, name: getMemberDisplayName(activeProfileUid), avatar: profileEditDraft.avatar || "", bio: profileBioInput.value.trim(), stats, updatedAt: Date.now() };
-      await set(ref(rtdb, `profiles/${roomId}/${activeProfileUid}`), payload);
-      profilesMap[activeProfileUid] = payload; cancelProfileEdit(); playSe("lock");
-    };
-    function renderMemberDirectory() {
-      const uids = getAllKnownUids().sort((a, b) => getMemberDisplayName(a).localeCompare(getMemberDisplayName(b), "ja"));
-      memberDirGrid.innerHTML = uids.length ? uids.map(uid => {
-        const p = getProfileData(uid), role = getMemberRole(uid);
-        const av = p.avatar ? `<img class="member-dir-avatar" src="${p.avatar}" alt="">` : `<div class="member-dir-avatar">${escapeHtml(p.name.slice(0, 1).toUpperCase())}</div>`;
-        return `<div class="member-dir-card" onclick="closeModal('memberDirModal'); openProfileModal('${escapeAttr(uid)}')">${av}<div style="font-size:13px;font-weight:800;color:#fff;">${escapeHtml(p.name)}</div><div style="font-size:10px;color:var(--text-muted);margin-top:2px;">総合 ${p.avg}</div>${role ? `<div style="margin-top:3px;"><span class="role-tag" style="margin-left:0;">${escapeHtml(role)}</span></div>` : ""}</div>`;
-      }).join("") : `<span class="status-note">まだ登録メンバーがいません。</span>`;
-    }
-    window.openMemberDirectory = () => { renderMemberDirectory(); openModal("memberDirModal"); };
-
-    // ===== ステッカー・スタンプ・SE・コメント =====
-    function updateStickersVisibleUI() { document.body.classList.toggle("stickers-hidden", !stickersVisible); stickerToggleLabel.textContent = `ステッカー表示：${stickersVisible ? "ON" : "OFF"}`; }
-    updateStickersVisibleUI();
-    window.toggleStickersVisible = () => { stickersVisible = !stickersVisible; localStorage.setItem("rqb_stickersVisible", stickersVisible ? "1" : "0"); updateStickersVisibleUI(); };
-    window.clearAllStickers = async () => { if (confirm("画面に貼られているステッカーをすべて剥がしますか？")) { await remove(stickersRef); closeModal("menuModal"); } };
-    window.startStickerPlacement = (id) => { if (!galleryItemsMap[id]) return; placingStickerId = id; stickersVisible = true; updateStickersVisibleUI(); closeModal("galleryModal"); closeModal("galleryPreviewModal"); document.body.classList.add("sticker-placing"); stickerPlaceBanner.classList.remove("hidden"); };
-    window.cancelStickerPlacement = () => { placingStickerId = null; document.body.classList.remove("sticker-placing"); stickerPlaceBanner.classList.add("hidden"); };
-    window.removeSticker = (key) => remove(ref(rtdb, `stickers/${roomId}/${key}`));
-    document.addEventListener("click", (e) => {
-      if (!placingStickerId || e.target.closest("#stickerPlaceBanner") || e.target.closest(".modal-overlay:not(.hidden)")) return;
-      const item = galleryItemsMap[placingStickerId]; if (!item?.image) { cancelStickerPlacement(); return; }
-      push(stickersRef, { image: item.image, xPct: Math.max(8, Math.min(92, (e.pageX / Math.max(1, window.innerWidth)) * 100)), yPx: Math.max(48, e.pageY), rot: (Math.random() * 18 - 9).toFixed(1), by: myName || "メンバー", createdAt: Date.now() });
-      playSe("lock"); cancelStickerPlacement();
-    }, true);
-    onValue(stickersRef, (snap) => {
-      stickersMap = snap.val() || {};
-      stickerLayer.innerHTML = Object.entries(stickersMap).map(([key, s]) => s?.image ? `<div class="sticker-item" style="left:${s.xPct || 50}%;top:${s.yPx || 120}px;--rot:${s.rot || 0}deg;"><img src="${s.image}" alt="Sticker"><button class="sticker-del" onclick="event.stopPropagation();removeSticker('${escapeAttr(key)}')">×</button></div>` : "").join("");
-    });
-    window.sendStampDanmaku = (id) => { const item = galleryItemsMap[id]; if (!item?.image) return; const r = push(danmakuRef); set(r, { kind: "image", image: item.image, by: myName || item.by || "", ts: Date.now() }); setTimeout(() => remove(r), 10000); closeModal("galleryModal"); closeModal("galleryPreviewModal"); };
-
-    let audioCtx = null;
-    function ensureAudioCtx() { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {}); return audioCtx; }
-    ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, () => ensureAudioCtx(), { passive: true, capture: true }));
-    function playTone(ctx, freq, startOffset, duration, type = "triangle", volume = 0.14) {
-      const now = ctx.currentTime + startOffset, osc = ctx.createOscillator(), gain = ctx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, now); gain.gain.setValueAtTime(0.0001, now); gain.gain.exponentialRampToValueAtTime(volume, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration + 0.02);
-    }
-    function playSe(kind) {
-      const ctx = ensureAudioCtx(); if (!ctx || ctx.state !== "running") return;
-      if (kind === "tick") playTone(ctx, 740, 0, 0.045, "square", 0.06);
-      else if (kind === "lock") { playTone(ctx, 660, 0, 0.09, "triangle", 0.14); playTone(ctx, 990, 0.06, 0.16, "triangle", 0.16); }
-      else if (kind === "start") { playTone(ctx, 440, 0, 0.08, "triangle", 0.12); playTone(ctx, 554, 0.07, 0.08, "triangle", 0.12); playTone(ctx, 659, 0.14, 0.18, "triangle", 0.14); }
-      else if (kind === "fanfare") { playTone(ctx, 523.25, 0, 0.11, "triangle", 0.16); playTone(ctx, 659.25, 0.11, 0.11, "triangle", 0.16); playTone(ctx, 783.99, 0.22, 0.11, "triangle", 0.16); playTone(ctx, 1046.5, 0.34, 0.42, "triangle", 0.18); }
-      else if (kind === "chime") { playTone(ctx, 1318.5, 0, 0.55, "sine", 0.14); playTone(ctx, 1975.5, 0.01, 0.35, "sine", 0.06); }
-    }
-
-    const activeOffscreen = new Map(); let lastActivityEmit = {};
-    function emitActivity(sectionId, label) {
-      const now = Date.now(); if (lastActivityEmit[sectionId] && now - lastActivityEmit[sectionId] < 1200) return;
-      lastActivityEmit[sectionId] = now; const r = push(activityRef); set(r, { sectionId, label, by: myName || "メンバー", uid: userId, ts: now }); setTimeout(() => remove(r), 7000);
-    }
-    onChildAdded(activityRef, (snap) => {
-      const v = snap.val(); if (!v?.sectionId || v.uid === userId || (v.ts && v.ts < pageJoinedAt - 1500)) return;
-      activeOffscreen.set(v.sectionId, { ...v, expiresAt: Date.now() + 5500 }); renderActivityNav();
-    });
-    function renderActivityNav() {
-      const now = Date.now(), tops = [], bots = [];
-      for (const [secId, info] of activeOffscreen.entries()) {
-        if (info.expiresAt < now) { activeOffscreen.delete(secId); continue; }
-        const el = document.getElementById(secId); if (!el || el.classList.contains("hidden")) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom < 40) tops.push(info); else if (rect.top > window.innerHeight - 100) bots.push(info);
-      }
-      const mkHtml = (arr, arrow) => arr.slice(-2).map(it => `<button class="activity-pill" onclick="jumpToSection('${escapeAttr(it.sectionId)}')"><span class="dir">${arrow}</span>${escapeHtml(it.by)} ${escapeHtml(it.label)}</button>`).join("");
-      activityNavTop.innerHTML = mkHtml(tops, "↑"); activityNavBottom.innerHTML = mkHtml(bots, "↓");
-    }
-    window.jumpToSection = (id) => { document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" }); activeOffscreen.delete(id); renderActivityNav(); };
-    window.addEventListener("scroll", () => renderActivityNav(), { passive: true });
-    setInterval(renderActivityNav, 1200);
-
-    // ===== 名前・ロック・エラー・お絵かき・ロビー・HOST・投票・画廊 =====
-    function hslToHex(h, s = 95, l = 55) { s /= 100; l /= 100; const k = (n) => (n + h / 30) % 12; const a = s * Math.min(l, 1 - l); const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); const x = (v) => Math.round(v * 255).toString(16).padStart(2, "0"); return `#${x(f(0))}${x(f(8))}${x(f(4))}`; }
-    function syncHslUI(target, hexColor) {
-      if (target === "logo") { logoColorPreview.style.background = hexColor; logoLightSlider.style.setProperty("--hue-color", hslToHex(logoHue, 95, 50)); logoHueSlider.value = String(logoHue); logoLightSlider.value = String(logoLight); }
-      else { doodleColorPreviewMain.style.background = hexColor; doodleColorPreviewExpand.style.background = hexColor; const hh = hslToHex(doodleHue, 95, 50); doodleLightMain.style.setProperty("--hue-color", hh); doodleLightExpand.style.setProperty("--hue-color", hh); doodleHueMain.value = doodleHueExpand.value = String(doodleHue); doodleLightMain.value = doodleLightExpand.value = String(doodleLight); }
-    }
-    window.onHslSliderChange = (target, hue, lightness) => {
-      if (target === "logo") { if (hue !== null) logoHue = Number(hue) || 0; if (lightness !== null) logoLight = Number(lightness) || 55; const hex = hslToHex(logoHue, 95, logoLight); logoEraserMode = false; logoBrushColor = hex; syncLogoToolbarUI(); syncHslUI("logo", hex); }
-      else { if (hue !== null) doodleHue = Number(hue) || 0; if (lightness !== null) doodleLight = Number(lightness) || 55; const hex = hslToHex(doodleHue, 95, doodleLight); doodleEraserMode = false; brushColor = hex; syncDoodleToolbarUI(); syncHslUI("doodle", hex); }
-    };
-    syncHslUI("doodle", brushColor); syncHslUI("logo", logoBrushColor);
-
-    function renderPlayerCardUI() {
-      if (myName) { playerCard.classList.add("slim"); playerRegisterArea.classList.add("hidden"); playerSlimArea.classList.remove("hidden"); playerSlimName.textContent = myName; }
-      else { playerCard.classList.remove("slim"); playerRegisterArea.classList.remove("hidden"); playerSlimArea.classList.add("hidden"); myNameInput.value = ""; }
-      updateMyRoleUI();
-    }
-    function getTodayKey() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`; }
-    function isRolledToday() { return roleState.date === getTodayKey() && !!roleState.rolledToday; }
-    function saveRoleState() { localStorage.setItem("rqb_roleDayState", JSON.stringify(roleState)); }
-    function updateMyRoleUI() {
-      const locked = isRolledToday() && !!myRole;
-      myRoleDisplay.textContent = myRole || "未設定"; rollRoleBtn.disabled = isRolledToday(); clearRoleBtn.disabled = locked;
-      roleLockNote.textContent = locked ? "本日分の通り名は確定済み（翌日から変更可）" : (isRolledToday() ? "本日の通り名ガチャは使用済み（翌日から再抽選可）" : "1日1回まで回せます（設定した日は外せません）");
-    }
-    function registerNameLock(name) { if (!name) return; myLockConfirmed = true; set(ref(rtdb, `nameLocks/${roomId}/${userId}`), { userId, name, updatedAt: Date.now() }).catch(() => {}); }
-    window.saveMyName = () => {
-      if (myName) { alert("名前はロックされています。"); return; }
-      const name = myNameInput.value.trim(); if (!name) return;
-      if (!confirm(`プレイヤー名を「${name}」で確定しますか？`)) return;
-      myName = name; localStorage.setItem("rqb_myName", name); registerNameLock(name); renderPlayerCardUI(); setupPresence(name);
-    };
-    function renderNameUnlockList() {
-      const entries = Object.entries(nameLocksMap || {}).map(([uid, v]) => ({ userId: uid, name: v?.name || "(不明)", updatedAt: v?.updatedAt || 0 })).sort((a, b) => a.name.localeCompare(b.name, "ja"));
-      nameUnlockList.innerHTML = entries.length ? entries.map(item => `<div class="unlock-row"><div class="unlock-info"><div class="unlock-name">${escapeHtml(item.name)}${item.userId === userId ? "（この端末）" : ""}</div><div class="unlock-meta">ID: ${escapeHtml(item.userId)}</div></div><button class="btn-unlock-one" onclick="unlockTargetName('${escapeAttr(item.userId)}','${escapeAttr(item.name)}')">解除</button></div>`).join("") : `<span class="status-note">ロック登録なし</span>`;
-    }
-    window.openNameUnlockManager = () => { if (prompt("管理者パスワード：") !== ADMIN_PASSWORD) { alert("パスワードが違います。"); return; } closeModal("menuModal"); renderNameUnlockList(); openModal("nameUnlockModal"); };
-    window.unlockTargetName = async (targetUid, targetName) => { if (!confirm(`「${targetName}」のロックを解除しますか？`)) return; await remove(ref(rtdb, `nameLocks/${roomId}/${targetUid}`)); await remove(ref(rtdb, `presence/${roomId}/${targetUid}`)); };
-    onValue(nameLocksRef, (snap) => {
-      nameLocksMap = snap.val() || {};
-      if (myName && !nameLocksMap[userId]) {
-        if (myLockConfirmed) { myLockConfirmed = false; myName = ""; localStorage.removeItem("rqb_myName"); remove(ref(rtdb, `presence/${roomId}/${userId}`)).catch(() => {}); renderPlayerCardUI(); alert("管理者によって名前のロックが解除されました。"); }
-        else registerNameLock(myName);
-      } else if (myName) myLockConfirmed = true;
-      if (!nameUnlockModal.classList.contains("hidden")) renderNameUnlockList();
-    });
-    async function reportError(context, err) {
-      const code = "RQB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
-      errorCodeBadge.textContent = code; errorDetailText.textContent = `発生箇所: ${context} / 詳細: ${err?.message || String(err || "Unknown")}`; openModal("errorModal");
-      try { await addDoc(collection(db, "errorLogs"), { code, version: APP_VERSION, roomId, context, userId, createdAt: Date.now() }); } catch (e) {}
-    }
-    window.addEventListener("error", (e) => reportError("window.error", e.error || e.message));
-    window.addEventListener("unhandledrejection", (e) => reportError("unhandledrejection", e.reason));
-
-    function clampViewPan(vt) { const h = 0.5 / vt.scale; vt.cx = Math.max(h, Math.min(1 - h, vt.cx)); vt.cy = Math.max(h, Math.min(1 - h, vt.cy)); }
-    function screenToViewNorm(canvas, clientX, clientY, vt) {
-      const r = canvas.getBoundingClientRect(), sx = Math.max(0, Math.min(1, (clientX - r.left) / Math.max(1, r.width))), sy = Math.max(0, Math.min(1, (clientY - r.top) / Math.max(1, r.height))), span = 1 / vt.scale;
-      return { x: Math.max(0, Math.min(1, vt.cx + (sx - 0.5) * span)), y: Math.max(0, Math.min(1, vt.cy + (sy - 0.5) * span)) };
-    }
-    function applyViewTransformToCtx(ctx, W, H, vt) { ctx.translate(W / 2, H / 2); ctx.scale(vt.scale, vt.scale); ctx.translate(-vt.cx * W, -vt.cy * H); }
-    function updateViewLabels() { doodleViewLabel.textContent = `表示倍率: ${viewTransform.doodle.scale.toFixed(1)}x`; logoViewLabel.textContent = `表示倍率: ${viewTransform.logo.scale.toFixed(1)}x`; }
-    window.resetDoodleView = () => { viewTransform.doodle = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels(); renderDoodleAll(); };
-    window.resetLogoView = () => { viewTransform.logo = { scale: 1, cx: 0.5, cy: 0.5 }; updateViewLabels(); drawLogoOutlineGuide(); redrawLogoPaint(); };
-    function attachTwoFingerPanZoom(canvas, vtKey, onRedraw) {
-      const pointers = new Map(); let prevCenter = null, prevDist = null;
-      canvas.addEventListener("pointerdown", (e) => { pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pointers.size === 2) { const pts = [...pointers.values()]; prevCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }; prevDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); } });
-      canvas.addEventListener("pointermove", (e) => {
-        if (!pointers.has(e.pointerId)) return; pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.size >= 2) {
-          const pts = [...pointers.values()], center = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 }, dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), vt = viewTransform[vtKey], r = canvas.getBoundingClientRect();
-          if (prevDist && dist > 10) vt.scale = Math.max(1, Math.min(4, vt.scale * (dist / prevDist)));
-          if (prevCenter && r.width > 0 && r.height > 0) { vt.cx -= (center.x - prevCenter.x) / r.width / vt.scale; vt.cy -= (center.y - prevCenter.y) / r.height / vt.scale; }
-          clampViewPan(vt); prevCenter = center; prevDist = dist; updateViewLabels(); onRedraw();
-        }
-      });
-      const rel = (e) => { pointers.delete(e.pointerId); if (pointers.size < 2) { prevCenter = null; prevDist = null; } };
-      canvas.addEventListener("pointerup", rel); canvas.addEventListener("pointercancel", rel);
-      return () => pointers.size >= 2;
-    }
-    function fitCanvasToRatio(canvas, ratioW, ratioH, maxHeightRatio = 0.54) {
-      const box = canvas.parentElement; if (!box) return;
-      const rect = box.getBoundingClientRect(), availW = Math.max(240, (rect.width || window.innerWidth) - 16), availH = Math.max(120, Math.min((rect.height || window.innerHeight * maxHeightRatio), window.innerHeight * maxHeightRatio));
-      let cssW = availW, cssH = cssW * (ratioH / ratioW); if (cssH > availH) { cssH = availH; cssW = cssH * (ratioW / ratioH); }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.style.width = `${Math.round(cssW)}px`; canvas.style.height = `${Math.round(cssH)}px`; canvas.style.margin = "0 auto";
-      canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
-    }
-
-    const logoGuideCanvas = document.getElementById("logoGuideCanvas"), logoPaintCanvas = document.getElementById("logoPaintCanvas");
-    let logoDrawing = false;
-    const isLogoMultiTouch = attachTwoFingerPanZoom(logoPaintCanvas, "logo", () => { drawLogoOutlineGuide(); redrawLogoPaint(); });
-    function syncLogoToolbarUI() { document.querySelectorAll(".logo-color-btn").forEach(b => b.classList.toggle("active", !logoEraserMode && b.dataset.color === logoBrushColor)); logoEraserBtn.classList.toggle("active", logoEraserMode); }
-    function renderLogoPalette() { logoPaletteGrid.innerHTML = DOODLE_PALETTE.map(hex => `<button type="button" class="color-btn logo-color-btn" data-color="${hex}" style="background:${hex};" onclick="setLogoBrush('${hex}')"></button>`).join(""); syncLogoToolbarUI(); }
-    renderLogoPalette();
-    function renderLogoGuideTo(ctx, W, H, useVT) { const s = W / 520; ctx.clearRect(0, 0, W, H); ctx.save(); if (useVT) applyViewTransformToCtx(ctx, W, H, viewTransform.logo); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${54 * s}px sans-serif`; ctx.strokeStyle = "rgba(236,239,241,0.65)"; ctx.lineWidth = 2.5 * s; ctx.strokeText("ReQuiEm Base", W / 2, H / 2 - 6 * s); ctx.restore(); }
-    function renderLogoStrokesTo(ctx, W, H, useVT, inc) {
-      const s = W / 520; ctx.save(); if (useVT) applyViewTransformToCtx(ctx, W, H, viewTransform.logo);
-      const all = inc && logoCurrentStroke ? [...logoNormStrokes, logoCurrentStroke] : logoNormStrokes;
-      all.forEach(st => { if (!st?.pts?.length) return; ctx.save(); ctx.globalCompositeOperation = st.erase ? "destination-out" : "source-over"; ctx.strokeStyle = st.color; ctx.lineWidth = (st.erase ? st.size * 2.2 : st.size) * s; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(st.pts[0].x * W, st.pts[0].y * H); for (let i = 1; i < st.pts.length; i++) ctx.lineTo(st.pts[i].x * W, st.pts[i].y * H); ctx.stroke(); ctx.restore(); });
-      ctx.restore();
-    }
-    function drawLogoOutlineGuide() { renderLogoGuideTo(logoGuideCanvas.getContext("2d"), logoGuideCanvas.width, logoGuideCanvas.height, logoExpanded || logoFocusMode || viewTransform.logo.scale > 1); }
-    function redrawLogoPaint() { const ctx = logoPaintCanvas.getContext("2d"); ctx.clearRect(0, 0, logoPaintCanvas.width, logoPaintCanvas.height); renderLogoStrokesTo(ctx, logoPaintCanvas.width, logoPaintCanvas.height, logoExpanded || logoFocusMode || viewTransform.logo.scale > 1, true); }
-    function syncLogoCanvasSize() { const wrap = logoPaintCanvas.parentElement; if (!wrap) return; const dpr = Math.min(window.devicePixelRatio || 1, 2); const r = wrap.getBoundingClientRect(); const w = Math.max(320, Math.round((r.width || 520) * dpr)), h = Math.round(w * (140 / 520)); [logoGuideCanvas, logoPaintCanvas].forEach(c => { c.width = w; c.height = h; }); drawLogoOutlineGuide(); redrawLogoPaint(); }
-    window.openLogoEditor = () => { openModal("logoEditorModal"); requestAnimationFrame(() => requestAnimationFrame(syncLogoCanvasSize)); };
-    window.closeLogoEditor = () => { logoExpanded = logoFocusMode = false; logoEditorModal.classList.remove("fullscreen-modal", "draw-focus"); closeModal("logoEditorModal"); };
-    window.toggleLogoExpand = () => { logoExpanded = logoEditorModal.classList.toggle("fullscreen-modal"); logoExpandBtn.textContent = logoExpanded ? "縮小" : "拡大"; requestAnimationFrame(syncLogoCanvasSize); };
-    window.toggleLogoDrawFocus = () => { logoFocusMode = logoEditorModal.classList.toggle("draw-focus"); logoFocusBtn.textContent = logoFocusMode ? "通常枠" : "書く枠を拡大"; requestAnimationFrame(syncLogoCanvasSize); };
-    window.undoLogoPaint = () => { if (logoNormStrokes.length) { logoNormStrokes.pop(); redrawLogoPaint(); } };
-    window.setLogoBrush = (c) => { logoEraserMode = false; logoBrushColor = c; syncLogoToolbarUI(); syncHslUI("logo", c); };
-    window.toggleLogoEraser = () => { logoEraserMode = !logoEraserMode; syncLogoToolbarUI(); };
-    window.setLogoSize = (size) => { logoBrushSize = size; };
-    window.clearLogoPaint = () => { logoNormStrokes = []; logoCurrentStroke = null; redrawLogoPaint(); };
-    logoPaintCanvas.addEventListener("pointerdown", (e) => { if (isLogoMultiTouch()) return; logoDrawing = true; const pt = screenToViewNorm(logoPaintCanvas, e.clientX, e.clientY, viewTransform.logo); logoCurrentStroke = { color: logoBrushColor, size: logoBrushSize, erase: logoEraserMode, pts: [pt] }; logoPaintCanvas.setPointerCapture(e.pointerId); redrawLogoPaint(); });
-    logoPaintCanvas.addEventListener("pointermove", (e) => { if (!logoDrawing || !logoCurrentStroke || isLogoMultiTouch()) return; logoCurrentStroke.pts.push(screenToViewNorm(logoPaintCanvas, e.clientX, e.clientY, viewTransform.logo)); redrawLogoPaint(); });
-    const finishLogoDraw = () => { if (!logoDrawing) return; logoDrawing = false; if (logoCurrentStroke?.pts?.length) logoNormStrokes.push(logoCurrentStroke); logoCurrentStroke = null; redrawLogoPaint(); };
-    logoPaintCanvas.addEventListener("pointerup", finishLogoDraw); logoPaintCanvas.addEventListener("pointercancel", finishLogoDraw);
-    window.applyLogoArtToRoom = async () => { const out = document.createElement("canvas"); out.width = 520; out.height = 140; const octx = out.getContext("2d"); renderLogoGuideTo(octx, 520, 140, false); renderLogoStrokesTo(octx, 520, 140, false, false); await setDoc(roomRef, { logoArt: { image: out.toDataURL("image/png"), by: myName || "メンバー", savedAt: Date.now() } }, { merge: true }); closeLogoEditor(); };
-    window.resetRoomLogoArt = async () => { if (confirm("初期ロゴに戻しますか？")) { await setDoc(roomRef, { logoArt: null }, { merge: true }); clearLogoPaint(); closeLogoEditor(); } };
-    function renderHeaderLogoArt(art) { if (art?.image) { customLogoImg.src = art.image; customLogoMeta.textContent = `Logo By: ${art.by || "メンバー"}`; customLogoBox.classList.remove("hidden"); defaultLogoBox.classList.add("hidden"); } else { customLogoBox.classList.add("hidden"); defaultLogoBox.classList.remove("hidden"); } }
-
-    const doodleCanvas = document.getElementById("doodleCanvas"), doodleExpandCanvas = document.getElementById("doodleExpandCanvas");
-    let doodleDrawing = false, doodleCurrentPts = [], lastDoodleSync = 0;
-    const isDoodleMultiTouch = attachTwoFingerPanZoom(doodleExpandCanvas, "doodle", () => renderDoodleAll());
-    function syncDoodleToolbarUI() { document.querySelectorAll(".doodle-color-btn").forEach(b => b.classList.toggle("active", !doodleEraserMode && b.dataset.color === brushColor)); ["doodleEraserMain", "doodleEraserExpand"].forEach(id => document.getElementById(id)?.classList.toggle("active", doodleEraserMode)); }
-    function renderDoodlePalettes() { const html = DOODLE_PALETTE.map(hex => `<button type="button" class="color-btn doodle-color-btn" data-color="${hex}" style="background:${hex};" onclick="setBrushColor('${hex}')"></button>`).join(""); doodlePaletteMain.innerHTML = doodlePaletteExpand.innerHTML = html; syncDoodleToolbarUI(); }
-    window.setBrushColor = (c) => { doodleEraserMode = false; brushColor = c; syncDoodleToolbarUI(); syncHslUI("doodle", c); };
-    window.toggleDoodleEraser = () => { doodleEraserMode = !doodleEraserMode; syncDoodleToolbarUI(); };
-    window.setBrushSize = (size, btn) => { brushSize = size; document.querySelectorAll(".doodle-size-btn").forEach(b => b.classList.toggle("active", b.textContent === btn.textContent)); };
-    renderDoodlePalettes();
-    function getActiveStrokeStyle() { return doodleEraserMode ? { color: "#0d0f10", size: brushSize * 2.4 } : { color: brushColor, size: brushSize }; }
-    function toNormPts(pts, W, H) { return (pts || []).map(p => ({ x: p.x > 1 ? p.x / W : p.x, y: p.y > 1 ? p.y / H : p.y })); }
-    function drawNormPolyline(ctx, pts, color, width, isDotFlag = false) {
-      if (!pts?.length) return; const W = ctx.canvas.width, H = ctx.canvas.height, npts = toNormPts(pts, W, H);
-      if (isDotFlag || npts.length === 1) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(npts[0].x * W, npts[0].y * H, Math.max(2, width / 2), 0, Math.PI * 2); ctx.fill(); return; }
-      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(npts[0].x * W, npts[0].y * H); for (let i = 1; i < npts.length; i++) ctx.lineTo(npts[i].x * W, npts[i].y * H); ctx.stroke();
-    }
-    function drawAuthorTag(ctx, pt, name) { if (!pt || !name) return; ctx.save(); ctx.font = "bold 11px sans-serif"; ctx.fillStyle = "#f2a900"; ctx.fillText(name, pt.x + 8, pt.y - 8); ctx.restore(); }
-    function attachDoodleEvents(canvas, isExpand) {
-      canvas.addEventListener("pointerdown", (e) => { if (isExpand && isDoodleMultiTouch()) return; doodleDrawing = true; doodleCurrentPts = [screenToViewNorm(canvas, e.clientX, e.clientY, isExpand ? viewTransform.doodle : { scale: 1, cx: 0.5, cy: 0.5 })]; canvas.setPointerCapture(e.pointerId); renderDoodleAll(); emitActivity("doodleCard", "が落書きコーナーで描いてます"); });
-      canvas.addEventListener("pointermove", (e) => { if (!doodleDrawing || (isExpand && isDoodleMultiTouch())) return; doodleCurrentPts.push(screenToViewNorm(canvas, e.clientX, e.clientY, isExpand ? viewTransform.doodle : { scale: 1, cx: 0.5, cy: 0.5 })); renderDoodleAll(); if (Date.now() - lastDoodleSync > 60) { lastDoodleSync = Date.now(); const st = getActiveStrokeStyle(); set(ref(rtdb, `doodleLive/${roomId}/${userId}`), { points: doodleCurrentPts, color: st.color, size: st.size, by: myName || "メンバー" }); } });
-      const finish = () => { if (!doodleDrawing) return; doodleDrawing = false; remove(ref(rtdb, `doodleLive/${roomId}/${userId}`)); if (doodleCurrentPts.length) { const st = getActiveStrokeStyle(); const r = push(doodleStrokesRef, { points: doodleCurrentPts, color: st.color, size: st.size, by: myName || "メンバー", uid: userId }); myDoodleStrokeKeys.push(r.key); } doodleCurrentPts = []; renderDoodleAll(); };
-      canvas.addEventListener("pointerup", finish); canvas.addEventListener("pointercancel", finish);
-    }
-    attachDoodleEvents(doodleCanvas, false); attachDoodleEvents(doodleExpandCanvas, true);
-    window.undoDoodle = () => { while (myDoodleStrokeKeys.length) { const k = myDoodleStrokeKeys.pop(); if (k && doodleStrokes[k]) { remove(ref(rtdb, `doodleStrokes/${roomId}/${k}`)); return; } } };
-    onValue(doodleStrokesRef, (s) => { doodleStrokes = s.val() || {}; renderDoodleAll(); });
-    onValue(doodleLiveRef, (s) => { doodleLive = s.val() || {}; renderDoodleAll(); });
-    function getDoodleAuthors() { const s = new Set(); Object.values(doodleStrokes).forEach(v => v.by && s.add(v.by)); return [...s]; }
-    function renderDoodleBackground() {
-      const ctx = liveBgDoodleCanvas.getContext("2d"), W = liveBgDoodleCanvas.width, H = liveBgDoodleCanvas.height; if (!W || !H) return;
-      ctx.clearRect(0, 0, W, H); const scale = Math.max(1.2, Math.min(W, H) / 420);
-      Object.values(doodleStrokes).forEach(s => s?.points && drawNormPolyline(ctx, s.points, s.color || "#fff", (s.size || 4) * scale, !!s.isDot));
-      const liveEntries = Object.entries(doodleLive || {});
-      liveEntries.forEach(([uid, s]) => { if (uid !== userId && s?.points) drawNormPolyline(ctx, s.points, s.color || "#fff", (s.size || 4) * scale, !!s.isDot); });
-      if (doodleDrawing && doodleCurrentPts.length) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size * scale); }
-      const activeNames = liveEntries.map(([, s]) => s?.by).filter(Boolean), someoneDrawing = activeNames.length > 0 || doodleDrawing;
-      liveBgDoodleCanvas.classList.toggle("active", someoneDrawing);
-      quickDoodleBtn.classList.toggle("drawing-now", someoneDrawing);
-      quickDoodleSub.textContent = activeNames.length ? `🖌 ${activeNames[0]} らが描画中！` : (doodleDrawing ? "🖌 あなたが描画中" : "みんなと描く（背景に反映）");
-    }
-    function renderDoodleOn(canvas, isExpand) {
-      const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height; ctx.clearRect(0, 0, W, H); ctx.save();
-      if (isExpand) applyViewTransformToCtx(ctx, W, H, viewTransform.doodle);
-      Object.values(doodleStrokes).forEach(s => drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4, !!s.isDot));
-      Object.entries(doodleLive).forEach(([uid, s]) => { if (uid !== userId && s.points) { drawNormPolyline(ctx, s.points, s.color || "#fff", s.size || 4, !!s.isDot); const npts = toNormPts(s.points, W, H); drawAuthorTag(ctx, { x: npts[npts.length - 1].x * W, y: npts[npts.length - 1].y * H }, s.by); } });
-      if (doodleDrawing && doodleCurrentPts.length) { const st = getActiveStrokeStyle(); drawNormPolyline(ctx, doodleCurrentPts, st.color, st.size); }
-      ctx.restore();
-    }
-    function renderDoodleAll() { renderDoodleOn(doodleCanvas, false); renderDoodleOn(doodleExpandCanvas, true); renderDoodleBackground(); const authors = getDoodleAuthors(); doodleAuthorsNote.textContent = authors.length ? `描いた人：${authors.join("、")}` : "描いた人：まだいません"; }
-    window.openExpandedDoodle = () => { doodleFocusMode = false; doodleExpandModal.classList.remove("draw-focus"); openModal("doodleExpandModal"); requestAnimationFrame(() => requestAnimationFrame(() => { fitCanvasToRatio(doodleExpandCanvas, 520, 220, 0.54); renderDoodleAll(); })); };
-    window.toggleDoodleDrawFocus = () => { doodleFocusMode = doodleExpandModal.classList.toggle("draw-focus"); doodleFocusBtn.textContent = doodleFocusMode ? "通常枠" : "書く枠を拡大"; requestAnimationFrame(() => fitCanvasToRatio(doodleExpandCanvas, 520, 220, doodleFocusMode ? 0.74 : 0.54)); };
-    window.closeExpandedDoodle = () => { doodleFocusMode = false; doodleExpandModal.classList.remove("draw-focus"); closeModal("doodleExpandModal"); };
-    window.clearDoodle = () => { if (confirm("全消去しますか？")) { myDoodleStrokeKeys = []; remove(doodleStrokesRef); remove(doodleLiveRef); } };
-    window.applyToHeader = async (side) => { await setDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: { image: doodleCanvas.toDataURL("image/png"), by: getDoodleAuthors().join(", ") || myName || "メンバー", savedAt: Date.now() } }, { merge: true }); alert("ヘッダーに反映しました！"); };
-    window.clearHeaderArtSlot = async (side) => { if (confirm("外しますか？")) await setDoc(roomRef, { [side === "left" ? "headerArtLeft" : "headerArtRight"]: null }, { merge: true }); };
-    function renderHeaderSlot(elId, art, side) { document.getElementById(elId).innerHTML = art?.image ? `<div class="header-art-frame"><img class="header-art-img" src="${art.image}" alt="Art"></div><div class="header-art-outside"><span class="header-art-meta">Art By: ${escapeHtml(art.by || "メンバー")}</span><button class="header-art-del" onclick="clearHeaderArtSlot('${side}')">外す</button></div>` : ""; }
-
-    function getActiveGayaPresets() { return Array.isArray(roomData.danmakuPresets) ? roomData.danmakuPresets : DEFAULT_GAYA_PRESETS; }
-    function renderGayaPresets() {
-      const list = getActiveGayaPresets();
-      gayaScrollList.innerHTML = list.map(p => `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}','${escapeAttr(p.color || "#fff")}','gaya')">${escapeHtml(p.text)}</button>`).join("");
-      gayaEditorList.innerHTML = list.map((p, i) => `<span class="role-chip"><span style="color:${escapeAttr(p.color || "#fff")};">${escapeHtml(p.text)}</span><button class="role-chip-del" onclick="removeGayaPreset(${i})">×</button></span>`).join("");
-    }
-    window.addGayaPreset = async () => { const text = newGayaTextInput.value.trim(); if (!text) return; newGayaTextInput.value = ""; await setDoc(roomRef, { danmakuPresets: [...getActiveGayaPresets(), { text, color: newGayaColorInput.value || "#fff" }] }, { merge: true }); };
-    window.removeGayaPreset = async (i) => { const next = [...getActiveGayaPresets()]; next.splice(i, 1); await setDoc(roomRef, { danmakuPresets: next }, { merge: true }); };
-    window.resetGayaPresetsToDefault = async () => { if (confirm("初期化しますか？")) await setDoc(roomRef, { danmakuPresets: [...DEFAULT_GAYA_PRESETS] }, { merge: true }); };
-    window.toggleGayaDock = () => { const c = gayaDock.classList.toggle("collapsed"); document.body.classList.toggle("dock-collapsed", c); gayaDockToggleBtn.textContent = c ? "開く" : "畳む"; };
-    window.sendDanmaku = (text, color = "#fff", kind = "gaya") => { const r = push(danmakuRef); set(r, { text, color, kind, by: myName || "", ts: Date.now() }); setTimeout(() => remove(r), 9000); };
-    window.sendCustomDanmaku = () => { const t = danmakuInput.value.trim(); if (!t) return; danmakuInput.value = ""; sendDanmaku(`💬 ${myName ? myName + ": " : ""}${t}`, "#fff3b0", "custom"); };
-    onChildAdded(danmakuRef, (snap) => {
-      const v = snap.val(); if (!v || (v.ts && v.ts < pageJoinedAt - 1500)) return;
-      if (v.kind === "custom" && v.text) speakText(v.text);
-      if (v.kind === "image" && v.image) { const el = document.createElement("div"); el.className = "danmaku-stamp"; el.style.top = (10 + Math.random() * 58) + "vh"; el.style.animationDuration = "5.8s"; el.innerHTML = `<img src="${v.image}" alt="Stamp">`; danmakuLayer.appendChild(el); setTimeout(() => el.remove(), 6000); return; }
-      if (!v.text) return;
-      const el = document.createElement("div"); el.className = v.kind === "custom" ? "danmaku-item custom" : "danmaku-item"; el.textContent = v.text; el.style.color = v.color || "#fff"; el.style.top = (v.kind === "custom" ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh"; el.style.animationDuration = "5s"; danmakuLayer.appendChild(el); setTimeout(() => el.remove(), 5200);
-    });
-
-    function getActiveActivityPresets() { return Array.isArray(roomData.activityPresets) ? roomData.activityPresets : DEFAULT_ACTIVITY_PRESETS; }
-    function renderActivityPresets() {
-      const presets = getActiveActivityPresets();
-      pollPresetChips.innerHTML = presets.map(p => `<button class="preset-chip" onclick="appendPollOptionFromPreset('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`).join("");
-      mkPresetChips.innerHTML = presets.map(p => `<button class="preset-chip" onclick="addMkCandidateValue('${escapeAttr(p)}')">+ ${escapeHtml(p)}</button>`).join("");
-      activityPresetEditorList.innerHTML = presets.map((p, i) => `<span class="role-chip">${escapeHtml(p)}<button class="role-chip-del" onclick="removeActivityPreset(${i})">×</button></span>`).join("");
-    }
-    window.appendPollOptionFromPreset = (val) => { const empty = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].find(i => !i.value.trim()); (empty || pollOpt4).value = String(val ?? ""); };
-    window.clearPollInputs = () => [pollQInput, pollOpt1, pollOpt2, pollOpt3, pollOpt4, pollMinutesInput].forEach((i, idx) => i.value = idx === 5 ? "0" : "");
-    window.addActivityPreset = async () => { const v = newActivityPresetInput.value.trim(); if (!v) return; newActivityPresetInput.value = ""; await setDoc(roomRef, { activityPresets: [...getActiveActivityPresets(), v] }, { merge: true }); };
-    window.removeActivityPreset = async (i) => { const next = [...getActiveActivityPresets()]; next.splice(i, 1); await setDoc(roomRef, { activityPresets: next }, { merge: true }); };
-    window.resetActivityPresetsToDefault = async () => { await setDoc(roomRef, { activityPresets: [...DEFAULT_ACTIVITY_PRESETS] }, { merge: true }); };
-
-    function getMkCandidates() { return Array.isArray(roomData.mkCandidates) ? roomData.mkCandidates : []; }
-    window.addMkCandidateValue = async (val) => { if (currentHostId !== userId) return; const cur = [...getMkCandidates()]; if (!cur.includes(val)) await setDoc(roomRef, { mkCandidates: [...cur, val] }, { merge: true }); };
-    window.addMkCandidate = async () => { if (currentHostId !== userId) return; const val = mkCustomInput.value.trim(); if (!val) return; mkCustomInput.value = ""; await window.addMkCandidateValue(val); };
-    window.removeMkCandidate = async (i) => { if (currentHostId !== userId) return; const cur = [...getMkCandidates()]; cur.splice(i, 1); await setDoc(roomRef, { mkCandidates: cur }, { merge: true }); };
-    window.loadAllPresetsToMk = async () => { if (currentHostId === userId) await setDoc(roomRef, { mkCandidates: [...getActiveActivityPresets()] }, { merge: true }); };
-    window.clearMkCandidates = async () => { if (currentHostId === userId) await setDoc(roomRef, { mkCandidates: [], mkPick: null }, { merge: true }); };
-    function renderMarioKartBoard() {
-      const isMeHost = currentHostId === userId;
-      mkHostControls.classList.toggle("hidden", !isMeHost); mkHostActions.classList.toggle("hidden", !isMeHost); mkGuestNote.classList.toggle("hidden", isMeHost);
-      const candidates = getMkCandidates(), pick = roomData.mkPick || null;
-      mkCandidateGrid.innerHTML = candidates.length ? candidates.map((c, i) => `<div class="mk-tile">${escapeHtml(c)}${isMeHost ? `<button class="mk-tile-del" onclick="removeMkCandidate(${i})">×</button>` : ""}</div>`).join("") : `<span class="status-note">候補なし</span>`;
-      if (pick?.winner) { mkWinnerText.textContent = pick.winner; mkWinnerBox.classList.remove("hidden"); } else mkWinnerBox.classList.add("hidden");
-    }
-    window.startMarioKartPick = async () => {
-      if (currentHostId !== userId) return; const candidates = getMkCandidates(); if (candidates.length < 2) return;
-      const wi = Math.floor(Math.random() * candidates.length);
-      await setDoc(roomRef, { mkPick: { runId: String(Date.now()), candidates, winnerIndex: wi, winner: candidates[wi] } }, { merge: true });
-    };
-
-    function getActiveRoles() { return Array.isArray(roomData.roles) ? roomData.roles : DEFAULT_ROLES; }
-    function renderRoleEditor() { const roles = getActiveRoles(); roleCountLabel.textContent = roles.length; roleEditorList.innerHTML = roles.map((r, i) => `<span class="role-chip">${escapeHtml(r)}<button class="role-chip-del" onclick="removeRoleItem(${i})">×</button></span>`).join(""); }
-    window.addRoleItem = async () => { const v = newRoleInput.value.trim(); if (!v) return; newRoleInput.value = ""; await setDoc(roomRef, { roles: [...getActiveRoles(), v] }, { merge: true }); };
-    window.removeRoleItem = async (i) => { const next = [...getActiveRoles()]; next.splice(i, 1); await setDoc(roomRef, { roles: next }, { merge: true }); };
-    window.resetRolesToDefault = async () => { await setDoc(roomRef, { roles: [...DEFAULT_ROLES] }, { merge: true }); };
-
-    function syncMyPresence() { if (myName) set(ref(rtdb, `presence/${roomId}/${userId}`), { userId, name: myName, role: myRole || "", place: "Base", joinedAt: Date.now() }); }
-    function setupPresence(name) { if (!name) return; const r = ref(rtdb, `presence/${roomId}/${userId}`); onValue(ref(rtdb, ".info/connected"), (s) => { if (s.val() === true) { onDisconnect(r).remove(); syncMyPresence(); } }); }
-    window.rollMyRole = () => { if (isRolledToday()) return; const roles = getActiveRoles(); myRole = roles[Math.floor(Math.random() * roles.length)]; roleState = { date: getTodayKey(), rolledToday: true }; localStorage.setItem("rqb_myRole", myRole); saveRoleState(); updateMyRoleUI(); syncMyPresence(); playSe("lock"); };
-    window.clearMyRole = () => { if (isRolledToday() && myRole) return; myRole = ""; localStorage.removeItem("rqb_myRole"); updateMyRoleUI(); syncMyPresence(); };
-    renderPlayerCardUI(); if (myName) setupPresence(myName);
-
-    onValue(roomPresenceRef, (snap) => { currentViewers = Object.entries(snap.val() || {}).map(([id, v]) => ({ userId: id, name: v.name, role: v.role || "", place: v.place || "Base" })); viewerCount.textContent = currentViewers.length; renderViewerList(); });
-    function renderViewerList() {
-      const excluded = roomData.excluded || [], isMeHost = currentHostId === userId;
-      viewerList.innerHTML = currentViewers.length ? currentViewers.map(v => `<span class="viewer-chip ${excluded.includes(v.userId) ? "excluded" : ""}" onclick="${isMeHost ? `toggleExclude('${v.userId}')` : `openProfileModal('${v.userId}')`}"><span class="dot"></span>${escapeHtml(v.name)}<span class="role-tag">${escapeHtml(v.role || "未設定")}</span><span class="place-tag">${escapeHtml(v.place || "Base")}</span><button type="button" class="chip-prof-btn" onclick="event.stopPropagation();openProfileModal('${v.userId}')">👤</button></span>`).join("") : `<span class="status-note">接続待機中...</span>`;
-    }
-    window.toggleExclude = async (uid) => { if (currentHostId === userId) { const ex = roomData.excluded || []; await updateDoc(roomRef, { excluded: ex.includes(uid) ? arrayRemove(uid) : arrayUnion(uid) }); } };
-    window.addManualMember = async () => { const n = manualNameInput.value.trim(); if (!n) return; manualNameInput.value = ""; await setDoc(roomRef, { manualMembers: arrayUnion(n) }, { merge: true }); };
-    window.removeManualMember = async (n) => { await setDoc(roomRef, { manualMembers: arrayRemove(n) }, { merge: true }); };
-    function renderManualMembers() { manualMemberList.innerHTML = (roomData.manualMembers || []).map(n => `<span class="viewer-chip manual" onclick="removeManualMember('${escapeAttr(n)}')">${escapeHtml(n)}<span class="chip-x">×</span></span>`).join(""); }
-
-    onValue(hostRef, (snap) => {
-      const d = snap.val();
-      if (!d) { currentHostId = null; hostStatusLabel.textContent = "HOST不在"; claimHostBtn.classList.remove("hidden"); [otherHostNote, hostControls, hostBadge, pollHostCreator, pollCloseBtn, pollFinalizeBtn, amidaExcludeModeBtn].forEach(el => el.classList.add("hidden")); }
-      else { currentHostId = d.userId; const isMe = currentHostId === userId; hostStatusLabel.textContent = `HOST: ${d.name}`; claimHostBtn.classList.add("hidden"); otherHostNote.classList.toggle("hidden", isMe); [hostControls, hostBadge, pollHostCreator, pollCloseBtn, pollFinalizeBtn, amidaExcludeModeBtn].forEach(el => el.classList.toggle("hidden", !isMe)); }
-      renderViewerList(); renderMarioKartBoard();
-    });
-    window.claimHost = () => { if (!myName) { alert("先に名前を登録してください。"); return; } onDisconnect(hostRef).remove(); set(hostRef, { userId, name: myName }); };
-    window.releaseHost = () => set(hostRef, null);
-
-    window.startPoll = async () => {
-      const q = pollQInput.value.trim() || "次なにやる？", opts = [pollOpt1, pollOpt2, pollOpt3, pollOpt4].map(i => i.value.trim()).filter(Boolean);
-      if (opts.length < 2) { alert("選択肢を2つ以上入力してください。"); return; }
-      await remove(pollVotesRef); await setDoc(roomRef, { poll: { question: q, options: opts, createdAt: Date.now() } }, { merge: true });
-    };
-    window.closePoll = async () => { await remove(pollVotesRef); await setDoc(roomRef, { poll: null }, { merge: true }); };
-    window.finalizePoll = async () => { await remove(pollVotesRef); await setDoc(roomRef, { poll: null }, { merge: true }); };
-    window.castPollVote = (idx) => { if (roomData.poll) set(ref(rtdb, `pollVotes/${roomId}/${userId}`), { idx, name: myName || "匿名" }); };
-    onValue(pollVotesRef, (snap) => { pollVotes = snap.val() || {}; renderPoll(); });
-    function renderPoll() {
-      const poll = roomData.poll; if (!poll?.options) { pollActiveArea.classList.add("hidden"); pollEmptyNote.classList.remove("hidden"); return; }
-      pollActiveArea.classList.remove("hidden"); pollEmptyNote.classList.add("hidden"); pollQuestionTitle.textContent = poll.question;
-      const votes = Object.values(pollVotes), total = votes.length, myVote = pollVotes[userId]?.idx ?? -1;
-      pollOptionsList.innerHTML = poll.options.map((opt, idx) => { const cnt = votes.filter(v => v.idx === idx).length, pct = total ? Math.round((cnt / total) * 100) : 0; return `<button class="poll-option-btn ${myVote === idx ? "voted" : ""}" onclick="castPollVote(${idx})"><div class="poll-bar" style="width:${pct}%;"></div><div class="poll-content"><span>${escapeHtml(opt)}</span><span>${cnt}票 (${pct}%)</span></div></button>`; }).join("");
-    }
-
-    window.setMode = async (mode) => { await setDoc(roomRef, { mode, status: "idle", teams: null, amidaData: null }, { merge: true }); };
-    window.changeTeamCount = (d) => { teamCount.value = Math.max(2, Math.min(20, (parseInt(teamCount.value) || 2) + d)); onTeamCountChange(); };
-    window.onTeamCountChange = async () => { if (currentHostId === userId) await setDoc(roomRef, { teamCount: Math.max(2, Math.min(20, parseInt(teamCount.value) || 2)) }, { merge: true }); };
-    window.changeAmidaSlots = async (d) => { amidaSlotCount.value = Math.max(2, Math.min(16, (parseInt(amidaSlotCount.value) || 4) + d)); await setDoc(roomRef, { amidaSlotCount: parseInt(amidaSlotCount.value) }, { merge: true }); };
-    window.startRandomShuffle = async () => {
-      const ex = roomData.excluded || [], pool = [...currentViewers.filter(v => !ex.includes(v.userId)).map(v => v.name), ...(roomData.manualMembers || [])];
-      if (pool.length < 2) return; const count = Math.max(2, parseInt(teamCount.value) || 2), teamsObj = {};
-      for (let i = 0; i < count; i++) teamsObj[`TEAM ${i + 1}`] = [];
-      pool.forEach((m, i) => teamsObj[`TEAM ${(i % count) + 1}`].push(m));
-      await setDoc(roomRef, { status: "shuffling", teams: teamsObj, updatedAt: Date.now() }, { merge: true });
-      setTimeout(() => setDoc(roomRef, { status: "done" }, { merge: true }), 1200);
-    };
-    window.startAmida = async () => { await setDoc(roomRef, { status: "amida_run", updatedAt: Date.now() }, { merge: true }); };
-    window.resetResults = async () => { await setDoc(roomRef, { status: "idle", teams: null, amidaData: null }, { merge: true }); };
-
-    onSnapshot(roomRef, (docSnap) => {
-      if (!docSnap.exists()) return;
-      roomData = docSnap.data(); const mode = roomData.mode || "random";
-      renderHeaderLogoArt(roomData.logoArt); renderHeaderSlot("headerArtLeftSlot", roomData.headerArtLeft, "left"); renderHeaderSlot("headerArtRightSlot", roomData.headerArtRight, "right");
-      renderPoll(); renderRoleEditor(); renderGayaPresets(); renderActivityPresets(); renderMarioKartBoard(); renderViewerList(); renderManualMembers();
-      tabRandom.classList.toggle("active", mode === "random"); tabAmida.classList.toggle("active", mode === "amida");
-      hostRandomArea.classList.toggle("hidden", mode !== "random"); hostAmidaArea.classList.toggle("hidden", mode !== "amida"); amidaPanel.classList.toggle("hidden", mode !== "amida");
-      if (roomData.teams) {
-        const entries = Object.entries(roomData.teams);
-        const html = `<div class="team-grid">` + entries.map(([name, members], i) => `<div class="team-card" style="--team-color:${TEAM_COLORS[i % TEAM_COLORS.length]}"><div class="team-header"><span>${escapeHtml(name)}</span><span>${members.length}</span></div>${members.map(m => `<div class="team-member">${escapeHtml(m)}</div>`).join("")}</div>`).join("") + `</div>`;
-        teamResult.innerHTML = stageTeamResult.innerHTML = html;
-      }
-    });
-
-    window.submitFeatureRequest = async () => { const t = requestTextInput.value.trim(); if (!t) return; requestTextInput.value = ""; await addDoc(requestColRef, { text: t, by: myName || "匿名", createdAt: Date.now() }); };
-    window.deleteFeatureRequest = async (id) => { await deleteDoc(doc(db, "rooms", roomId, "featureRequests", id)); };
-    onSnapshot(query(requestColRef, orderBy("createdAt", "desc")), (snap) => { requestList.innerHTML = snap.docs.map(d => `<div class="req-item"><div class="req-text">${escapeHtml(d.data().text || "")}</div></div>`).join(""); });
-    window.saveToGallery = async () => { await addDoc(galleryColRef, { image: doodleCanvas.toDataURL("image/png"), by: getDoodleAuthors().join(", ") || myName || "メンバー", createdAt: Date.now() }); alert("画廊に保存しました！"); };
-    window.deleteGalleryItem = async (id) => { await deleteDoc(doc(db, "rooms", roomId, "gallery", id)); };
-    window.viewGalleryImage = (id) => { const item = galleryItemsMap[id]; if (!item) return; galleryPreviewImg.src = item.image; galleryPreviewStampBtn.onclick = () => sendStampDanmaku(id); galleryPreviewStickerBtn.onclick = () => startStickerPlacement(id); openModal("galleryPreviewModal"); };
-    onSnapshot(query(galleryColRef, orderBy("createdAt", "desc")), (snap) => {
-      galleryItemsMap = {};
-      galleryGrid.innerHTML = snap.docs.map(d => { const v = d.data(); galleryItemsMap[d.id] = v; return `<div class="gallery-item"><img src="${v.image}" alt="Art" onclick="viewGalleryImage('${d.id}')"><div class="row" style="margin-top:6px;"><button class="btn-primary" style="flex:1;" onclick="sendStampDanmaku('${d.id}')">弾幕</button><button class="nav-btn" style="flex:1;" onclick="startStickerPlacement('${d.id}')">貼る</button></div></div>`; }).join("");
-    });
-
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
-    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
-  </script>
+  <script type="module" src="./assets/app.js"></script>
 </body>
 </html>
