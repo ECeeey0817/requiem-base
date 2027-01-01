@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ReQuiEm Base - UNO</title>
+  <style>
+    :root {
+      --bg: #0c0e0f;
+      --surface: #16191b;
+      --surface-light: #1f2326;
+      --border: #2f3538;
+      --text: #eceff1;
+      --text-muted: #8c969c;
+      --pubg-yellow: #f2a900;
+      --online: #4caf50;
+      --danger: #d9534f;
+      --uno-red: #e53935;
+      --uno-yellow: #fbc02d;
+      --uno-green: #43a047;
+      --uno-blue: #1e88e5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      margin: 0;
+      padding: 16px 16px 150px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }
+    .brand span { color: var(--pubg-yellow); }
+    .nav-btn {
+      background: var(--surface-light); color: var(--pubg-yellow); border: 1px solid var(--border);
+      padding: 6px 11px; font-size: 11px; font-weight: 800; border-radius: 3px; cursor: pointer;
+      text-decoration: none; white-space: nowrap;
+    }
+    .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
+
+    /* ===== 弾幕レイヤー ===== */
+    #danmakuLayer {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200;
+    }
+    .danmaku-item {
+      position: absolute; left: 100vw; white-space: nowrap; font-weight: 900; font-size: 20px;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      will-change: transform; animation: danmakuMove linear forwards;
+    }
+    .danmaku-item.custom {
+      font-size: 28px; padding: 3px 12px; border-left: 4px solid var(--pubg-yellow);
+      background: rgba(12, 14, 15, 0.65); border-radius: 3px;
+      animation-name: danmakuCustomMove;
+    }
+    @keyframes danmakuMove {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(-100vw - 120%)); }
+    }
+    @keyframes danmakuCustomMove {
+      0%   { transform: translateX(0) translateY(0) rotate(0deg); }
+      25%  { transform: translateX(calc(-25vw - 20%)) translateY(-24px) rotate(-2deg); }
+      50%  { transform: translateX(calc(-50vw - 45%)) translateY(22px) rotate(2deg); }
+      75%  { transform: translateX(calc(-75vw - 75%)) translateY(-20px) rotate(-1.5deg); }
+      100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
+    }
+
+    /* ===== 下部固定コメントバー ===== */
+    #gayaDock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
+      background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
+      backdrop-filter: blur(6px); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65);
+    }
+    .gaya-dock-inner { max-width: 680px; margin: 0 auto; }
+    .gaya-dock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .gaya-dock-title { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--pubg-yellow); text-transform: uppercase; }
+    .gaya-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px; scrollbar-width: none; }
+    .gaya-scroll::-webkit-scrollbar { display: none; }
+    .gaya-btn { flex: 0 0 auto; background: #101314; border: 1px solid var(--border); color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 3px; white-space: nowrap; }
+    #gayaDock.collapsed .gaya-dock-body { display: none; }
+    #gayaDock.collapsed .gaya-dock-head { margin-bottom: 0; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+      padding: 14px; margin-bottom: 14px; position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .card::before, .card::after {
+      content: ""; position: absolute; width: 9px; height: 9px;
+      border-color: var(--pubg-yellow); border-style: solid; pointer-events: none; opacity: 0.7;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .card-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--pubg-yellow);
+      text-transform: uppercase; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 140px; background: #0d0f10; border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 2px; font-size: 14px; font-weight: 600;
+    }
+    button {
+      padding: 9px 13px; border: none; border-radius: 2px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: opacity 0.15s; touch-action: manipulation;
+    }
+    button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
+    .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+
+    .player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+    .player-box {
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
+      padding: 8px 10px; font-size: 12px;
+    }
+    .player-box.is-turn { border-color: var(--pubg-yellow); box-shadow: 0 0 12px rgba(242,169,0,0.35); }
+    .player-box.is-winner { border-color: var(--online); background: rgba(76,175,80,0.16); }
+    .player-name { font-weight: 800; color: #fff; font-size: 13px; margin-bottom: 3px; }
+    .player-meta { font-size: 11px; color: var(--text-muted); }
+
+    .turn-banner {
+      background: rgba(242,169,0,0.14); border: 2px solid var(--pubg-yellow);
+      color: #fff; padding: 11px 12px; border-radius: 3px; text-align: center;
+      font-size: 15px; font-weight: 900; margin-bottom: 12px;
+    }
+    .turn-banner.winner { border-color: var(--online); background: rgba(76,175,80,0.22); }
+
+    /* ===== 場札＆山札 ===== */
+    .table-center {
+      display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 0;
+    }
+    .color-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 900; color: #fff; margin-left: 6px;
+    }
+    .color-pill.r { background: var(--uno-red); }
+    .color-pill.y { background: var(--uno-yellow); color: #111; }
+    .color-pill.g { background: var(--uno-green); }
+    .color-pill.b { background: var(--uno-blue); }
+
+    /* ===== UNOカード ===== */
+    .uno-card {
+      position: relative;
+      width: 68px; height: 100px;
+      border-radius: 9px;
+      border: 3px solid #fff;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 900; user-select: none; overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+    }
+    .uno-card.r { background: var(--uno-red); }
+    .uno-card.y { background: var(--uno-yellow); color: #111; }
+    .uno-card.g { background: var(--uno-green); }
+    .uno-card.b { background: var(--uno-blue); }
+    .uno-card.w { background: linear-gradient(135deg, #212121 0%, #424242 100%); color: #fff; }
+    .uno-card.back {
+      background: #1a1a1a; border-color: #f2a900;
+      color: var(--uno-red); font-size: 18px; letter-spacing: 1px;
+    }
+    .uno-card.playable {
+      box-shadow: 0 0 0 2px var(--pubg-yellow), 0 8px 20px rgba(242,169,0,0.45);
+    }
+    .uno-card.dim { opacity: 0.45; cursor: not-allowed; }
+    .uno-card.playable:hover, .uno-card.playable:active { transform: translateY(-8px) scale(1.05); }
+
+    .uno-oval {
+      position: absolute; width: 54px; height: 74px;
+      border-radius: 50%; transform: rotate(22deg);
+      background: rgba(255,255,255,0.22);
+      pointer-events: none;
+    }
+    .uno-center {
+      position: relative; z-index: 1; font-size: 26px; line-height: 1;
+      text-shadow: 1px 1px 0 rgba(0,0,0,0.35);
+    }
+    .uno-card.y .uno-center { text-shadow: none; }
+    .uno-center.small { font-size: 17px; }
+    .uno-corner {
+      position: absolute; font-size: 11px; font-weight: 900; line-height: 1; z-index: 1;
+    }
+    .uno-corner.tl { top: 4px; left: 5px; }
+    .uno-corner.br { bottom: 4px; right: 5px; transform: rotate(180deg); }
+
+    .cards-area { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px 0; }
+
+    .uno-call-btn {
+      background: var(--uno-red); color: #fff; font-size: 14px; letter-spacing: 1px;
+      padding: 8px 16px; border-radius: 99px; border: 2px solid #fff;
+      box-shadow: 0 0 14px rgba(229,57,53,0.6);
+    }
+
+    /* 色選択モーダル */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: flex; align-items: center; justify-content: center; z-index: 1500; padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface); border: 2px solid var(--pubg-yellow); border-radius: 6px;
+      padding: 18px; width: 100%; max-width: 320px; text-align: center;
+    }
+    .color-pick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .color-pick-btn { padding: 16px; font-size: 15px; font-weight: 900; border-radius: 6px; color: #fff; border: 2px solid #fff; }
+    .color-pick-btn.r { background: var(--uno-red); }
+    .color-pick-btn.y { background: var(--uno-yellow); color: #111; }
+    .color-pick-btn.g { background: var(--uno-green); }
+    .color-pick-btn.b { background: var(--uno-blue); }
+
+    .log-box {
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
+      padding: 8px 10px; max-height: 150px; overflow-y: auto; font-size: 12px; color: #cfd8dc;
+      line-height: 1.55;
+    }
+    .log-line { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 2px 0; }
+    .status-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="danmakuLayer"></div>
+
+  <div class="container">
+    <header>
+      <h1 class="brand">ReQuiEm <span>UNO</span></h1>
+      <div class="row" style="gap:6px;">
+        <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
+        <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
+      </div>
+    </header>
+
+    <div id="nameCard" class="card hidden">
+      <div class="card-title">Player ID</div>
+      <div class="row">
+        <input type="text" id="nameInput" placeholder="プレイヤー名を入力" maxlength="16">
+        <button class="btn-primary" onclick="registerName()">決定</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>01 / Table Players（参加者）</span>
+        <span id="stateBadge" style="color:var(--text-muted);">待機中</span>
+      </div>
+      <div id="playerGrid" class="player-grid"></div>
+      <div class="row" style="margin-top:10px;">
+        <button id="joinBtn" class="btn-primary" style="flex:1;" onclick="joinGame()">参加する</button>
+        <button id="leaveBtn" class="btn-sub hidden" style="flex:1;" onclick="leaveGame()">離席する</button>
+        <button id="startBtn" class="btn-primary hidden" style="flex:1;" onclick="startGame()">ゲーム開始</button>
+        <button id="resetBtn" class="btn-danger" onclick="resetGame()">リセット</button>
+      </div>
+    </div>
+
+    <div id="gameBoard" class="hidden">
+      <div id="turnBanner" class="turn-banner"></div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>場札 / 山札</span>
+          <span id="dirLabel" style="color:#fff;"></span>
+        </div>
+        <div class="table-center">
+          <div style="text-align:center;">
+            <div id="deckCard" class="uno-card back" onclick="drawFromDeck()"><span class="uno-center small">引く</span></div>
+            <div id="deckCount" class="status-note" style="margin-top:4px;">山札 -- 枚</div>
+          </div>
+          <div style="text-align:center;">
+            <div id="topCardWrap"></div>
+            <div id="currentColorLabel" class="status-note" style="margin-top:4px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>自分の手札</span>
+          <div class="row" style="gap:8px;">
+            <button id="unoCallBtn" class="uno-call-btn hidden" onclick="callUno()">UNO！</button>
+            <span id="myCount" style="color:#fff;"></span>
+          </div>
+        </div>
+        <div id="myCards" class="cards-area"></div>
+        <div class="status-note" style="text-align:center;">※ 黄色く光っているカードを出せます。出せるカードがない場合は「引く」をタップ。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">02 / Game Log（実況ログ）</div>
+      <div id="logBox" class="log-box"><div class="status-note" style="margin:0;">まだログはありません。</div></div>
+    </div>
+  </div>
+
+  <!-- 色選択モーダル -->
+  <div id="colorModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 style="margin:0; color:var(--pubg-yellow);">次の色を選んでください</h3>
+      <div class="color-pick-grid">
+        <button class="color-pick-btn r" onclick="confirmWildColor('r')">赤</button>
+        <button class="color-pick-btn y" onclick="confirmWildColor('y')">黄</button>
+        <button class="color-pick-btn g" onclick="confirmWildColor('g')">緑</button>
+        <button class="color-pick-btn b" onclick="confirmWildColor('b')">青</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 下部固定コメントバー -->
+  <div id="gayaDock">
+    <div class="gaya-dock-inner">
+      <div class="gaya-dock-head">
+        <span class="gaya-dock-title">Comment</span>
+        <button class="nav-btn" id="gayaDockToggleBtn" style="padding:2px 7px; font-size:10px;" onclick="toggleGayaDock()">畳む</button>
+      </div>
+      <div class="gaya-dock-body">
+        <div id="gayaScrollList" class="gaya-scroll"></div>
+        <div class="row" style="gap:6px;">
+          <input type="text" id="danmakuInput" placeholder="フリーコメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
+          <button class="btn-primary" style="padding:8px 14px;" onclick="sendCustomDanmaku()">流す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getDatabase, ref, onValue, onChildAdded, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
+      authDomain: "requiem-base.firebaseapp.com",
+      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "requiem-base",
+      storageBucket: "requiem-base.firebasestorage.app",
+      messagingSenderId: "545871009365",
+      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("room") || "default";
+    const pageJoinedAt = Date.now();
+    if (location.search) backGamesLink.href = "./games.html" + location.search;
+
+    const roomRef = doc(db, "rooms", roomId);
+    const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
+    const gameRef = ref(rtdb, `games/uno/${roomId}`);
+
+    const DEFAULT_GAYA_PRESETS = [
+      { text: "ナイス！", color: "#4caf50" },
+      { text: "草", color: "#66bb6a" },
+      { text: "UNO!!", color: "#e53935" },
+      { text: "待ってw", color: "#ef5350" },
+      { text: "GG!!", color: "#f2a900" },
+      { text: "🔥🔥🔥", color: "#ff6b2b" }
+    ];
+    const COLOR_NAMES = { r: "赤", y: "黄", g: "緑", b: "青" };
+
+    let userId = localStorage.getItem("rqb_userId");
+    if (!userId) {
+      userId = Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("rqb_userId", userId);
+    }
+    let myName = localStorage.getItem("rqb_myName") || "";
+    let gameState = null;
+    let pendingWildIdx = null;
+    let danmakuEnabled = true;
+    let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
+
+    if (!myName) nameCard.classList.remove("hidden");
+    window.registerName = () => {
+      const n = nameInput.value.trim();
+      if (!n) return;
+      myName = n;
+      localStorage.setItem("rqb_myName", n);
+      nameCard.classList.add("hidden");
+      render();
+    };
+
+    // ===== コメント =====
+    function renderGayaPresets() {
+      gayaScrollList.innerHTML = danmakuPresets.map(p =>
+        `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`
+      ).join("");
+    }
+    renderGayaPresets();
+    onSnapshot(roomRef, (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().danmakuPresets)) {
+        danmakuPresets = snap.data().danmakuPresets;
+        renderGayaPresets();
+      }
+    });
+    window.toggleGayaDock = () => {
+      const c = gayaDock.classList.toggle("collapsed");
+      gayaDockToggleBtn.textContent = c ? "開く" : "畳む";
+    };
+    window.toggleDanmaku = () => {
+      danmakuEnabled = !danmakuEnabled;
+      danmakuToggleBtn.textContent = `コメ: ${danmakuEnabled ? "ON" : "OFF"}`;
+      danmakuToggleBtn.classList.toggle("off", !danmakuEnabled);
+      if (!danmakuEnabled) danmakuLayer.innerHTML = "";
+    };
+    window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => {
+      if (!text) return;
+      const r = push(danmakuRef);
+      set(r, { text, color, kind, by: myName || "", ts: Date.now() });
+      setTimeout(() => remove(r), 9000);
+    };
+    window.sendCustomDanmaku = () => {
+      const text = danmakuInput.value.trim();
+      if (!text) return;
+      danmakuInput.value = "";
+      sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom");
+    };
+    onChildAdded(danmakuRef, (snap) => {
+      if (!danmakuEnabled) return;
+      const v = snap.val();
+      if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
+      const isCustom = v.kind === "custom";
+      const el = document.createElement("div");
+      el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
+      el.textContent = v.text;
+      el.style.color = v.color || "#ffffff";
+      el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
+      const dur = isCustom ? 6.8 : 4.8;
+      el.style.animationDuration = dur + "s";
+      danmakuLayer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 250);
+    });
+
+    // ===== UNOデッキ・判定 =====
+    function shuffleArr(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+    function createUnoDeck() {
+      const deck = [];
+      ["r", "y", "g", "b"].forEach(col => {
+        deck.push({ c: col, v: "0" });
+        for (let n = 1; n <= 9; n++) { deck.push({ c: col, v: String(n) }); deck.push({ c: col, v: String(n) }); }
+        ["SKIP", "REV", "+2"].forEach(sym => { deck.push({ c: col, v: sym }); deck.push({ c: col, v: sym }); });
+      });
+      for (let i = 0; i < 4; i++) { deck.push({ c: "w", v: "WILD" }); deck.push({ c: "w", v: "+4" }); }
+      return shuffleArr(deck);
+    }
+    function cardLabel(v) {
+      if (v === "SKIP") return "⊘";
+      if (v === "REV") return "⇄";
+      if (v === "WILD") return "W";
+      return v;
+    }
+    function isPlayable(card, topCard, currentColor) {
+      if (!card || !topCard) return false;
+      if (card.c === "w") return true;
+      return card.c === currentColor || card.v === topCard.v;
+    }
+    function renderUnoCardHtml(card, opts = {}) {
+      const lbl = cardLabel(card.v);
+      const small = card.v === "+2" || card.v === "+4" || card.v === "WILD" ? "small" : "";
+      const cls = `uno-card ${card.c} ${opts.playable ? "playable" : ""} ${opts.dim ? "dim" : ""}`;
+      const click = opts.onClick ? `onclick="${opts.onClick}"` : "";
+      return `<div class="${cls}" ${click}>
+        <div class="uno-oval"></div>
+        <span class="uno-corner tl">${escapeHtml(lbl)}</span>
+        <span class="uno-center ${small}">${escapeHtml(lbl)}</span>
+        <span class="uno-corner br">${escapeHtml(lbl)}</span>
+      </div>`;
+    }
+
+    onValue(gameRef, (snap) => {
+      gameState = snap.val() || { status: "lobby", players: {}, order: [], logs: [] };
+      render();
+    });
+
+    window.joinGame = async () => {
+      if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
+      if (gameState && gameState.status === "playing") { alert("進行中は参加できません。"); return; }
+      await set(ref(rtdb, `games/uno/${roomId}/players/${userId}`), { userId, name: myName, joinedAt: Date.now() });
+    };
+    window.leaveGame = async () => {
+      if (gameState && gameState.status === "playing") { alert("進行中は離席できません。"); return; }
+      await remove(ref(rtdb, `games/uno/${roomId}/players/${userId}`));
+    };
+    window.resetGame = async () => {
+      if (!confirm("UNOをリセットしてロビーに戻しますか？")) return;
+      await set(gameRef, { status: "lobby", players: (gameState && gameState.players) || {}, order: [], logs: [] });
+    };
+    window.startGame = async () => {
+      const playersMap = (gameState && gameState.players) || {};
+      const uids = Object.keys(playersMap);
+      if (uids.length < 2) { alert("2人以上参加してから開始してください。"); return; }
+      const order = shuffleArr(uids);
+      let deck = createUnoDeck();
+      const hands = {};
+      order.forEach(uid => { hands[uid] = deck.splice(0, 7); });
+      let firstIdx = deck.findIndex(c => c.c !== "w" && !["SKIP", "REV", "+2"].includes(c.v));
+      if (firstIdx < 0) firstIdx = 0;
+      const [topCard] = deck.splice(firstIdx, 1);
+
+      await set(gameRef, {
+        status: "playing",
+        players: playersMap,
+        order,
+        hands,
+        deck,
+        discard: [topCard],
+        topCard,
+        currentColor: topCard.c,
+        dir: 1,
+        turnUid: order[0],
+        winnerUid: null,
+        logs: [`ゲームスタート！最初のカード：${COLOR_NAMES[topCard.c]}の${topCard.v}`]
+      });
+    };
+
+    function drawN(st, uid, n) {
+      const drawn = [];
+      for (let i = 0; i < n; i++) {
+        if (!st.deck || st.deck.length === 0) {
+          const keepTop = st.discard.pop();
+          st.deck = shuffleArr(st.discard || []);
+          st.discard = [keepTop];
+        }
+        if (st.deck.length > 0) drawn.push(st.deck.pop());
+      }
+      st.hands[uid] = [...(st.hands[uid] || []), ...drawn];
+    }
+
+    window.playCard = (idx) => {
+      const st = gameState;
+      if (!st || st.status !== "playing" || st.turnUid !== userId) return;
+      const hand = (st.hands && st.hands[userId]) || [];
+      const card = hand[idx];
+      if (!card || !isPlayable(card, st.topCard, st.currentColor)) return;
+      if (card.c === "w") {
+        pendingWildIdx = idx;
+        colorModal.classList.remove("hidden");
+        return;
+      }
+      executePlayCard(idx, card.c);
+    };
+
+    window.confirmWildColor = (chosenColor) => {
+      colorModal.classList.add("hidden");
+      if (pendingWildIdx === null) return;
+      const idx = pendingWildIdx;
+      pendingWildIdx = null;
+      executePlayCard(idx, chosenColor);
+    };
+
+    async function executePlayCard(idx, chosenColor) {
+      const st = JSON.parse(JSON.stringify(gameState));
+      const myHand = st.hands[userId] || [];
+      const [card] = myHand.splice(idx, 1);
+      st.hands[userId] = myHand;
+      st.discard = [...(st.discard || []), card];
+      st.topCard = card;
+      st.currentColor = chosenColor;
+      st.logs = st.logs || [];
+
+      const mName = st.players[userId]?.name || "自分";
+      const order = st.order;
+      const n = order.length;
+      const curPos = order.indexOf(userId);
+
+      let msg = `${mName} が「${card.c === "w" ? "ワイルド" : COLOR_NAMES[card.c]}の${cardLabel(card.v)}」を出した`;
+      if (card.c === "w") msg += `（色：${COLOR_NAMES[chosenColor]}）`;
+
+      if (myHand.length === 0) {
+        st.status = "finished";
+        st.winnerUid = userId;
+        st.turnUid = null;
+        st.logs.unshift(`🎉 ${mName} が上がり！優勝！`);
+        sendDanmaku(`🎉 ${mName} がUNO勝利！`, "#f2a900", "custom");
+        await set(gameRef, st);
+        return;
+      }
+
+      let step = 1;
+      if (card.v === "REV") {
+        st.dir = (st.dir || 1) * -1;
+        if (n === 2) step = 2;
+      } else if (card.v === "SKIP") {
+        step = 2;
+      } else if (card.v === "+2") {
+        const nextUid = order[(curPos + st.dir + n) % n];
+        drawN(st, nextUid, 2);
+        msg += ` → ${st.players[nextUid]?.name || "相手"} が2枚引く！`;
+        step = 2;
+      } else if (card.v === "+4") {
+        const nextUid = order[(curPos + st.dir + n) % n];
+        drawN(st, nextUid, 4);
+        msg += ` → ${st.players[nextUid]?.name || "相手"} が4枚引く！`;
+        step = 2;
+      }
+
+      st.turnUid = order[(curPos + st.dir * step + n * 4) % n];
+      st.logs.unshift(msg);
+      st.logs = st.logs.slice(0, 20);
+      await set(gameRef, st);
+    }
+
+    window.drawFromDeck = async () => {
+      const st = JSON.parse(JSON.stringify(gameState));
+      if (!st || st.status !== "playing" || st.turnUid !== userId) return;
+      drawN(st, userId, 1);
+      const order = st.order;
+      const curPos = order.indexOf(userId);
+      const n = order.length;
+      const mName = st.players[userId]?.name || "自分";
+      st.turnUid = order[(curPos + (st.dir || 1) + n) % n];
+      st.logs = [`${mName} が山札から1枚引いた`, ...(st.logs || [])].slice(0, 20);
+      await set(gameRef, st);
+    };
+
+    window.callUno = () => {
+      sendDanmaku(`🔥 ${myName || "誰か"}：UNO！！`, "#e53935", "custom");
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+
+    function render() {
+      const st = gameState || { status: "lobby", players: {}, order: [], logs: [] };
+      const playersMap = st.players || {};
+      const uids = (st.order && st.order.length) ? st.order : Object.keys(playersMap);
+      const isJoined = !!playersMap[userId];
+      const hands = st.hands || {};
+
+      stateBadge.textContent = st.status === "lobby" ? "待機中" : (st.status === "playing" ? "プレイ中" : "終了");
+      joinBtn.classList.toggle("hidden", isJoined || st.status === "playing");
+      leaveBtn.classList.toggle("hidden", !isJoined || st.status === "playing");
+      startBtn.classList.toggle("hidden", st.status === "playing" || uids.length < 2);
+
+      playerGrid.innerHTML = uids.length ? uids.map(uid => {
+        const p = playersMap[uid];
+        if (!p) return "";
+        const cnt = (hands[uid] || []).length;
+        const isTurn = st.status === "playing" && st.turnUid === uid;
+        const isWin = st.status === "finished" && st.winnerUid === uid;
+        return `<div class="player-box ${isWin ? "is-winner" : (isTurn ? "is-turn" : "")}">
+          <div class="player-name">${escapeHtml(p.name)}${uid === userId ? " (自分)" : ""}</div>
+          <div class="player-meta">${isWin ? "🏆 優勝" : (st.status === "lobby" ? "待機中" : `残り ${cnt} 枚`)}</div>
+        </div>`;
+      }).join("") : `<span class="status-note" style="margin:0;">まだ参加者がいません。</span>`;
+
+      if (st.status === "lobby") {
+        gameBoard.classList.add("hidden");
+      } else {
+        gameBoard.classList.remove("hidden");
+        const isMyTurn = st.status === "playing" && st.turnUid === userId;
+        if (st.status === "finished") {
+          turnBanner.className = "turn-banner winner";
+          turnBanner.textContent = `🏆 優勝：${playersMap[st.winnerUid]?.name || "誰か"}！`;
+        } else {
+          turnBanner.className = "turn-banner";
+          turnBanner.textContent = isMyTurn ? "あなたのターン！カードを出すか「引く」を押してください" : `${playersMap[st.turnUid]?.name || "誰か"} のターンです...`;
+        }
+
+        dirLabel.textContent = (st.dir || 1) === 1 ? "回り方：↻ 正順" : "回り方：↺ 逆順";
+        deckCount.textContent = `山札 ${(st.deck || []).length} 枚`;
+        deckCard.classList.toggle("dim", !isMyTurn);
+        if (st.topCard) {
+          topCardWrap.innerHTML = renderUnoCardHtml(st.topCard);
+          currentColorLabel.innerHTML = `現在の色:<span class="color-pill ${st.currentColor}">${COLOR_NAMES[st.currentColor] || ""}</span>`;
+        }
+
+        const myHand = hands[userId] || [];
+        myCount.textContent = `${myHand.length} 枚`;
+        unoCallBtn.classList.toggle("hidden", st.status !== "playing" || myHand.length > 2 || myHand.length === 0);
+        myCards.innerHTML = myHand.length ? myHand.map((c, idx) => {
+          const ok = isMyTurn && isPlayable(c, st.topCard, st.currentColor);
+          return renderUnoCardHtml(c, { playable: ok, dim: isMyTurn && !ok, onClick: ok ? `playCard(${idx})` : "" });
+        }).join("") : `<span class="status-note" style="margin:0;">手札なし</span>`;
+      }
+
+      const logs = st.logs || [];
+      logBox.innerHTML = logs.length
+        ? logs.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join("")
+        : `<div class="status-note" style="margin:0;">まだログはありません。</div>`;
+    }
+  </script>
+</body>
+</html>
