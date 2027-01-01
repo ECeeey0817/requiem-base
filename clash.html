@@ -152,6 +152,7 @@
     <header>
       <h1 class="brand">ReQuiEm <span>数字かぶりNG</span></h1>
       <div class="row" style="gap:6px;">
+        <button class="nav-btn" id="ttsToggleBtn" onclick="toggleTts()">読上: ON</button>
         <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
         <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
       </div>
@@ -211,7 +212,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onChildAdded, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -250,11 +251,67 @@
     let danmakuEnabled = true;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
 
+    // ===== 現在地（presence）送信 =====
+    const PLACE_NAME = "数字かぶりNG";
+    const myPresenceRef = ref(rtdb, `presence/${roomId}/${userId}`);
+    function startPresence() {
+      if (!myName) return;
+      onValue(ref(rtdb, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myPresenceRef).remove();
+          set(myPresenceRef, {
+            userId, name: myName, role: localStorage.getItem("rqb_myRole") || "",
+            place: PLACE_NAME, joinedAt: Date.now()
+          });
+        }
+      });
+    }
+    startPresence();
+
+    // ===== フリーコメント読み上げ（Web Speech API） =====
+    let ttsEnabled = localStorage.getItem("rqb_ttsEnabled") !== "0";
+
+    function updateTtsUI() {
+      const btn = document.getElementById("ttsToggleBtn");
+      if (!btn) return;
+      btn.textContent = `読上: ${ttsEnabled ? "ON" : "OFF"}`;
+      btn.classList.toggle("off", !ttsEnabled);
+    }
+
+    window.toggleTts = () => {
+      ttsEnabled = !ttsEnabled;
+      localStorage.setItem("rqb_ttsEnabled", ttsEnabled ? "1" : "0");
+      updateTtsUI();
+      if (!ttsEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      } else if (ttsEnabled) {
+        speakText("読み上げオン");
+      }
+    };
+
+    function speakText(rawText) {
+      if (!ttsEnabled || !("speechSynthesis" in window)) return;
+      const cleaned = String(rawText || "")
+        .replace(/^💬\s*/, "")
+        .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
+        .trim();
+      if (!cleaned) return;
+      const uttr = new SpeechSynthesisUtterance(cleaned);
+      uttr.lang = "ja-JP";
+      uttr.rate = 1.15;
+      uttr.pitch = 1.0;
+      window.speechSynthesis.speak(uttr);
+    }
+
+    updateTtsUI();
+
     if (!myName) nameCard.classList.remove("hidden");
     window.registerName = () => {
       const n = nameInput.value.trim(); if (!n) return;
       myName = n; localStorage.setItem("rqb_myName", n);
-      nameCard.classList.add("hidden"); render();
+      nameCard.classList.add("hidden");
+      startPresence();
+      render();
     };
 
     function renderGayaPresets() {
@@ -290,15 +347,17 @@
       sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom");
     };
     onChildAdded(danmakuRef, (snap) => {
-      if (!danmakuEnabled) return;
       const v = snap.val();
       if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
+      const isCustom = v.kind === "custom";
+      if (isCustom) speakText(v.text);
+      if (!danmakuEnabled) return;
       const el = document.createElement("div");
-      el.className = v.kind === "custom" ? "danmaku-item custom" : "danmaku-item";
+      el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
       el.textContent = v.text;
       el.style.color = v.color || "#ffffff";
-      el.style.top = (v.kind === "custom" ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
-      const dur = v.kind === "custom" ? 6.8 : 4.8;
+      el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
+      const dur = isCustom ? 6.8 : 4.8;
       el.style.animationDuration = dur + "s";
       danmakuLayer.appendChild(el);
       setTimeout(() => el.remove(), dur * 1000 + 250);
