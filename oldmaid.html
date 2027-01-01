@@ -385,7 +385,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onChildAdded, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -432,6 +432,23 @@
     let danmakuEnabled = true;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
 
+    // ===== 現在地（presence）送信 =====
+    const PLACE_NAME = "ババ抜き";
+    const myPresenceRef = ref(rtdb, `presence/${roomId}/${userId}`);
+    function startPresence() {
+      if (!myName) return;
+      onValue(ref(rtdb, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myPresenceRef).remove();
+          set(myPresenceRef, {
+            userId, name: myName, role: localStorage.getItem("rqb_myRole") || "",
+            place: PLACE_NAME, joinedAt: Date.now()
+          });
+        }
+      });
+    }
+    startPresence();
+
     // ===== フリーコメント読み上げ（Web Speech API） =====
     let ttsEnabled = localStorage.getItem("rqb_ttsEnabled") !== "0";
 
@@ -476,6 +493,7 @@
       myName = n;
       localStorage.setItem("rqb_myName", n);
       nameCard.classList.add("hidden");
+      startPresence();
       render();
     };
 
