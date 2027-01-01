@@ -109,9 +109,18 @@
       cursor: pointer; transition: opacity 0.15s; touch-action: manipulation;
     }
     button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
     .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
     .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+
+    .player-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .player-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
+      padding: 6px 10px; font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .player-chip.done { border-color: var(--online); color: #a5d6a7; }
 
     .prompt-box { background: #0d0f10; border: 2px solid var(--pubg-yellow); border-radius: 6px; padding: 18px 14px; text-align: center; margin-bottom: 12px; }
     .prompt-label { font-size: 11px; letter-spacing: 2px; color: var(--pubg-yellow); font-weight: 800; }
@@ -151,8 +160,13 @@
 
     <div class="card">
       <div class="card-title">
-        <span>01 / お題セット</span>
+        <span>01 / 参加者 ＆ お題セット</span>
         <span id="stateBadge" style="color:var(--text-muted);">待機中</span>
+      </div>
+      <div id="playerGrid" class="player-grid"><span class="status-note" style="margin:0;">まだ参加者がいません。</span></div>
+      <div class="row" style="margin-bottom:10px;">
+        <button id="joinBtn" class="btn-primary" style="flex:1;" onclick="joinGame()">参加する</button>
+        <button id="leaveBtn" class="btn-sub hidden" style="flex:1;" onclick="leaveGame()">離席する</button>
       </div>
       <div class="row" style="margin-bottom:8px;">
         <input type="text" id="customPromptInput" placeholder="自由にお題を入力（空ならランダム）" maxlength="40">
@@ -247,6 +261,10 @@
     let myName = localStorage.getItem("rqb_myName") || "";
     let gameState = null;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
+    let leavingIntentional = false;
+
+    const myPlayerRef = ref(rtdb, `games/sync/${roomId}/players/${userId}`);
+    const myAnswerRef = ref(rtdb, `games/sync/${roomId}/answers/${userId}`);
 
     // ===== 現在地（presence）送信 =====
     const PLACE_NAME = "以心伝心";
@@ -260,9 +278,20 @@
             userId, name: myName, role: localStorage.getItem("rqb_myRole") || "",
             place: PLACE_NAME, joinedAt: Date.now()
           });
+          syncGameDisconnectGuard();
         }
       });
     }
+
+    function syncGameDisconnectGuard() {
+      const joined = !leavingIntentional && !!gameState?.players?.[userId];
+      if (joined) {
+        onDisconnect(myPlayerRef).remove().catch(() => {});
+      } else {
+        onDisconnect(myPlayerRef).cancel().catch(() => {});
+      }
+    }
+
     startPresence();
 
     // ===== フリーコメント読み上げ（常時ON） =====
@@ -324,21 +353,39 @@
     });
 
     onValue(gameRef, (snap) => {
-      gameState = snap.val() || { status: "idle", prompt: "", answers: {} };
+      gameState = snap.val() || { status: "idle", prompt: "", players: {}, answers: {} };
+      syncGameDisconnectGuard();
       render();
     });
+
+    window.joinGame = async () => {
+      if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
+      leavingIntentional = false;
+      await set(myPlayerRef, { userId, name: myName, joinedAt: Date.now() });
+      syncGameDisconnectGuard();
+    };
+    window.leaveGame = async () => {
+      leavingIntentional = true;
+      await onDisconnect(myPlayerRef).cancel().catch(() => {});
+      await remove(myPlayerRef).catch(() => {});
+      if (gameState?.status === "answering") {
+        await remove(myAnswerRef).catch(() => {});
+      }
+    };
 
     window.startRound = async () => {
       const custom = customPromptInput.value.trim();
       const prompt = custom || DEFAULT_PROMPTS[Math.floor(Math.random() * DEFAULT_PROMPTS.length)];
       customPromptInput.value = ""; myAnswerInput.value = "";
-      await set(gameRef, { status: "answering", prompt, answers: {}, createdAt: Date.now() });
+      const players = (gameState && gameState.players) || {};
+      await set(gameRef, { status: "answering", prompt, players, answers: {}, createdAt: Date.now() });
     };
     window.submitAnswer = async () => {
       if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
+      if (!gameState?.players?.[userId]) { alert("先に「参加する」を押してください。"); return; }
       if (!gameState || gameState.status !== "answering") return;
       const word = myAnswerInput.value.trim(); if (!word) return;
-      await set(ref(rtdb, `games/sync/${roomId}/answers/${userId}`), { name: myName, word, at: Date.now() });
+      await set(myAnswerRef, { name: myName, word, at: Date.now() });
     };
     window.revealAnswers = async () => {
       if (!gameState || !gameState.prompt) return;
@@ -348,19 +395,42 @@
       const words = ans.map(a => a.word.trim().toLowerCase());
       if (words.every(w => w === words[0])) sendDanmaku(`🎉 全員一致！「${ans[0].word}」`, "#4caf50", "custom");
     };
-    window.resetRound = async () => { await set(gameRef, { status: "idle", prompt: "", answers: {} }); };
+    window.resetRound = async () => {
+      await set(gameRef, { status: "idle", prompt: "", players: (gameState && gameState.players) || {}, answers: {} });
+    };
+
+    window.addEventListener("pagehide", () => {
+      if (leavingIntentional || !gameState?.players?.[userId]) return;
+      remove(myPlayerRef).catch(() => {});
+    });
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
 
     function render() {
-      const st = gameState || { status: "idle", prompt: "", answers: {} };
+      const st = gameState || { status: "idle", prompt: "", players: {}, answers: {} };
+      const playersMap = st.players || {};
       const entries = Object.entries(st.answers || {});
+      const answeredUids = new Set(entries.map(([uid]) => uid));
+      const isJoined = !!playersMap[userId];
+
       stateBadge.textContent = st.status === "idle" ? "待機中" : (st.status === "answering" ? "回答受付中" : "オープン済み");
+      joinBtn.textContent = myName ? `${myName} として参加する` : "参加する";
+      joinBtn.classList.toggle("hidden", isJoined);
+      leaveBtn.classList.toggle("hidden", !isJoined);
+
+      const playerEntries = Object.entries(playersMap);
+      playerGrid.innerHTML = playerEntries.length
+        ? playerEntries.map(([uid, p]) => {
+          const done = answeredUids.has(uid);
+          return `<span class="player-chip ${done ? "done" : ""}">${escapeHtml(p?.name || "メンバー")}${uid === userId ? " (自分)" : ""}${done ? " ✓" : ""}</span>`;
+        }).join("")
+        : `<span class="status-note" style="margin:0;">まだ参加者がいません。</span>`;
+
       if (st.status === "idle") { roundArea.classList.add("hidden"); return; }
       roundArea.classList.remove("hidden");
       promptText.textContent = st.prompt;
-      inputArea.classList.toggle("hidden", st.status !== "answering");
+      inputArea.classList.toggle("hidden", st.status !== "answering" || !isJoined);
       ansCount.textContent = `${entries.length}人`;
 
       if (st.status === "revealed" && entries.length >= 2) {
