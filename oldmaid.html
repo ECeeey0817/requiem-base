@@ -348,6 +348,7 @@
     const roomRef = doc(db, "rooms", roomId);
     const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
     const gameRef = ref(rtdb, `games/oldmaid/${roomId}`);
+    const myPlayerRef = ref(rtdb, `games/oldmaid/${roomId}/players/${localStorage.getItem("rqb_userId") || ""}`);
 
     const DEFAULT_GAYA_PRESETS = [
       { text: "ナイス！", color: "#4caf50" },
@@ -360,10 +361,13 @@
 
     let userId = localStorage.getItem("rqb_userId");
     if (!userId) { userId = Math.random().toString(36).slice(2, 10); localStorage.setItem("rqb_userId", userId); }
+    const playerRef = ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`);
+    const handRef = ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`);
     let myName = localStorage.getItem("rqb_myName") || "";
     let gameState = null;
     let selectedCardIdx = null;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
+    let leavingIntentional = false;
 
     // ===== 現在地（presence）送信 =====
     const PLACE_NAME = "ババ抜き";
@@ -377,9 +381,63 @@
             userId, name: myName, role: localStorage.getItem("rqb_myRole") || "",
             place: PLACE_NAME, joinedAt: Date.now()
           });
+          syncGameDisconnectGuard();
         }
       });
     }
+
+    function syncGameDisconnectGuard() {
+      const joined = !leavingIntentional && !!gameState?.players?.[userId];
+      if (joined) {
+        onDisconnect(playerRef).remove().catch(() => {});
+        if (gameState?.status === "playing") {
+          onDisconnect(handRef).remove().catch(() => {});
+        } else {
+          onDisconnect(handRef).cancel().catch(() => {});
+        }
+      } else {
+        onDisconnect(playerRef).cancel().catch(() => {});
+        onDisconnect(handRef).cancel().catch(() => {});
+      }
+    }
+
+    async function dropSelfFromPlayingState(reasonName) {
+      if (!gameState || gameState.status !== "playing" || !gameState.players?.[userId]) return;
+      const st = JSON.parse(JSON.stringify(gameState));
+      const pName = st.players[userId]?.name || reasonName || "メンバー";
+      const wasTurn = st.turnUid === userId;
+      const curIdxInOrder = (st.order || []).indexOf(userId);
+
+      delete st.players[userId];
+      if (st.hands) delete st.hands[userId];
+      const order = (st.order || []).filter(id => id !== userId && st.players[id]);
+      const finished = (st.finished || []).filter(id => id !== userId && st.players[id]);
+      st.order = order;
+      st.finished = finished;
+      st.logs = st.logs || [];
+      st.logs.unshift(`🚪 ${pName} が離脱しました`);
+
+      const active = order.filter(uid => !finished.includes(uid));
+      if (active.length <= 1) {
+        st.status = "finished";
+        st.loserUid = active[0] || null;
+        st.turnUid = null;
+        if (st.loserUid) st.logs.unshift(`💀 ${st.players[st.loserUid]?.name || "誰か"} がババ抜き負け！`);
+      } else if (wasTurn || !active.includes(st.turnUid)) {
+        let nextTurnUid = null;
+        if (curIdxInOrder >= 0 && (st.order || []).length > 0) {
+          const prevOrder = gameState.order || [];
+          for (let step = 1; step <= prevOrder.length; step++) {
+            const cand = prevOrder[(curIdxInOrder + step) % prevOrder.length];
+            if (active.includes(cand)) { nextTurnUid = cand; break; }
+          }
+        }
+        st.turnUid = nextTurnUid || active[0];
+      }
+      st.logs = st.logs.slice(0, 20);
+      await set(gameRef, st);
+    }
+
     startPresence();
 
     // ===== フリーコメント読み上げ（常時ON） =====
@@ -524,6 +582,7 @@
 
     onValue(gameRef, (snap) => {
       gameState = snap.val() || { status: "lobby", players: {}, order: [], logs: [] };
+      syncGameDisconnectGuard();
       render();
     });
 
@@ -531,11 +590,19 @@
       if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
       const st = gameState || { status: "lobby", players: {} };
       if (st.status === "playing") { alert("ゲーム進行中のため参加できません。"); return; }
-      await set(ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`), { userId, name: myName, joinedAt: Date.now() });
+      leavingIntentional = false;
+      await set(playerRef, { userId, name: myName, joinedAt: Date.now() });
+      syncGameDisconnectGuard();
     };
     window.leaveGame = async () => {
-      if (gameState && gameState.status === "playing") { alert("進行中は離席できません。"); return; }
-      await remove(ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`));
+      leavingIntentional = true;
+      await onDisconnect(playerRef).cancel().catch(() => {});
+      await onDisconnect(handRef).cancel().catch(() => {});
+      if (gameState && gameState.status === "playing") {
+        await dropSelfFromPlayingState(myName);
+      } else {
+        await remove(playerRef);
+      }
     };
     window.startGame = async () => {
       const playersMap = (gameState && gameState.players) || {}, uids = Object.keys(playersMap);
@@ -570,13 +637,13 @@
       if (selectedCardIdx === idx) { selectedCardIdx = null; render(); return; }
       [myHand[selectedCardIdx], myHand[idx]] = [myHand[idx], myHand[selectedCardIdx]];
       selectedCardIdx = null;
-      await set(ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`), myHand);
+      await set(handRef, myHand);
     };
     window.shuffleMyHand = async () => {
       const st = gameState; if (!st || st.status !== "playing") return;
       const myHand = (st.hands && st.hands[userId]) || []; if (myHand.length < 2) return;
       selectedCardIdx = null;
-      await set(ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`), shuffleArr(myHand));
+      await set(handRef, shuffleArr(myHand));
     };
 
     function getDrawTargetUid(st, currentUid) {
@@ -618,6 +685,15 @@
       }
       await set(gameRef, { ...st, status, hands, finished, turnUid: nextTurnUid, loserUid, logs: logs.slice(0, 20) });
     };
+
+    window.addEventListener("pagehide", () => {
+      if (leavingIntentional || !gameState?.players?.[userId]) return;
+      if (gameState.status === "playing") {
+        dropSelfFromPlayingState(myName).catch(() => {});
+      } else {
+        remove(playerRef).catch(() => {});
+      }
+    });
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
