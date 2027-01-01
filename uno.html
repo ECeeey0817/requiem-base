@@ -53,7 +53,6 @@
     }
     .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
 
-    /* ===== 弾幕レイヤー ===== */
     #danmakuLayer {
       position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200;
     }
@@ -79,7 +78,6 @@
       100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
     }
 
-    /* ===== 下部固定コメントバー ===== */
     #gayaDock {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
       background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
@@ -145,7 +143,6 @@
     }
     .turn-banner.winner { border-color: var(--online); background: rgba(76,175,80,0.22); }
 
-    /* ===== 場札＆山札 ===== */
     .table-center {
       display: flex; align-items: center; justify-content: center; gap: 24px; padding: 12px 0;
     }
@@ -158,7 +155,6 @@
     .color-pill.g { background: var(--uno-green); }
     .color-pill.b { background: var(--uno-blue); }
 
-    /* ===== UNOカード ===== */
     .uno-card {
       position: relative;
       width: 68px; height: 100px;
@@ -211,7 +207,6 @@
       box-shadow: 0 0 14px rgba(229,57,53,0.6);
     }
 
-    /* 色選択モーダル */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.85);
       display: flex; align-items: center; justify-content: center; z-index: 1500; padding: 16px;
@@ -311,7 +306,6 @@
     </div>
   </div>
 
-  <!-- 色選択モーダル -->
   <div id="colorModal" class="modal-overlay hidden">
     <div class="modal-box">
       <h3 style="margin:0; color:var(--pubg-yellow);">次の色を選んでください</h3>
@@ -324,7 +318,6 @@
     </div>
   </div>
 
-  <!-- 下部固定コメントバー -->
   <div id="gayaDock">
     <div class="gaya-dock-inner">
       <div class="gaya-dock-head">
@@ -344,7 +337,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onChildAdded, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -388,6 +381,23 @@
     let pendingWildIdx = null;
     let danmakuEnabled = true;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
+
+    // ===== 現在地（presence）送信 =====
+    const PLACE_NAME = "UNO";
+    const myPresenceRef = ref(rtdb, `presence/${roomId}/${userId}`);
+    function startPresence() {
+      if (!myName) return;
+      onValue(ref(rtdb, ".info/connected"), (snap) => {
+        if (snap.val() === true) {
+          onDisconnect(myPresenceRef).remove();
+          set(myPresenceRef, {
+            userId, name: myName, role: localStorage.getItem("rqb_myRole") || "",
+            place: PLACE_NAME, joinedAt: Date.now()
+          });
+        }
+      });
+    }
+    startPresence();
 
     // ===== フリーコメント読み上げ（Web Speech API） =====
     let ttsEnabled = localStorage.getItem("rqb_ttsEnabled") !== "0";
@@ -433,10 +443,10 @@
       myName = n;
       localStorage.setItem("rqb_myName", n);
       nameCard.classList.add("hidden");
+      startPresence();
       render();
     };
 
-    // ===== コメント =====
     function renderGayaPresets() {
       gayaScrollList.innerHTML = danmakuPresets.map(p =>
         `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`
@@ -488,7 +498,6 @@
       setTimeout(() => el.remove(), dur * 1000 + 250);
     });
 
-    // ===== UNOデッキ・判定 =====
     function shuffleArr(arr) {
       const c = [...arr];
       for (let i = c.length - 1; i > 0; i--) {
