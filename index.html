@@ -1149,7 +1149,7 @@
         <div class="log-ver">v2.2.1</div>
         <ul>
           <li>SE・読み上げ・コメント弾幕を常時ON固定にし、スマホ画面でメニューがはみ出さないよう上部ボタンを整理</li>
-          <li>フリーコメント自動読み上げ（Web Speech API）を追加</li>
+          <li>他メンバーからのフリーコメントを自動読み上げする際のブロック解除処理（初回タップアンロック）を追加</li>
           <li>ロビー一覧に各メンバーの現在地（<code>[Base]</code> / <code>[ババ抜き]</code> / <code>[UNO]</code> / <code>[以心伝心]</code> / <code>[数字かぶりNG]</code>）を表示</li>
           <li>「≡ メニュー」のミニゲーム導線を <code>games.html</code>（ハブ）へ正式接続</li>
         </ul>
@@ -1186,31 +1186,83 @@
     </div>
   </div>
 
+  <!-- ? 使い方ガイド（フル版） -->
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
       <h3><span>ReQuiEm Base 使い方ガイド（v2.2.1）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
-      <p style="margin-top:0;">みんなでチーム分けや次ゲームの投票・ミニゲーム・お絵かきをリアルタイムで楽しむためのツールです。</p>
+      <p style="margin-top:0;">みんなでチーム分け・作戦会議・次ゲームの投票・ミニゲーム・お絵かきをリアルタイムで楽しむためのツールです。</p>
 
       <div class="help-step-box">
-        <h4>STEP 1｜参加する ＆ 個人ページを作る</h4>
+        <h4>STEP 1｜参加する ＆ プロフィールを作る</h4>
         <ol style="padding-left:18px; margin:4px 0;">
-          <li><strong>「01 / Player ID」</strong>で名前を登録します。</li>
-          <li><strong>「プロフィール」</strong>から画像・紹介文・<strong>能力レーダーチャート</strong>を自由に編集できます。</li>
+          <li><strong>「01 / Player ID」</strong>で名前を入力して <strong>READY</strong> を押します（登録後は変更不可。管理者がメニューから解除した場合のみ再登録できます）。</li>
+          <li><strong>「通り名ガチャ」</strong>は1日1回まで回せます。「編集」からみんなで中身を増やせます。</li>
+          <li><strong>「プロフィール」</strong>から画像・紹介文・<strong>能力レーダーチャート</strong>（項目名や数値を自由に編集・増減可能）を設定できます。</li>
         </ol>
       </div>
 
       <div class="help-step-box">
-        <h4>STEP 2｜戦力会議 ＆ チーム編成（全員OK）</h4>
+        <h4>STEP 2｜ロビー ＆ 現在地表示</h4>
         <ul>
-          <li><strong>戦力会議：</strong> 「≡ メニュー → 戦力会議」からオフライン含む全員の能力を重ねて比較でき、自動バランス編成＋手動入れ替え後に「05 / チーム結果」へ反映できます。</li>
+          <li><strong>「02 / Lobby」</strong>には今オンラインのメンバーが表示されます。</li>
+          <li>名前の横の <code>[Base]</code> <code>[ババ抜き]</code> <code>[UNO]</code> <code>[以心伝心]</code> <code>[数字かぶりNG]</code> で、誰が今どこにいるか分かります。</li>
+          <li>「👤」ボタンを押すとその人の個人ページ（プロフィール）が開きます。</li>
         </ul>
       </div>
 
       <div class="help-step-box">
-        <h4>STEP 3｜ミニゲーム ＆ 読み上げ</h4>
+        <h4>STEP 3｜戦力会議 ＆ チーム編成（全員OK）</h4>
         <ul>
-          <li><strong>ミニゲーム：</strong> 「≡ メニュー → ミニゲーム」からババ抜き / UNO / 以心伝心 / 数字かぶりNGで遊べます。ロビー一覧には今いる場所が表示されます。</li>
-          <li><strong>SE・読み上げ・弾幕：</strong> すべて常時ONで動作します。</li>
+          <li><strong>戦力会議：</strong> 「≡ メニュー → 戦力会議」または「05 / チーム結果」のボタンから開けます。</li>
+          <li>オフライン含む全登録メンバーの能力をレーダーチャートに重ねて比較でき、<strong>戦力バランスでの自動編成 → 手動入れ替え → 「05 / チーム結果」へ反映</strong> までできます。</li>
+          <li>共有メモ欄に作戦や組み合わせのメモも残せます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 4｜チーム分け（HOST / 代表者パネル）</h4>
+        <ul>
+          <li><strong>「03 / Host Control」</strong>で「自分が代表者（HOST）になって操作する」を押すと進行役になれます。</li>
+          <li><strong>ランダム決め：</strong> メンバー一覧をタップで対象外（除外）にしたり、ロビーにいない人を手動追加して抽選できます。</li>
+          <li><strong>あみだくじ：</strong> 各自が空いている枠（#1〜）を選び、フリーハンドで横線・Uターン線を描き足してからスタートします。HOSTは「除外モード」で枠や参加者を外せます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 5｜投票 ＆ Match Shuffle（次なにやる？）</h4>
+        <ul>
+          <li><strong>リアルタイム投票：</strong> HOSTが質問と選択肢（2〜4択）と締切時間（0=無期限）を設定して開始します。</li>
+          <li><strong>Match Shuffle：</strong> 候補からルーレット風に次のゲームモードを決定します。共通プリセットからワンタップで追加できます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 6｜落書き・ロゴ装飾・画廊・ステッカー</h4>
+        <ul>
+          <li><strong>落書きコーナー：</strong> みんなで同じキャンバスに同時にお絵かきできます。色相・明度スライダーや拡大モード（2本指ドラッグ移動・ピンチ拡大縮小）も使えます。</li>
+          <li>描いた絵は<strong>ヘッダー左／右に反映</strong>したり、<strong>画廊に保存</strong>できます。</li>
+          <li><strong>画廊：</strong> 保存した作品を<strong>弾幕スタンプ</strong>で飛ばしたり、<strong>画面の好きな場所にステッカーとして貼る</strong>ことができます。</li>
+          <li><strong>ロゴ装飾：</strong> 上部の「ロゴ装飾」から「ReQuiEm Base」ロゴ自体を自由にデコれます。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 7｜ミニゲーム（4種）</h4>
+        <p>「≡ メニュー → ミニゲーム」から以下の4つで遊べます（同じルームのコメント弾幕・読み上げがそのまま繋がります）。</p>
+        <ul>
+          <li><strong>ババ抜き：</strong> トランプ53枚。手札の並び替え・シャッフル対応。</li>
+          <li><strong>UNO：</strong> ドロー系（+2 / +4）の重ね出しあり。</li>
+          <li><strong>以心伝心ゲーム：</strong> お題に全員同時に1単語で回答→一斉オープン。</li>
+          <li><strong>数字かぶりNG：</strong> 1〜10から選択。一度選ばれた数字は全員使用不可、15pt先取かカード消化で終了。</li>
+        </ul>
+      </div>
+
+      <div class="help-step-box">
+        <h4>STEP 8｜コメント・読み上げ・SE</h4>
+        <ul>
+          <li>画面下部のバーから定型コメントやフリーコメント（弾幕）を流せます。</li>
+          <li><strong>SE・フリーコメント読み上げ・コメント弾幕</strong>は常時ONで動作します。</li>
+          <li>※ iPhone / Safari 等では、<strong>最初に画面を1回タップすると</strong>他の人のコメント読み上げやSEが有効になります。消音（マナーモード）中は音が出ない場合があります。</li>
         </ul>
       </div>
 
@@ -1397,7 +1449,21 @@
     window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-    // ===== フリーコメント読み上げ（常時ON・Web Speech API） =====
+    // ===== フリーコメント読み上げ（常時ON・Web Speech API ＋ アンロック処理） =====
+    let ttsUnlocked = false;
+    function unlockTtsOnce() {
+      if (ttsUnlocked || !("speechSynthesis" in window)) return;
+      ttsUnlocked = true;
+      try {
+        const silent = new SpeechSynthesisUtterance("");
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+      } catch (e) {}
+    }
+    ["pointerdown", "touchstart", "keydown"].forEach(ev => {
+      document.addEventListener(ev, unlockTtsOnce, { passive: true, capture: true, once: true });
+    });
+
     function speakText(rawText) {
       if (!("speechSynthesis" in window)) return;
       const cleaned = String(rawText || "")
@@ -1405,11 +1471,14 @@
         .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
         .trim();
       if (!cleaned) return;
-      const uttr = new SpeechSynthesisUtterance(cleaned);
-      uttr.lang = "ja-JP";
-      uttr.rate = 1.15;
-      uttr.pitch = 1.0;
-      window.speechSynthesis.speak(uttr);
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const uttr = new SpeechSynthesisUtterance(cleaned);
+        uttr.lang = "ja-JP";
+        uttr.rate = 1.15;
+        uttr.pitch = 1.0;
+        window.speechSynthesis.speak(uttr);
+      } catch (e) {}
     }
 
     // ===== 各個人ページ（プロフィール＆PUBG能力レーダーチャート） =====
