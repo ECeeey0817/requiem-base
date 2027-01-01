@@ -84,7 +84,7 @@
       100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
     }
 
-    /* 下部固定コメント＆SEバー */
+    /* 下部固定コメントバー */
     #gayaDock {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
       background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
@@ -99,9 +99,6 @@
     .gaya-scroll::-webkit-scrollbar { display: none; }
     .gaya-btn { flex: 0 0 auto; background: #101314; border: 1px solid var(--border); color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 3px; text-transform: none; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     .gaya-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
-    .se-bar { display: flex; gap: 5px; align-items: center; }
-    .se-btn { background: #1a1e20; border: 1px solid rgba(242,169,0,0.45); color: #fff; padding: 4px 8px; font-size: 12px; font-weight: 800; border-radius: 3px; line-height: 1.2; touch-action: manipulation; }
-    .se-btn:active { background: rgba(242,169,0,0.28); }
     #gayaDock.collapsed .gaya-dock-body { display: none; }
     #gayaDock.collapsed .gaya-dock-head { margin-bottom: 0; }
 
@@ -135,7 +132,7 @@
     .player-slim-info { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
     .player-slim-name { font-size: 14px; font-weight: 900; color: #fff; }
 
-    /* メニューリスト */
+    /* メニュー・名前ロック解除一覧 */
     .menu-list { display: flex; flex-direction: column; gap: 8px; }
     .menu-item-btn {
       width: 100%; text-align: left; background: #0d0f10; border: 1px solid var(--border);
@@ -144,6 +141,19 @@
     }
     .menu-item-btn:hover { border-color: var(--pubg-yellow); color: var(--pubg-yellow); }
     .menu-item-btn.danger { border-color: rgba(217,83,79,0.5); color: #ff9e9b; }
+
+    .unlock-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .unlock-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px; padding: 9px 12px;
+    }
+    .unlock-info { min-width: 0; }
+    .unlock-name { font-size: 14px; font-weight: 800; color: #fff; }
+    .unlock-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+    .btn-unlock-one {
+      background: transparent; border: 1px solid var(--danger); color: var(--danger);
+      padding: 6px 12px; font-size: 11px; font-weight: 800; border-radius: 2px; flex-shrink: 0;
+    }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 15px; margin-bottom: 14px; position: relative; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); scroll-margin-top: 56px; }
     .card.slim { padding: 10px 13px; }
@@ -169,7 +179,6 @@
     .btn-step { background: var(--surface-light); color: var(--text); border: 1px solid var(--border); width: 38px; height: 38px; padding: 0; font-size: 18px; }
 
     .role-tag { font-size: 10px; font-weight: 800; color: #000; background: var(--pubg-yellow); padding: 1px 6px; border-radius: 2px; margin-left: 4px; }
-    .role-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .role-chip { display: inline-flex; align-items: center; gap: 6px; background: #101314; border: 1px solid var(--border); color: #eceff1; padding: 6px 10px; border-radius: 2px; font-size: 12px; font-weight: 700; }
     .role-chip-del { background: none; border: none; color: var(--danger); font-size: 14px; font-weight: 900; padding: 0 2px; cursor: pointer; }
 
@@ -329,7 +338,7 @@
   <div class="container">
     <header>
       <div class="header-top-actions">
-        <span class="version-badge" id="appVersionBadge">v1.3.0β</span>
+        <span class="version-badge" id="appVersionBadge">v1.3.0</span>
         <div class="row" style="gap:5px; flex-wrap:nowrap;">
           <button class="nav-btn" id="seToggleBtn" onclick="toggleSe()">SE: ON</button>
           <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
@@ -580,21 +589,15 @@
     </div>
 
     <footer>
-      ReQuiEm Base <strong id="footerVersion">v1.3.0β</strong> &nbsp;|&nbsp; Created by <strong>ECeeey•</strong>
+      ReQuiEm Base <strong id="footerVersion">v1.3.0</strong> &nbsp;|&nbsp; Created by <strong>ECeeey•</strong>
     </footer>
   </div>
 
-  <!-- 下部固定コメント＆SEバー -->
+  <!-- 下部固定コメントバー -->
   <div id="gayaDock">
     <div class="gaya-dock-inner">
       <div class="gaya-dock-head">
-        <div class="se-bar">
-          <span class="gaya-dock-title" style="margin-right:2px;">Comment</span>
-          <button class="se-btn" onclick="triggerSharedSe('clap')" title="拍手">👏</button>
-          <button class="se-btn" onclick="triggerSharedSe('fanfare')" title="ファンファーレ">🎉</button>
-          <button class="se-btn" onclick="triggerSharedSe('drumroll')" title="ドラムロール">🥁</button>
-          <button class="se-btn" onclick="triggerSharedSe('chime')" title="チーン">🔔</button>
-        </div>
+        <span class="gaya-dock-title">Comment</span>
         <div class="row" style="gap:5px;">
           <button class="nav-btn" style="padding:2px 7px; font-size:10px; color:#cfd8dc;" onclick="openModal('gayaEditorModal')">編集</button>
           <button class="nav-btn" id="gayaDockToggleBtn" style="padding:2px 7px; font-size:10px;" onclick="toggleGayaDock()">畳む</button>
@@ -618,8 +621,17 @@
         <button class="menu-item-btn" onclick="closeModal('menuModal'); openModal('changelogModal')"><span>更新情報（Changelog）</span><span>›</span></button>
         <button class="menu-item-btn" onclick="closeModal('menuModal'); openModal('requestModal')"><span>機能追加要望</span><span>›</span></button>
         <button class="menu-item-btn" onclick="closeModal('menuModal'); openModal('helpModal')"><span>? 使い方ガイド</span><span>›</span></button>
-        <button class="menu-item-btn danger" onclick="unlockMyNameWithPassword()"><span>名前ロック解除（管理者）</span><span>🔒</span></button>
+        <button class="menu-item-btn danger" onclick="openNameUnlockManager()"><span>名前ロック解除（管理者）</span><span>🔒</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- 管理者：名前ロック一覧＆個別解除モーダル -->
+  <div id="nameUnlockModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('nameUnlockModal')">
+    <div class="modal-box">
+      <h3><span>名前ロック解除（管理者）</span><button class="nav-btn" onclick="closeModal('nameUnlockModal')">閉じる</button></h3>
+      <p style="margin-top:0;">登録済みの名前一覧です。「解除」を押すと、そのメンバーの端末側でもロックが外れて再登録できるようになります。</p>
+      <div id="nameUnlockList" class="unlock-list"></div>
     </div>
   </div>
 
@@ -764,12 +776,13 @@
     <div class="modal-box">
       <h3><span>更新履歴</span><button class="nav-btn" onclick="closeModal('changelogModal')">閉じる</button></h3>
       <div class="log-entry">
-        <div class="log-ver">v1.3.0β</div>
+        <div class="log-ver">v1.3.0</div>
         <ul>
-          <li>合成音SE（Web Audio API）を追加（デフォルトON・上部ボタンで切替可）</li>
-          <li>抽選／あみだ／Match Shuffle／投票締切の自動SEと、下部バーの手動SEボタン（👏🎉🥁🔔）を実装</li>
+          <li>正式版として β 表記を削除</li>
+          <li>管理者パスワードによる「名前ロック解除」を一覧表示＆個別遠隔解除に対応</li>
+          <li>下部 Comment バーの手動SEボタンを削除し、自動SE（抽選・あみだ・投票締切）のみに変更</li>
           <li>画面外で他のメンバーが遊んでいる方向を上下ナビ（↑／↓）で通知し、タップで移動できるよう実装</li>
-          <li>名前登録後はスリムな1行表示＋編集不可にロック（≡メニューから管理者パスで解除可能）</li>
+          <li>名前登録後はスリムな1行表示＋編集不可にロック</li>
           <li>ヘッダーを整理し、更新情報・要望・使い方・名前ロック解除を「≡ メニュー」へ格納</li>
         </ul>
       </div>
@@ -803,7 +816,7 @@
   <!-- 使い方ガイド（SVG図解＋初めてでも分かる詳細ガイド・維持） -->
   <div id="helpModal" class="modal-overlay hidden" onclick="if(event.target===this) closeModal('helpModal')">
     <div class="modal-box">
-      <h3><span>ReQuiEm Base 使い方ガイド（v1.3.0β）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
+      <h3><span>ReQuiEm Base 使い方ガイド（v1.3.0）</span><button class="nav-btn" onclick="closeModal('helpModal')">閉じる</button></h3>
       <p style="margin-top:0;">みんなでチーム分けや次ゲームの投票・お絵かきをリアルタイムで楽しむためのツールです。<strong>使ったことがなくても、下の順番どおりに触ればすぐ使えます。</strong></p>
 
       <div style="margin:10px 0 14px; border:1px solid var(--border); border-radius:3px; background:#0d0f10; padding:8px;">
@@ -840,14 +853,14 @@
           <text x="424" y="122" fill="#8c969c" font-size="8.5">締切で結果弾幕が流れる</text>
           <rect x="14" y="150" width="532" height="46" rx="3" fill="#16191b" stroke="#f2a900" stroke-width="1.5" />
           <text x="26" y="168" fill="#f2a900" font-size="10" font-weight="800">画面下固定：Comment（コメント）バー</text>
-          <text x="26" y="185" fill="#cfd8dc" font-size="9.5">テンプレ連打（ズーム防止） / フリーコメ波打ち / 手動SE / 「畳む」で最小化</text>
+          <text x="26" y="185" fill="#cfd8dc" font-size="9.5">テンプレ連打（ズーム防止） / フリーコメ波打ち / 「畳む」で最小化</text>
         </svg>
       </div>
 
       <div class="help-step-box">
         <h4>STEP 1｜まず参加する（全員）</h4>
         <ol style="padding-left:18px; margin:4px 0;">
-          <li><strong>「01 / Player ID」</strong>に自分のニックネームを入力して、黄色の <strong>「READY」</strong> を押します（登録後はロックされ、誤字などの修正は「≡ メニュー」の管理者解除から行います）。</li>
+          <li><strong>「01 / Player ID」</strong>に自分のニックネームを入力して、黄色の <strong>「READY」</strong> を押します（登録後はロックされ、誤字などの修正は「≡ メニュー」の管理者解除から一覧で個別に解除できます）。</li>
           <li><strong>「02 / Lobby」</strong>に自分の名前が緑の点付きで表示されれば準備完了です。</li>
           <li>おまけで <strong>「通り名ガチャ」</strong> を回すと、今日だけの二つ名が名前の横に付きます（1日1回まで・その日は外せません。翌日から回し直せます）。</li>
         </ol>
@@ -899,7 +912,7 @@
     import { getFirestore, doc, onSnapshot, setDoc, updateDoc, addDoc, deleteDoc, collection, query, orderBy, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getDatabase, ref, onValue, onChildAdded, onDisconnect, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    const APP_VERSION = "v1.3.0β";
+    const APP_VERSION = "v1.3.0";
     const ADMIN_PASSWORD = "O51a1516";
     const firebaseConfig = {
       apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
@@ -944,6 +957,7 @@
     let lastShuffleRunId = null, shuffleStepTimers = [], shuffleSpinTimer = null;
 
     let currentViewers = [], currentHostId = null, roomData = {};
+    let nameLocksMap = {}, myLockConfirmed = false;
     let amidaSlots = {}, amidaStrokes = {}, amidaLive = {}, amidaExcludeMode = false;
     let doodleStrokes = {}, doodleLive = {}, myDoodleStrokeKeys = [];
     let galleryItemsMap = {};
@@ -960,9 +974,9 @@
 
     const roomRef = doc(db, "rooms", roomId);
     const roomPresenceRef = ref(rtdb, `presence/${roomId}`);
+    const nameLocksRef = ref(rtdb, `nameLocks/${roomId}`);
     const hostRef = ref(rtdb, `host/${roomId}`);
     const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
-    const seEventsRef = ref(rtdb, `seEvents/${roomId}`);
     const activityRef = ref(rtdb, `activity/${roomId}`);
     const pollVotesRef = ref(rtdb, `pollVotes/${roomId}`);
     const amidaSlotsRef = ref(rtdb, `amidaSlots/${roomId}`);
@@ -976,9 +990,8 @@
     window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-    // ===== 合成音SE（Web Audio API） =====
+    // ===== 合成音SE（Web Audio API・自動のみ） =====
     let audioCtx = null;
-    let lastManualSeTs = 0;
 
     function ensureAudioCtx() {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -988,7 +1001,6 @@
       return audioCtx;
     }
 
-    // 最初のユーザー操作で AudioContext をアンロック
     ["pointerdown", "touchstart", "keydown"].forEach(ev => {
       document.addEventListener(ev, () => { if (seEnabled) ensureAudioCtx(); }, { passive: true, capture: true });
     });
@@ -1006,23 +1018,6 @@
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + duration + 0.02);
-    }
-
-    function playNoiseBurst(ctx, startOffset, duration, volume = 0.07) {
-      const sampleRate = ctx.sampleRate;
-      const length = Math.max(1, Math.floor(sampleRate * duration));
-      const buffer = ctx.createBuffer(1, length, sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = 1800;
-      const gain = ctx.createGain();
-      gain.gain.value = volume;
-      src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
-      src.start(ctx.currentTime + startOffset);
     }
 
     function playSe(kind) {
@@ -1048,17 +1043,6 @@
           playTone(ctx, 783.99, 0.22, 0.11, "triangle", 0.16);
           playTone(ctx, 1046.5, 0.34, 0.42, "triangle", 0.18);
           break;
-        case "clap":
-          for (let i = 0; i < 6; i++) {
-            playNoiseBurst(ctx, i * 0.095 + Math.random() * 0.02, 0.055, 0.12);
-          }
-          break;
-        case "drumroll":
-          for (let i = 0; i < 14; i++) {
-            playNoiseBurst(ctx, i * 0.055, 0.04, 0.08 + (i / 14) * 0.06);
-          }
-          playTone(ctx, 130, 0.8, 0.25, "sine", 0.22);
-          break;
         case "chime":
           playTone(ctx, 1318.5, 0, 0.55, "sine", 0.14);
           playTone(ctx, 1975.5, 0.01, 0.35, "sine", 0.06);
@@ -1077,21 +1061,6 @@
       if (seEnabled) { ensureAudioCtx(); playSe("chime"); }
     };
     updateSeUI();
-
-    window.triggerSharedSe = (kind) => {
-      const now = Date.now();
-      if (now - lastManualSeTs < 600) return;
-      lastManualSeTs = now;
-      ensureAudioCtx();
-      const r = push(seEventsRef);
-      set(r, { kind, by: myName || "", ts: now });
-      setTimeout(() => remove(r), 5000);
-    };
-    onChildAdded(seEventsRef, (snap) => {
-      const v = snap.val();
-      if (!v || !v.kind || (v.ts && v.ts < pageJoinedAt - 1200)) return;
-      playSe(v.kind);
-    });
 
     // ===== 画面外アクティビティ方向ナビ（↑ / ↓） =====
     const activeOffscreen = new Map();
@@ -1179,7 +1148,7 @@
     syncHslUI("doodle", brushColor);
     syncHslUI("logo", logoBrushColor);
 
-    // ===== 名前登録（ロック＆管理者解除） =====
+    // ===== 名前登録（ロック＆管理者による一覧からの個別遠隔解除） =====
     function renderPlayerCardUI() {
       if (myName) {
         playerCard.classList.add("slim");
@@ -1208,31 +1177,88 @@
       else { roleLockNote.textContent = "1日1回まで回せます（設定した日は外せません）"; roleLockNote.style.color = "var(--text-muted)"; }
     }
 
+    function registerNameLock(name) {
+      if (!name) return;
+      myLockConfirmed = true;
+      set(ref(rtdb, `nameLocks/${roomId}/${userId}`), { userId, name, updatedAt: Date.now() }).catch(() => {});
+    }
+
     window.saveMyName = () => {
       if (myName) { alert("名前はロックされています。変更する場合はメニューの管理者解除が必要です。"); return; }
       const name = myNameInput.value.trim();
       if (!name) return;
-      if (!confirm(`プレイヤー名を「${name}」で確定しますか？\n※ 登録後は変更できません（管理者パスワードでのみ解除可）。`)) return;
+      if (!confirm(`プレイヤー名を「${name}」で確定しますか？\n※ 登録後は変更できません（管理者が一覧から解除した場合のみ再登録可）。`)) return;
       myName = name;
       localStorage.setItem("rqb_myName", name);
+      registerNameLock(name);
       renderPlayerCardUI();
       setupPresence(name);
     };
 
-    window.unlockMyNameWithPassword = () => {
+    function renderNameUnlockList() {
+      const entries = Object.entries(nameLocksMap || {})
+        .map(([uid, v]) => ({ userId: uid, name: (v && v.name) || "(不明)", updatedAt: (v && v.updatedAt) || 0 }))
+        .sort((a, b) => a.name.localeCompare(b.name, "ja"));
+      if (!entries.length) {
+        nameUnlockList.innerHTML = `<span class="status-note">現在ロック登録されている名前はありません。</span>`;
+        return;
+      }
+      nameUnlockList.innerHTML = entries.map(item => {
+        const dt = item.updatedAt ? new Date(item.updatedAt).toLocaleString("ja-JP", { month:"numeric", day:"numeric", hour:"2-digit", minute:"2-digit" }) : "";
+        const isMe = item.userId === userId ? "（この端末）" : "";
+        return `<div class="unlock-row">
+          <div class="unlock-info">
+            <div class="unlock-name">${escapeHtml(item.name)}${isMe}</div>
+            <div class="unlock-meta">ID: ${escapeHtml(item.userId)}${dt ? ` / ${dt}` : ""}</div>
+          </div>
+          <button class="btn-unlock-one" onclick="unlockTargetName('${escapeAttr(item.userId)}', '${escapeAttr(item.name)}')">解除</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.openNameUnlockManager = () => {
       const pw = prompt("管理者パスワードを入力してください：");
       if (pw === null) return;
       if (pw !== ADMIN_PASSWORD) {
         alert("パスワードが違います。");
         return;
       }
-      if (userId) remove(ref(rtdb, `presence/${roomId}/${userId}`)).catch(() => {});
-      myName = "";
-      localStorage.removeItem("rqb_myName");
-      renderPlayerCardUI();
       closeModal("menuModal");
-      alert("名前のロックを解除しました。新しい名前を入力して READY を押してください。");
+      renderNameUnlockList();
+      openModal("nameUnlockModal");
     };
+
+    window.unlockTargetName = async (targetUid, targetName) => {
+      if (!confirm(`「${targetName}」の名前ロックを解除しますか？`)) return;
+      try {
+        await remove(ref(rtdb, `nameLocks/${roomId}/${targetUid}`));
+        await remove(ref(rtdb, `presence/${roomId}/${targetUid}`));
+      } catch (err) {
+        reportError("unlockTargetName", err);
+      }
+    };
+
+    onValue(nameLocksRef, (snap) => {
+      nameLocksMap = snap.val() || {};
+      const myEntry = nameLocksMap[userId];
+      if (myName && !myEntry) {
+        if (myLockConfirmed) {
+          // 管理者によって遠隔解除された
+          myLockConfirmed = false;
+          myName = "";
+          localStorage.removeItem("rqb_myName");
+          remove(ref(rtdb, `presence/${roomId}/${userId}`)).catch(() => {});
+          renderPlayerCardUI();
+          alert("管理者によって名前のロックが解除されました。新しい名前を登録してください。");
+        } else {
+          // 初回同期・旧バージョンからの引き継ぎ
+          registerNameLock(myName);
+        }
+      } else if (myName && myEntry) {
+        myLockConfirmed = true;
+      }
+      if (!nameUnlockModal.classList.contains("hidden")) renderNameUnlockList();
+    });
 
     async function reportError(context, err) {
       const code = "RQB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
