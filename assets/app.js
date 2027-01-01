@@ -53,7 +53,6 @@ window.dismissBootSplash = () => {
     setTimeout(() => { bootSplash.style.display = "none"; }, 500);
   }
 };
-setTimeout(window.dismissBootSplash, 2100);
 
 let fxParticles = [], fxAnimId = null;
 function resizeFxCanvas() {
@@ -156,6 +155,62 @@ const requestColRef = collection(db, "rooms", roomId, "featureRequests");
 
 window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
 window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
+
+// ===== 起動画面（キャッシュに名前があれば入力欄を隠して1タップ入室） =====
+function syncBootSplashUI() {
+  if (myName) {
+    bootNameWrap.classList.add("hidden");
+    enterBaseBtn.textContent = `${myName} として参加する`;
+  } else {
+    bootNameWrap.classList.remove("hidden");
+    enterBaseBtn.textContent = "参加する";
+  }
+}
+syncBootSplashUI();
+
+window.enterBase = () => {
+  if (!myName) {
+    const inputName = (bootNameInput.value || "").trim();
+    if (!inputName) {
+      alert("プレイヤー名を入力してください。");
+      bootNameInput.focus();
+      return;
+    }
+    myName = inputName;
+    localStorage.setItem("rqb_myName", inputName);
+    registerNameLock(inputName);
+    renderPlayerCardUI();
+    setupPresence(inputName);
+  }
+
+  // SE（AudioContext）を起こす
+  ensureAudioCtx();
+  playSe("lock");
+
+  // 読み上げ（TTS）を実音声でしっかり起こす
+  if ("speechSynthesis" in window) {
+    try {
+      if (!cachedJaVoice) loadJaVoice();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      const u = new SpeechSynthesisUtterance(`${myName}が参加しました`);
+      u.lang = "ja-JP";
+      u.rate = 1.15;
+      u.volume = 0.85;
+      if (cachedJaVoice) u.voice = cachedJaVoice;
+      u.onend = () => { ttsUnlocked = true; };
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  // 他のメンバーにも1セッション1回だけ入室チャット通知
+  const joinKey = `rqb_announced_join_${roomId}_${userId}`;
+  if (!sessionStorage.getItem(joinKey)) {
+    sessionStorage.setItem(joinKey, "1");
+    sendDanmaku(`💬 ${myName}が参加しました`, "#a5d6a7", "custom");
+  }
+
+  window.dismissBootSplash();
+};
 
 // ===== 誰かがミニゲームで遊んでいたら「プレイ中」バッジを出してジャンプ =====
 const liveGamesBar = document.getElementById("liveGamesBar");
@@ -767,6 +822,7 @@ window.saveMyName = () => {
   localStorage.setItem("rqb_myName", name);
   registerNameLock(name);
   renderPlayerCardUI();
+  syncBootSplashUI();
   setupPresence(name);
 };
 function renderNameUnlockList() {
@@ -799,6 +855,7 @@ onValue(nameLocksRef, (snap) => {
       localStorage.removeItem("rqb_myName");
       remove(ref(rtdb, `presence/${roomId}/${userId}`)).catch(() => {});
       renderPlayerCardUI();
+      syncBootSplashUI();
       alert("管理者によって名前のロックが解除されました。");
     } else registerNameLock(myName);
   } else if (myName) myLockConfirmed = true;
