@@ -105,7 +105,7 @@
     /* ===== 本物のトランプ風カード ===== */
     .playing-card {
       position: relative;
-      width: 56px; height: 82px;
+      width: 58px; height: 84px;
       border-radius: 6px;
       background: linear-gradient(160deg, #ffffff 0%, #f4f6f8 100%);
       color: #16181a;
@@ -113,11 +113,11 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255,255,255,0.9);
       user-select: none;
       cursor: pointer;
-      font-family: Georgia, "Times New Roman", serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       overflow: hidden;
       transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }
-    .playing-card.red { color: #c62828; }
+    .playing-card.red { color: #d32f2f; }
     .playing-card.selected {
       transform: translateY(-10px) scale(1.06);
       border-color: var(--pubg-yellow);
@@ -128,24 +128,26 @@
       position: absolute;
       display: flex; flex-direction: column; align-items: center;
       line-height: 1; font-weight: 900;
-      width: 14px;
+      width: 15px;
+      z-index: 2;
     }
-    .card-corner.tl { top: 3px; left: 3px; }
-    .card-corner.br { bottom: 3px; right: 3px; transform: rotate(180deg); }
-    .corner-rank { font-size: 10px; letter-spacing: -0.5px; }
-    .corner-suit { font-size: 9px; margin-top: 1px; }
+    .card-corner.tl { top: 3px; left: 2px; }
+    .card-corner.br { bottom: 3px; right: 2px; transform: rotate(180deg); }
+    .corner-rank { font-size: 12px; letter-spacing: -0.5px; }
+    .corner-suit { font-size: 8px; margin-top: 1px; opacity: 0.9; }
 
-    /* 中央ピップ（マーク配置） */
+    /* 中央ピップ（角の数字・マークとしっかり離す） */
     .card-center {
       position: absolute;
-      top: 14px; bottom: 14px; left: 13px; right: 13px;
+      top: 18px; bottom: 18px; left: 16px; right: 16px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(4, 1fr);
       align-items: center;
       justify-items: center;
-      font-size: 11px;
+      font-size: 9px;
       line-height: 1;
+      opacity: 0.92;
     }
     .pip { display: block; line-height: 1; }
     .pip.flip { transform: rotate(180deg); }
