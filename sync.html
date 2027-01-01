@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ReQuiEm Base - 以心伝心ゲーム</title>
+  <style>
+    :root {
+      --bg: #0c0e0f;
+      --surface: #16191b;
+      --surface-light: #1f2326;
+      --border: #2f3538;
+      --text: #eceff1;
+      --text-muted: #8c969c;
+      --pubg-yellow: #f2a900;
+      --online: #4caf50;
+      --danger: #d9534f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      margin: 0;
+      padding: 16px 16px 150px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }
+    .brand span { color: var(--pubg-yellow); }
+    .nav-btn {
+      background: var(--surface-light); color: var(--pubg-yellow); border: 1px solid var(--border);
+      padding: 6px 11px; font-size: 11px; font-weight: 800; border-radius: 3px; cursor: pointer;
+      text-decoration: none; white-space: nowrap;
+    }
+    .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
+
+    #danmakuLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200; }
+    .danmaku-item {
+      position: absolute; left: 100vw; white-space: nowrap; font-weight: 900; font-size: 20px;
+      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      will-change: transform; animation: danmakuMove linear forwards;
+    }
+    .danmaku-item.custom {
+      font-size: 28px; padding: 3px 12px; border-left: 4px solid var(--pubg-yellow);
+      background: rgba(12, 14, 15, 0.65); border-radius: 3px; animation-name: danmakuCustomMove;
+    }
+    @keyframes danmakuMove { from { transform: translateX(0); } to { transform: translateX(calc(-100vw - 120%)); } }
+    @keyframes danmakuCustomMove {
+      0% { transform: translateX(0) translateY(0) rotate(0deg); }
+      25% { transform: translateX(calc(-25vw - 20%)) translateY(-24px) rotate(-2deg); }
+      50% { transform: translateX(calc(-50vw - 45%)) translateY(22px) rotate(2deg); }
+      75% { transform: translateX(calc(-75vw - 75%)) translateY(-20px) rotate(-1.5deg); }
+      100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
+    }
+
+    #gayaDock {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
+      background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
+      backdrop-filter: blur(6px); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65);
+    }
+    .gaya-dock-inner { max-width: 680px; margin: 0 auto; }
+    .gaya-dock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
+    .gaya-dock-title { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--pubg-yellow); text-transform: uppercase; }
+    .gaya-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px; scrollbar-width: none; }
+    .gaya-scroll::-webkit-scrollbar { display: none; }
+    .gaya-btn { flex: 0 0 auto; background: #101314; border: 1px solid var(--border); color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 3px; white-space: nowrap; }
+    #gayaDock.collapsed .gaya-dock-body { display: none; }
+    #gayaDock.collapsed .gaya-dock-head { margin-bottom: 0; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+      padding: 14px; margin-bottom: 14px; position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .card::before, .card::after {
+      content: ""; position: absolute; width: 9px; height: 9px;
+      border-color: var(--pubg-yellow); border-style: solid; pointer-events: none; opacity: 0.7;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .card-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--pubg-yellow);
+      text-transform: uppercase; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 140px; background: #0d0f10; border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 2px; font-size: 14px; font-weight: 600;
+    }
+    button {
+      padding: 9px 13px; border: none; border-radius: 2px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: opacity 0.15s; touch-action: manipulation;
+    }
+    button:active { opacity: 0.8; }
+    .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
+    .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+
+    .prompt-box {
+      background: #0d0f10; border: 2px solid var(--pubg-yellow); border-radius: 6px;
+      padding: 18px 14px; text-align: center; margin-bottom: 12px;
+    }
+    .prompt-label { font-size: 11px; letter-spacing: 2px; color: var(--pubg-yellow); font-weight: 800; }
+    .prompt-text { font-size: 22px; font-weight: 900; color: #fff; margin-top: 6px; line-height: 1.4; }
+
+    .result-banner {
+      padding: 12px; border-radius: 4px; text-align: center; font-size: 16px; font-weight: 900;
+      margin-bottom: 12px; border: 2px solid var(--border); background: #0d0f10;
+    }
+    .result-banner.match { border-color: var(--online); background: rgba(76,175,80,0.2); color: #a5d6a7; }
+    .result-banner.miss { border-color: var(--danger); background: rgba(217,83,79,0.16); color: #ffab91; }
+
+    .ans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .ans-card {
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px;
+      padding: 12px 10px; text-align: center;
+    }
+    .ans-card.done { border-color: var(--online); }
+    .ans-card.revealed { border-color: var(--pubg-yellow); }
+    .ans-name { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; }
+    .ans-word { font-size: 18px; font-weight: 900; color: #fff; word-break: break-word; }
+
+    .status-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="danmakuLayer"></div>
+
+  <div class="container">
+    <header>
+      <h1 class="brand">ReQuiEm <span>以心伝心</span></h1>
+      <div class="row" style="gap:6px;">
+        <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
+        <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
+      </div>
+    </header>
+
+    <div id="nameCard" class="card hidden">
+      <div class="card-title">Player ID</div>
+      <div class="row">
+        <input type="text" id="nameInput" placeholder="プレイヤー名を入力" maxlength="16">
+        <button class="btn-primary" onclick="registerName()">決定</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>01 / お題セット</span>
+        <span id="stateBadge" style="color:var(--text-muted);">待機中</span>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="customPromptInput" placeholder="自由にお題を入力（空ならランダム）" maxlength="40">
+        <button class="btn-primary" onclick="startRound()">お題を出す</button>
+      </div>
+      <div class="row">
+        <button class="btn-sub" style="flex:1;" onclick="revealAnswers()">一斉オープン！</button>
+        <button class="btn-danger" onclick="resetRound()">リセット</button>
+      </div>
+    </div>
+
+    <div id="roundArea" class="card hidden">
+      <div class="prompt-box">
+        <div class="prompt-label">TODAY'S THEME</div>
+        <div id="promptText" class="prompt-text"></div>
+      </div>
+
+      <div id="resultBanner" class="result-banner hidden"></div>
+
+      <div id="inputArea" class="row" style="margin-bottom:12px;">
+        <input type="text" id="myAnswerInput" placeholder="あなたの答えを1単語で入力..." maxlength="20" onkeydown="if(event.key==='Enter') submitAnswer()">
+        <button class="btn-primary" onclick="submitAnswer()">回答ロック</button>
+      </div>
+
+      <div class="card-title" style="margin-top:6px;">
+        <span>みんなの回答状況</span>
+        <span id="ansCount" style="color:#fff;">0人</span>
+      </div>
+      <div id="ansGrid" class="ans-grid"></div>
+    </div>
+  </div>
+
+  <div id="gayaDock">
+    <div class="gaya-dock-inner">
+      <div class="gaya-dock-head">
+        <span class="gaya-dock-title">Comment</span>
+        <button class="nav-btn" id="gayaDockToggleBtn" style="padding:2px 7px; font-size:10px;" onclick="toggleGayaDock()">畳む</button>
+      </div>
+      <div class="gaya-dock-body">
+        <div id="gayaScrollList" class="gaya-scroll"></div>
+        <div class="row" style="gap:6px;">
+          <input type="text" id="danmakuInput" placeholder="フリーコメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
+          <button class="btn-primary" style="padding:8px 14px;" onclick="sendCustomDanmaku()">流す</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getDatabase, ref, onValue, onChildAdded, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
+      authDomain: "requiem-base.firebaseapp.com",
+      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "requiem-base",
+      storageBucket: "requiem-base.firebasestorage.app",
+      messagingSenderId: "545871009365",
+      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("room") || "default";
+    const pageJoinedAt = Date.now();
+    if (location.search) backGamesLink.href = "./games.html" + location.search;
+
+    const roomRef = doc(db, "rooms", roomId);
+    const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
+    const gameRef = ref(rtdb, `games/sync/${roomId}`);
+
+    const DEFAULT_PROMPTS = [
+      "PUBGで最初に拾いたい武器は？",
+      "PUBGの好きなマップといえば？",
+      "コンビニの最強ホットスナックは？",
+      "回転寿司で最初に頼むネタは？",
+      "おにぎりの具といえば？",
+      "カレーのトッピングといえば？",
+      "朝ごはんといえば？",
+      "夏に食べたいものは？",
+      "ラーメンの味といえば？",
+      "最強の飲み物といえば？",
+      "無人島に1つ持っていくなら？",
+      "休日に行きたい場所は？"
+    ];
+    const DEFAULT_GAYA_PRESETS = [
+      { text: "ナイス！", color: "#4caf50" },
+      { text: "草", color: "#66bb6a" },
+      { text: "一致しろ！", color: "#f2a900" },
+      { text: "待ってw", color: "#ef5350" },
+      { text: "GG!!", color: "#f2a900" }
+    ];
+
+    let userId = localStorage.getItem("rqb_userId");
+    if (!userId) { userId = Math.random().toString(36).slice(2, 10); localStorage.setItem("rqb_userId", userId); }
+    let myName = localStorage.getItem("rqb_myName") || "";
+    let gameState = null;
+    let danmakuEnabled = true;
+    let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
+
+    if (!myName) nameCard.classList.remove("hidden");
+    window.registerName = () => {
+      const n = nameInput.value.trim(); if (!n) return;
+      myName = n; localStorage.setItem("rqb_myName", n);
+      nameCard.classList.add("hidden"); render();
+    };
+
+    function renderGayaPresets() {
+      gayaScrollList.innerHTML = danmakuPresets.map(p =>
+        `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`
+      ).join("");
+    }
+    renderGayaPresets();
+    onSnapshot(roomRef, (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().danmakuPresets)) {
+        danmakuPresets = snap.data().danmakuPresets; renderGayaPresets();
+      }
+    });
+    window.toggleGayaDock = () => {
+      const c = gayaDock.classList.toggle("collapsed");
+      gayaDockToggleBtn.textContent = c ? "開く" : "畳む";
+    };
+    window.toggleDanmaku = () => {
+      danmakuEnabled = !danmakuEnabled;
+      danmakuToggleBtn.textContent = `コメ: ${danmakuEnabled ? "ON" : "OFF"}`;
+      danmakuToggleBtn.classList.toggle("off", !danmakuEnabled);
+      if (!danmakuEnabled) danmakuLayer.innerHTML = "";
+    };
+    window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => {
+      if (!text) return;
+      const r = push(danmakuRef);
+      set(r, { text, color, kind, by: myName || "", ts: Date.now() });
+      setTimeout(() => remove(r), 9000);
+    };
+    window.sendCustomDanmaku = () => {
+      const text = danmakuInput.value.trim(); if (!text) return;
+      danmakuInput.value = "";
+      sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom");
+    };
+    onChildAdded(danmakuRef, (snap) => {
+      if (!danmakuEnabled) return;
+      const v = snap.val();
+      if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
+      const el = document.createElement("div");
+      el.className = v.kind === "custom" ? "danmaku-item custom" : "danmaku-item";
+      el.textContent = v.text;
+      el.style.color = v.color || "#ffffff";
+      el.style.top = (v.kind === "custom" ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
+      const dur = v.kind === "custom" ? 6.8 : 4.8;
+      el.style.animationDuration = dur + "s";
+      danmakuLayer.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000 + 250);
+    });
+
+    onValue(gameRef, (snap) => {
+      gameState = snap.val() || { status: "idle", prompt: "", answers: {} };
+      render();
+    });
+
+    window.startRound = async () => {
+      const custom = customPromptInput.value.trim();
+      const prompt = custom || DEFAULT_PROMPTS[Math.floor(Math.random() * DEFAULT_PROMPTS.length)];
+      customPromptInput.value = "";
+      myAnswerInput.value = "";
+      await set(gameRef, { status: "answering", prompt, answers: {}, createdAt: Date.now() });
+    };
+    window.submitAnswer = async () => {
+      if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
+      if (!gameState || gameState.status !== "answering") return;
+      const word = myAnswerInput.value.trim();
+      if (!word) return;
+      await set(ref(rtdb, `games/sync/${roomId}/answers/${userId}`), { name: myName, word, at: Date.now() });
+    };
+    window.revealAnswers = async () => {
+      if (!gameState || !gameState.prompt) return;
+      const ans = Object.values(gameState.answers || {});
+      if (ans.length < 2) { alert("2人以上回答してからオープンしてください。"); return; }
+      await set(ref(rtdb, `games/sync/${roomId}/status`), "revealed");
+      const words = ans.map(a => a.word.trim().toLowerCase());
+      const allSame = words.every(w => w === words[0]);
+      if (allSame) sendDanmaku(`🎉 全員一致！「${ans[0].word}」`, "#4caf50", "custom");
+    };
+    window.resetRound = async () => {
+      await set(gameRef, { status: "idle", prompt: "", answers: {} });
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
+
+    function render() {
+      const st = gameState || { status: "idle", prompt: "", answers: {} };
+      const entries = Object.entries(st.answers || {});
+      stateBadge.textContent = st.status === "idle" ? "待機中" : (st.status === "answering" ? "回答受付中" : "オープン済み");
+
+      if (st.status === "idle") {
+        roundArea.classList.add("hidden");
+        return;
+      }
+      roundArea.classList.remove("hidden");
+      promptText.textContent = st.prompt;
+      inputArea.classList.toggle("hidden", st.status !== "answering");
+      ansCount.textContent = `${entries.length}人`;
+
+      if (st.status === "revealed" && entries.length >= 2) {
+        const words = entries.map(([, v]) => v.word.trim().toLowerCase());
+        const allSame = words.every(w => w === words[0]);
+        resultBanner.classList.remove("hidden");
+        resultBanner.className = `result-banner ${allSame ? "match" : "miss"}`;
+        resultBanner.textContent = allSame ? `🎉 全員一致成功！「${entries[0][1].word}」` : `惜しい！回答が割れました`;
+      } else {
+        resultBanner.classList.add("hidden");
+      }
+
+      ansGrid.innerHTML = entries.length ? entries.map(([uid, v]) => {
+        const isMe = uid === userId;
+        const show = st.status === "revealed" || isMe;
+        return `<div class="ans-card ${st.status === "revealed" ? "revealed" : "done"}">
+          <div class="ans-name">${escapeHtml(v.name)}${isMe ? " (自分)" : ""}</div>
+          <div class="ans-word">${show ? escapeHtml(v.word) : "回答済 ✓"}</div>
+        </div>`;
+      }).join("") : `<span class="status-note" style="margin:0;">まだ誰も回答していません。</span>`;
+    }
+  </script>
+</body>
+</html>
