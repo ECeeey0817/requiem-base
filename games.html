@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>ReQuiEm Base - ババ抜き</title>
+  <title>ReQuiEm Base - ミニゲーム</title>
   <style>
     :root {
       --bg: #0c0e0f;
@@ -13,8 +13,6 @@
       --text: #eceff1;
       --text-muted: #8c969c;
       --pubg-yellow: #f2a900;
-      --online: #4caf50;
-      --danger: #d9534f;
     }
 
     * { box-sizing: border-box; }
@@ -29,829 +27,86 @@
       background-size: 100% 100%, 32px 32px, 32px 32px;
       color: var(--text);
       margin: 0;
-      padding: 16px 16px 150px;
+      padding: 16px 16px 60px;
       min-height: 100vh;
     }
 
-    .container { max-width: 680px; margin: 0 auto; }
+    .container { max-width: 640px; margin: 0 auto; }
 
     header {
       display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; gap: 8px;
-      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 18px; gap: 8px;
     }
     .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }
     .brand span { color: var(--pubg-yellow); }
     .nav-btn {
       background: var(--surface-light); color: var(--pubg-yellow); border: 1px solid var(--border);
-      padding: 6px 11px; font-size: 11px; font-weight: 800; border-radius: 3px; cursor: pointer;
+      padding: 6px 11px; font-size: 12px; font-weight: 800; border-radius: 3px; cursor: pointer;
       text-decoration: none; white-space: nowrap;
     }
-    .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
 
-    /* ===== 弾幕レイヤー（index.htmlと共通） ===== */
-    #danmakuLayer {
-      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200;
-    }
-    .danmaku-item {
-      position: absolute; left: 100vw; white-space: nowrap; font-weight: 900; font-size: 20px;
-      text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-      will-change: transform; animation: danmakuMove linear forwards;
-    }
-    .danmaku-item.custom {
-      font-size: 28px; padding: 3px 12px; border-left: 4px solid var(--pubg-yellow);
-      background: rgba(12, 14, 15, 0.65); border-radius: 3px;
-      text-shadow: 0 0 12px rgba(242, 169, 0, 0.55), 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-      animation-name: danmakuCustomMove;
-    }
-    .danmaku-stamp {
-      position: absolute; left: 100vw; display: flex; flex-direction: column; align-items: center; gap: 2px;
-      will-change: transform; animation: danmakuMove linear forwards;
-      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.75));
-    }
-    .danmaku-stamp img {
-      height: 100px; width: auto; border-radius: 6px;
-      border: 2px solid rgba(242,169,0,0.75); background: rgba(12,14,15,0.88);
-    }
-    .danmaku-stamp span {
-      font-size: 10px; font-weight: 800; color: #fff; background: rgba(0,0,0,0.75);
-      padding: 1px 6px; border-radius: 99px;
-    }
-    @keyframes danmakuMove {
-      from { transform: translateX(0); }
-      to { transform: translateX(calc(-100vw - 120%)); }
-    }
-    @keyframes danmakuCustomMove {
-      0%   { transform: translateX(0) translateY(0) rotate(0deg); }
-      15%  { transform: translateX(calc(-15vw - 10%)) translateY(-26px) rotate(-2deg); }
-      35%  { transform: translateX(calc(-35vw - 30%)) translateY(24px) rotate(2deg); }
-      55%  { transform: translateX(calc(-55vw - 50%)) translateY(-28px) rotate(-2deg); }
-      75%  { transform: translateX(calc(-75vw - 75%)) translateY(22px) rotate(1.5deg); }
-      100% { transform: translateX(calc(-100vw - 120%)) translateY(0) rotate(0deg); }
-    }
-
-    /* ===== 下部固定コメントバー（index.htmlと共通） ===== */
-    #gayaDock {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 1100;
-      background: rgba(16, 19, 20, 0.96); border-top: 2px solid var(--pubg-yellow);
-      backdrop-filter: blur(6px); padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.65);
-      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-    }
-    .gaya-dock-inner { max-width: 680px; margin: 0 auto; }
-    .gaya-dock-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 6px; }
-    .gaya-dock-title { font-size: 10px; font-weight: 800; letter-spacing: 1px; color: var(--pubg-yellow); text-transform: uppercase; }
-    .gaya-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-    .gaya-scroll::-webkit-scrollbar { display: none; }
-    .gaya-btn { flex: 0 0 auto; background: #101314; border: 1px solid var(--border); color: #fff; padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 3px; white-space: nowrap; }
-    #gayaDock.collapsed .gaya-dock-body { display: none; }
-    #gayaDock.collapsed .gaya-dock-head { margin-bottom: 0; }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
-      padding: 14px; margin-bottom: 14px; position: relative;
+    .game-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .game-card {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+      padding: 18px; text-decoration: none; color: inherit; position: relative;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      transition: transform 0.12s ease, border-color 0.12s ease;
     }
-    .card::before, .card::after {
+    .game-card:hover, .game-card:active {
+      border-color: var(--pubg-yellow); transform: translateY(-2px);
+    }
+    .game-card::before, .game-card::after {
       content: ""; position: absolute; width: 9px; height: 9px;
       border-color: var(--pubg-yellow); border-style: solid; pointer-events: none; opacity: 0.7;
     }
-    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-    .card-title {
-      font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--pubg-yellow);
-      text-transform: uppercase; margin: 0 0 10px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;
-    }
+    .game-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .game-card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
 
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    input[type="text"] {
-      flex: 1; min-width: 140px; background: #0d0f10; border: 1px solid var(--border);
-      color: var(--text); padding: 9px 12px; border-radius: 2px; font-size: 14px; font-weight: 600;
-    }
-    button {
-      padding: 9px 13px; border: none; border-radius: 2px; font-size: 12px; font-weight: 800;
-      cursor: pointer; transition: opacity 0.15s; touch-action: manipulation;
-    }
-    button:active { opacity: 0.8; }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
-    .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
-    .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
-
-    .player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
-    .player-box {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
-      padding: 8px 10px; font-size: 12px;
-    }
-    .player-box.is-turn { border-color: var(--pubg-yellow); box-shadow: 0 0 12px rgba(242,169,0,0.35); }
-    .player-box.is-out { border-color: var(--online); opacity: 0.7; }
-    .player-box.is-loser { border-color: var(--danger); background: rgba(217,83,79,0.14); }
-    .player-name { font-weight: 800; color: #fff; font-size: 13px; margin-bottom: 3px; }
-    .player-meta { font-size: 11px; color: var(--text-muted); }
-
-    .turn-banner {
-      background: rgba(242,169,0,0.14); border: 2px solid var(--pubg-yellow);
-      color: #fff; padding: 11px 12px; border-radius: 3px; text-align: center;
-      font-size: 15px; font-weight: 900; margin-bottom: 12px;
-    }
-    .turn-banner.loser { border-color: var(--danger); background: rgba(217,83,79,0.2); }
-
-    .cards-area {
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 8px 0;
-    }
-
-    /* ===== 大きめ・高視認性トランプカード ===== */
-    .playing-card {
-      position: relative;
-      width: 74px; height: 108px;
-      border-radius: 8px;
-      background: linear-gradient(160deg, #ffffff 0%, #f4f6f8 100%);
-      color: #16181a;
-      border: 2px solid #c5ccd2;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.52), inset 0 0 0 1px rgba(255,255,255,0.9);
-      user-select: none;
-      cursor: pointer;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      overflow: hidden;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
-    }
-    .playing-card.red { color: #d32f2f; }
-    .playing-card.selected {
-      transform: translateY(-10px) scale(1.06);
-      border-color: var(--pubg-yellow);
-      box-shadow: 0 10px 24px rgba(242, 169, 0, 0.65);
-    }
-
-    /* 角のインデックス（外側に大きくハッキリ） */
-    .card-corner {
-      position: absolute;
-      display: flex; flex-direction: column; align-items: center;
-      line-height: 1; font-weight: 900;
-      width: 18px;
-      z-index: 2;
-    }
-    .card-corner.tl { top: 4px; left: 3px; }
-    .card-corner.br { bottom: 4px; right: 3px; transform: rotate(180deg); }
-    .corner-rank { font-size: 14px; letter-spacing: -0.5px; }
-    .corner-suit { font-size: 10px; margin-top: 1px; }
-
-    /* 中央絵柄枠（角の数字とハッキリ区別する枠付き） */
-    .card-center {
-      position: absolute;
-      top: 20px; bottom: 20px; left: 19px; right: 19px;
-      background: rgba(0, 0, 0, 0.03);
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      border-radius: 4px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      align-items: center;
-      justify-items: center;
-      padding: 2px;
-      font-size: 10px;
-      line-height: 1;
-    }
-    .playing-card.red .card-center {
-      background: rgba(211, 47, 47, 0.035);
-      border-color: rgba(211, 47, 47, 0.14);
-    }
-    .pip { display: block; line-height: 1; }
-    .pip.flip { transform: rotate(180deg); }
-
-    /* A（エース） */
-    .card-ace {
-      position: absolute; inset: 20px 16px;
-      border-radius: 4px;
+    .game-icon {
+      font-size: 38px; width: 64px; height: 64px; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
-      font-size: 36px; line-height: 1;
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 6px;
     }
-
-    /* J / Q / K（絵札風フレーム） */
-    .card-face {
-      position: absolute; inset: 19px 18px;
-      border: 1.5px solid currentColor;
-      border-radius: 4px;
-      background: repeating-linear-gradient(
-        45deg,
-        rgba(0,0,0,0.02),
-        rgba(0,0,0,0.02) 4px,
-        rgba(0,0,0,0.06) 4px,
-        rgba(0,0,0,0.06) 8px
-      );
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px;
-    }
-    .playing-card.red .card-face {
-      background: repeating-linear-gradient(
-        45deg,
-        rgba(211,47,47,0.03),
-        rgba(211,47,47,0.03) 4px,
-        rgba(211,47,47,0.08) 4px,
-        rgba(211,47,47,0.08) 8px
-      );
-    }
-    .face-icon { font-size: 18px; line-height: 1; }
-    .face-rank { font-size: 16px; font-weight: 900; line-height: 1; }
-
-    /* ジョーカー */
-    .playing-card.joker {
-      background: linear-gradient(155deg, #1b1d20 0%, #3a1845 55%, #16191b 100%);
-      color: var(--pubg-yellow);
-      border-color: var(--pubg-yellow);
-    }
-    .joker-inner {
-      position: absolute; inset: 6px;
-      border: 1.5px dashed rgba(242, 169, 0, 0.7);
-      border-radius: 5px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 4px;
-    }
-    .joker-icon { font-size: 28px; line-height: 1; }
-    .joker-text { font-size: 10px; font-weight: 900; letter-spacing: 1px; }
-
-    /* 裏向きカード（大きめトランプ背面風） */
-    .card-back {
-      width: 66px; height: 96px; border-radius: 7px; padding: 4px;
-      background: #f5f5f5;
-      border: 1.5px solid #cfd8dc;
-      box-shadow: 0 5px 12px rgba(0,0,0,0.5);
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .card-back-inner {
-      width: 100%; height: 100%; border-radius: 4px;
-      background-color: #8b1e24;
-      background-image:
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0.16) 2px, transparent 2px, transparent 8px),
-        repeating-linear-gradient(-45deg, rgba(255,255,255,0.16) 0, rgba(255,255,255,0.16) 2px, transparent 2px, transparent 8px);
-      border: 1.5px solid #f2a900;
-      display: flex; align-items: center; justify-content: center;
-      color: #f2a900; font-size: 16px; font-weight: 900;
-    }
-    .card-back:hover, .card-back:active {
-      transform: translateY(-7px);
-      box-shadow: 0 10px 20px rgba(242,169,0,0.45);
-    }
-    .card-back.disabled {
-      opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: 0 4px 10px rgba(0,0,0,0.4);
-    }
-
-    .log-box {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
-      padding: 8px 10px; max-height: 150px; overflow-y: auto; font-size: 12px; color: #cfd8dc;
-      line-height: 1.55;
-    }
-    .log-line { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 2px 0; }
-    .status-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
-    .hidden { display: none !important; }
+    .game-info { flex: 1; min-width: 0; }
+    .game-title { font-size: 18px; font-weight: 900; color: #fff; margin: 0 0 4px; }
+    .game-desc { font-size: 12px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+    .game-arrow { font-size: 20px; font-weight: 900; color: var(--pubg-yellow); }
   </style>
 </head>
 <body>
-  <div id="danmakuLayer"></div>
-
   <div class="container">
     <header>
-      <h1 class="brand">ReQuiEm <span>ババ抜き</span></h1>
-      <div class="row" style="gap:6px;">
-        <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
-        <a class="nav-btn" href="./index.html" id="backHomeLink">← Baseに戻る</a>
-      </div>
+      <h1 class="brand">ReQuiEm <span>ミニゲーム</span></h1>
+      <a class="nav-btn" id="backHomeLink" href="./index.html">← Baseに戻る</a>
     </header>
 
-    <!-- 名前登録（index.html から自動引き継ぎ） -->
-    <div id="nameCard" class="card hidden">
-      <div class="card-title">Player ID</div>
-      <div class="row">
-        <input type="text" id="nameInput" placeholder="プレイヤー名を入力" maxlength="16">
-        <button class="btn-primary" onclick="registerName()">決定</button>
-      </div>
-    </div>
-
-    <!-- ロビー・参加者 -->
-    <div class="card">
-      <div class="card-title">
-        <span>01 / Table Players（参加者）</span>
-        <span id="stateBadge" style="color:var(--text-muted);">待機中</span>
-      </div>
-      <div id="playerGrid" class="player-grid"></div>
-      <div class="row" style="margin-top:10px;">
-        <button id="joinBtn" class="btn-primary" style="flex:1;" onclick="joinGame()">参加する</button>
-        <button id="leaveBtn" class="btn-sub hidden" style="flex:1;" onclick="leaveGame()">離席する</button>
-        <button id="startBtn" class="btn-primary hidden" style="flex:1;" onclick="startGame()">ゲーム開始</button>
-        <button id="resetBtn" class="btn-danger" onclick="resetGame()">リセット</button>
-      </div>
-      <div class="status-note">※ 2人以上集まると「ゲーム開始」を押せます。最初のペアは自動で捨てられます。</div>
-    </div>
-
-    <!-- ゲーム盤面 -->
-    <div id="gameBoard" class="hidden">
-      <div id="turnBanner" class="turn-banner"></div>
-
-      <!-- 引き相手エリア -->
-      <div id="targetArea" class="card">
-        <div class="card-title">
-          <span id="targetTitle">相手の手札</span>
-          <span id="targetCount" style="color:#fff;"></span>
+    <div class="game-grid">
+      <a class="game-card" id="linkOldMaid" href="./oldmaid.html">
+        <div class="game-icon">🃏</div>
+        <div class="game-info">
+          <h2 class="game-title">ババ抜き</h2>
+          <p class="game-desc">トランプ53枚（ジョーカー1枚）。手札の並び替え・シャッフル・コメント弾幕対応。</p>
         </div>
-        <div id="targetCards" class="cards-area"></div>
-      </div>
+        <div class="game-arrow">›</div>
+      </a>
 
-      <!-- 自分の手札 -->
-      <div class="card">
-        <div class="card-title">
-          <span>自分の手札</span>
-          <div class="row" style="gap:6px;">
-            <span id="myCount" style="color:#fff;"></span>
-            <button id="shuffleMyHandBtn" class="nav-btn" style="padding:3px 8px; font-size:11px;" onclick="shuffleMyHand()">🔀 シャッフル</button>
-          </div>
+      <a class="game-card" id="linkUno" href="./uno.html">
+        <div class="game-icon">🟥</div>
+        <div class="game-info">
+          <h2 class="game-title">UNO（標準ルール）</h2>
+          <p class="game-desc">スキップ・リバース・ドロー2・ワイルド・ドロー4・「UNO！」宣言対応。</p>
         </div>
-        <div id="myCards" class="cards-area"></div>
-        <div class="status-note" style="text-align:center;">※ 自分のカードを2枚タップすると順番を入れ替えられます</div>
-      </div>
-    </div>
-
-    <!-- 実況ログ -->
-    <div class="card">
-      <div class="card-title">02 / Game Log（実況ログ）</div>
-      <div id="logBox" class="log-box"><div class="status-note" style="margin:0;">まだログはありません。</div></div>
+        <div class="game-arrow">›</div>
+      </a>
     </div>
   </div>
 
-  <!-- 下部固定コメントバー（index.htmlと共通） -->
-  <div id="gayaDock">
-    <div class="gaya-dock-inner">
-      <div class="gaya-dock-head">
-        <span class="gaya-dock-title">Comment</span>
-        <button class="nav-btn" id="gayaDockToggleBtn" style="padding:2px 7px; font-size:10px;" onclick="toggleGayaDock()">畳む</button>
-      </div>
-      <div class="gaya-dock-body">
-        <div id="gayaScrollList" class="gaya-scroll"></div>
-        <div class="row" style="gap:6px;">
-          <input type="text" id="danmakuInput" placeholder="フリーコメントを流す..." maxlength="30" style="padding:7px 10px; font-size:13px;" onkeydown="if(event.key==='Enter') sendCustomDanmaku()">
-          <button class="btn-primary" style="padding:8px 14px;" onclick="sendCustomDanmaku()">流す</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getDatabase, ref, onValue, onChildAdded, set, remove, push } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
-      authDomain: "requiem-base.firebaseapp.com",
-      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "requiem-base",
-      storageBucket: "requiem-base.firebasestorage.app",
-      messagingSenderId: "545871009365",
-      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
-    };
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const rtdb = getDatabase(app);
-
-    const params = new URLSearchParams(window.location.search);
-    const roomId = params.get("room") || "default";
-    const pageJoinedAt = Date.now();
-    if (location.search) backHomeLink.href = "./index.html" + location.search;
-
-    const roomRef = doc(db, "rooms", roomId);
-    const danmakuRef = ref(rtdb, `danmaku/${roomId}`);
-    const gameRef = ref(rtdb, `games/oldmaid/${roomId}`);
-
-    const DEFAULT_GAYA_PRESETS = [
-      { text: "ナイス！", color: "#4caf50" },
-      { text: "草", color: "#66bb6a" },
-      { text: "フラグ回収w", color: "#ff6b2b" },
-      { text: "ドン勝確定🍗", color: "#f2a900" },
-      { text: "神エイム🎯", color: "#29b6f6" },
-      { text: "待ってw", color: "#ef5350" },
-      { text: "GG!!", color: "#f2a900" },
-      { text: "🔥🔥🔥", color: "#ff6b2b" },
-      { text: "👏👏👏", color: "#ffffff" }
-    ];
-
-    let userId = localStorage.getItem("rqb_userId");
-    if (!userId) {
-      userId = Math.random().toString(36).slice(2, 10);
-      localStorage.setItem("rqb_userId", userId);
-    }
-    let myName = localStorage.getItem("rqb_myName") || "";
-    let gameState = null;
-    let selectedCardIdx = null;
-    let danmakuEnabled = true;
-    let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
-
-    if (!myName) nameCard.classList.remove("hidden");
-
-    window.registerName = () => {
-      const n = nameInput.value.trim();
-      if (!n) return;
-      myName = n;
-      localStorage.setItem("rqb_myName", n);
-      nameCard.classList.add("hidden");
-      render();
-    };
-
-    // ===== コメント（index.htmlと共通同期） =====
-    function renderGayaPresets() {
-      gayaScrollList.innerHTML = danmakuPresets.map(p =>
-        `<button class="gaya-btn" onclick="sendDanmaku('${escapeAttr(p.text)}', '${escapeAttr(p.color || "#ffffff")}', 'gaya')">${escapeHtml(p.text)}</button>`
-      ).join("");
-    }
-    renderGayaPresets();
-
-    onSnapshot(roomRef, (snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        if (Array.isArray(d.danmakuPresets)) {
-          danmakuPresets = d.danmakuPresets;
-          renderGayaPresets();
-        }
-      }
-    });
-
-    window.toggleGayaDock = () => {
-      const collapsed = gayaDock.classList.toggle("collapsed");
-      gayaDockToggleBtn.textContent = collapsed ? "開く" : "畳む";
-    };
-    window.toggleDanmaku = () => {
-      danmakuEnabled = !danmakuEnabled;
-      danmakuToggleBtn.textContent = `コメ: ${danmakuEnabled ? "ON" : "OFF"}`;
-      danmakuToggleBtn.classList.toggle("off", !danmakuEnabled);
-      if (!danmakuEnabled) danmakuLayer.innerHTML = "";
-    };
-    window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => {
-      if (!text) return;
-      const r = push(danmakuRef);
-      set(r, { text, color, kind, by: myName || "", ts: Date.now() });
-      setTimeout(() => remove(r), 9000);
-    };
-    window.sendCustomDanmaku = () => {
-      const text = danmakuInput.value.trim();
-      if (!text) return;
-      danmakuInput.value = "";
-      sendDanmaku(`💬 ${myName ? myName + ": " : ""}${text}`, "#fff3b0", "custom");
-    };
-    onChildAdded(danmakuRef, (snap) => {
-      if (!danmakuEnabled) return;
-      const v = snap.val();
-      if (!v || (v.ts && v.ts < pageJoinedAt - 1500)) return;
-      if (v.kind === "image" && v.image) {
-        const el = document.createElement("div");
-        el.className = "danmaku-stamp";
-        el.style.top = (10 + Math.random() * 58) + "vh";
-        const dur = 5.4 + Math.random() * 1.4;
-        el.style.animationDuration = dur + "s";
-        el.innerHTML = `<img src="${v.image}" alt="Stamp">${v.by ? `<span>${escapeHtml(v.by)}</span>` : ""}`;
-        danmakuLayer.appendChild(el);
-        setTimeout(() => el.remove(), dur * 1000 + 250);
-        return;
-      }
-      if (!v.text) return;
-      const isCustom = v.kind === "custom";
-      const el = document.createElement("div");
-      el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
-      el.textContent = v.text;
-      el.style.color = v.color || "#ffffff";
-      el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
-      const dur = isCustom ? (6.4 + Math.random() * 1.6) : (4.2 + Math.random() * 2.2);
-      el.style.animationDuration = dur + "s";
-      danmakuLayer.appendChild(el);
-      setTimeout(() => el.remove(), dur * 1000 + 250);
-    });
-
-    // ===== トランプ描画 =====
-    const SUITS = [
-      { s: "♠", red: false },
-      { s: "♥", red: true },
-      { s: "♦", red: true },
-      { s: "♣", red: false }
-    ];
-    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-    const PIP_MAP = {
-      "2":  [[2,1,0], [2,4,1]],
-      "3":  [[2,1,0], [2,2,0], [2,4,1]],
-      "4":  [[1,1,0], [3,1,0], [1,4,1], [3,4,1]],
-      "5":  [[1,1,0], [3,1,0], [2,2,0], [1,4,1], [3,4,1]],
-      "6":  [[1,1,0], [3,1,0], [1,2,0], [3,2,0], [1,4,1], [3,4,1]],
-      "7":  [[1,1,0], [3,1,0], [2,2,0], [1,3,0], [3,3,0], [1,4,1], [3,4,1]],
-      "8":  [[1,1,0], [3,1,0], [2,1,0], [1,2,0], [3,2,0], [2,3,1], [1,4,1], [3,4,1]],
-      "9":  [[1,1,0], [3,1,0], [1,2,0], [3,2,0], [2,2,0], [1,3,1], [3,3,1], [1,4,1], [3,4,1]],
-      "10": [[1,1,0], [3,1,0], [2,1,0], [1,2,0], [3,2,0], [1,3,1], [3,3,1], [2,4,1], [1,4,1], [3,4,1]]
-    };
-
-    function renderPlayingCardHtml(c, idx, isSelected) {
-      if (c.j) {
-        return `<div class="playing-card joker ${isSelected ? "selected" : ""}" onclick="onMyCardTap(${idx})">
-          <div class="joker-inner">
-            <div class="joker-icon">🃏</div>
-            <div class="joker-text">JOKER</div>
-          </div>
-        </div>`;
-      }
-      const cls = `playing-card ${c.red ? "red" : ""} ${isSelected ? "selected" : ""}`;
-      const corner = (pos) => `
-        <div class="card-corner ${pos}">
-          <span class="corner-rank">${escapeHtml(c.r)}</span>
-          <span class="corner-suit">${escapeHtml(c.s)}</span>
-        </div>`;
-      let center = "";
-      if (c.r === "A") {
-        center = `<div class="card-ace">${escapeHtml(c.s)}</div>`;
-      } else if (c.r === "J" || c.r === "Q" || c.r === "K") {
-        const icon = c.r === "K" ? "♛" : (c.r === "Q" ? "♕" : "⚔");
-        center = `<div class="card-face">
-          <div class="face-icon">${icon}</div>
-          <div class="face-rank">${escapeHtml(c.r)}</div>
-          <div style="font-size:11px;">${escapeHtml(c.s)}</div>
-        </div>`;
-      } else {
-        const layout = PIP_MAP[c.r] || [];
-        center = `<div class="card-center">` + layout.map(([col, row, flip]) =>
-          `<span class="pip ${flip ? "flip" : ""}" style="grid-column:${col}; grid-row:${row};">${escapeHtml(c.s)}</span>`
-        ).join("") + `</div>`;
-      }
-      return `<div class="${cls}" onclick="onMyCardTap(${idx})">${corner("tl")}${center}${corner("br")}</div>`;
-    }
-
-    function createDeck() {
-      const deck = [];
-      for (const suit of SUITS) {
-        for (const rank of RANKS) deck.push({ r: rank, s: suit.s, red: suit.red, j: false });
-      }
-      deck.push({ r: "JOKER", s: "★", red: false, j: true });
-      for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-      }
-      return deck;
-    }
-
-    function removePairs(hand) {
-      const byRank = {};
-      const jokers = [];
-      for (const c of hand) {
-        if (c.j) { jokers.push(c); continue; }
-        if (!byRank[c.r]) byRank[c.r] = [];
-        byRank[c.r].push(c);
-      }
-      const next = [...jokers];
-      let dropped = 0;
-      for (const rank of Object.keys(byRank)) {
-        const arr = byRank[rank];
-        dropped += Math.floor(arr.length / 2);
-        if (arr.length % 2 === 1) next.push(arr[arr.length - 1]);
-      }
-      for (let i = next.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [next[i], next[j]] = [next[j], next[i]];
-      }
-      return { hand: next, dropped };
-    }
-
-    function shuffleArr(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    onValue(gameRef, (snap) => {
-      gameState = snap.val() || { status: "lobby", players: {}, order: [], logs: [] };
-      render();
-    });
-
-    window.joinGame = async () => {
-      if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
-      const st = gameState || { status: "lobby", players: {} };
-      if (st.status === "playing") { alert("ゲーム進行中のため参加できません。"); return; }
-      await set(ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`), {
-        userId, name: myName, joinedAt: Date.now()
-      });
-    };
-
-    window.leaveGame = async () => {
-      const st = gameState || {};
-      if (st.status === "playing") { alert("進行中は離席できません。"); return; }
-      await remove(ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`));
-    };
-
-    window.startGame = async () => {
-      const playersMap = (gameState && gameState.players) || {};
-      const uids = Object.keys(playersMap);
-      if (uids.length < 2) { alert("2人以上参加してから開始してください。"); return; }
-      selectedCardIdx = null;
-      const order = shuffleArr(uids);
-      const deck = createDeck();
-      const hands = {};
-      order.forEach(uid => { hands[uid] = []; });
-      deck.forEach((card, idx) => { hands[order[idx % order.length]].push(card); });
-
-      const logs = ["ゲームスタート！最初のペアを自動で捨てました。"];
-      const finished = [];
-      order.forEach(uid => {
-        const res = removePairs(hands[uid]);
-        hands[uid] = res.hand;
-        if (res.dropped > 0) logs.unshift(`${playersMap[uid].name} がペアを ${res.dropped} 組捨てた`);
-        if (hands[uid].length === 0) finished.push(uid);
-      });
-
-      const active = order.filter(uid => !finished.includes(uid));
-      const status = active.length <= 1 ? "finished" : "playing";
-      await set(gameRef, {
-        status,
-        players: playersMap,
-        order,
-        hands,
-        finished,
-        turnUid: active.length > 1 ? active[0] : null,
-        loserUid: active.length === 1 ? active[0] : null,
-        logs: logs.slice(0, 20)
-      });
-    };
-
-    window.resetGame = async () => {
-      if (!confirm("ババ抜きをリセットしてロビーに戻しますか？")) return;
-      selectedCardIdx = null;
-      await set(gameRef, { status: "lobby", players: (gameState && gameState.players) || {}, order: [], logs: [] });
-    };
-
-    window.onMyCardTap = async (idx) => {
-      const st = gameState;
-      if (!st || st.status !== "playing") return;
-      const myHand = [...((st.hands && st.hands[userId]) || [])];
-      if (myHand.length < 2 || idx < 0 || idx >= myHand.length) return;
-      if (selectedCardIdx === null) { selectedCardIdx = idx; render(); return; }
-      if (selectedCardIdx === idx) { selectedCardIdx = null; render(); return; }
-      [myHand[selectedCardIdx], myHand[idx]] = [myHand[idx], myHand[selectedCardIdx]];
-      selectedCardIdx = null;
-      await set(ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`), myHand);
-    };
-
-    window.shuffleMyHand = async () => {
-      const st = gameState;
-      if (!st || st.status !== "playing") return;
-      const myHand = (st.hands && st.hands[userId]) || [];
-      if (myHand.length < 2) return;
-      selectedCardIdx = null;
-      await set(ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`), shuffleArr(myHand));
-    };
-
-    function getDrawTargetUid(st, currentUid) {
-      const active = (st.order || []).filter(uid => !(st.finished || []).includes(uid));
-      if (active.length < 2) return null;
-      const idx = active.indexOf(currentUid);
-      if (idx < 0) return null;
-      return active[(idx - 1 + active.length) % active.length];
-    }
-
-    window.drawCard = async (cardIndex) => {
-      const st = gameState;
-      if (!st || st.status !== "playing" || st.turnUid !== userId) return;
-      const targetUid = getDrawTargetUid(st, userId);
-      if (!targetUid) return;
-
-      selectedCardIdx = null;
-      const hands = JSON.parse(JSON.stringify(st.hands || {}));
-      const playersMap = st.players || {};
-      const targetHand = hands[targetUid] || [];
-      if (cardIndex < 0 || cardIndex >= targetHand.length) return;
-
-      const [picked] = targetHand.splice(cardIndex, 1);
-      hands[targetUid] = targetHand;
-      const myHand = hands[userId] || [];
-      myHand.push(picked);
-      const res = removePairs(myHand);
-      hands[userId] = res.hand;
-
-      const finished = [...(st.finished || [])];
-      const logs = [...(st.logs || [])];
-      const tName = playersMap[targetUid]?.name || "相手";
-      const mName = playersMap[userId]?.name || "自分";
-
-      let msg = `${mName} が ${tName} から1枚引いた`;
-      if (res.dropped > 0) msg += ` → ペアが揃って捨てた！`;
-      logs.unshift(msg);
-
-      if (hands[targetUid].length === 0 && !finished.includes(targetUid)) {
-        finished.push(targetUid);
-        logs.unshift(`🎉 ${tName} が上がり！`);
-      }
-      if (hands[userId].length === 0 && !finished.includes(userId)) {
-        finished.push(userId);
-        logs.unshift(`🎉 ${mName} が上がり！`);
-      }
-
-      const active = (st.order || []).filter(uid => !finished.includes(uid));
-      let status = "playing", loserUid = null, nextTurnUid = null;
-      if (active.length <= 1) {
-        status = "finished";
-        loserUid = active[0] || null;
-        if (loserUid) logs.unshift(`💀 ${playersMap[loserUid]?.name || "誰か"} がババ抜き負け！`);
-      } else {
-        const curIdxInOrder = st.order.indexOf(userId);
-        for (let step = 1; step <= st.order.length; step++) {
-          const cand = st.order[(curIdxInOrder + step) % st.order.length];
-          if (active.includes(cand)) { nextTurnUid = cand; break; }
-        }
-      }
-
-      await set(gameRef, { ...st, status, hands, finished, turnUid: nextTurnUid, loserUid, logs: logs.slice(0, 20) });
-    };
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
-    }
-    function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
-
-    function render() {
-      const st = gameState || { status: "lobby", players: {}, order: [], logs: [] };
-      const playersMap = st.players || {};
-      const uids = (st.order && st.order.length) ? st.order : Object.keys(playersMap);
-      const isJoined = !!playersMap[userId];
-      const hands = st.hands || {};
-      const finished = st.finished || [];
-
-      stateBadge.textContent = st.status === "lobby" ? "待機中" : (st.status === "playing" ? "プレイ中" : "終了");
-      joinBtn.classList.toggle("hidden", isJoined || st.status === "playing");
-      leaveBtn.classList.toggle("hidden", !isJoined || st.status === "playing");
-      startBtn.classList.toggle("hidden", st.status === "playing" || uids.length < 2);
-
-      if (!uids.length) {
-        playerGrid.innerHTML = `<span class="status-note" style="margin:0;">まだ参加者がいません。</span>`;
-      } else {
-        playerGrid.innerHTML = uids.map(uid => {
-          const p = playersMap[uid];
-          if (!p) return "";
-          const count = (hands[uid] || []).length;
-          const isTurn = st.status === "playing" && st.turnUid === uid;
-          const isOut = finished.includes(uid);
-          const isLoser = st.status === "finished" && st.loserUid === uid;
-          const cls = isLoser ? "is-loser" : (isTurn ? "is-turn" : (isOut ? "is-out" : ""));
-          const statusTxt = isLoser ? "💀 ジョーカー残り" : (isOut ? "🎉 上がり" : (st.status === "lobby" ? "待機中" : `残り ${count} 枚`));
-          return `<div class="player-box ${cls}">
-            <div class="player-name">${escapeHtml(p.name)}${uid === userId ? " (自分)" : ""}</div>
-            <div class="player-meta">${statusTxt}</div>
-          </div>`;
-        }).join("");
-      }
-
-      if (st.status === "lobby") {
-        gameBoard.classList.add("hidden");
-      } else {
-        gameBoard.classList.remove("hidden");
-        if (st.status === "finished") {
-          const lName = playersMap[st.loserUid]?.name || "なし";
-          turnBanner.className = "turn-banner loser";
-          turnBanner.textContent = `終了！ババ抜き負け：${lName}`;
-          targetArea.classList.add("hidden");
-        } else {
-          const isMyTurn = st.turnUid === userId;
-          const tName = playersMap[st.turnUid]?.name || "誰か";
-          turnBanner.className = "turn-banner";
-          turnBanner.textContent = isMyTurn ? "あなたのターン！下のカードから1枚引いてください" : `${tName} のターンです...`;
-
-          const targetUid = getDrawTargetUid(st, st.turnUid);
-          if (targetUid && playersMap[targetUid]) {
-            targetArea.classList.remove("hidden");
-            const tCount = (hands[targetUid] || []).length;
-            targetTitle.textContent = `${playersMap[targetUid].name} の手札`;
-            targetCount.textContent = `${tCount} 枚`;
-            targetCards.innerHTML = Array.from({ length: tCount }).map((_, idx) =>
-              `<button type="button" class="card-back ${isMyTurn ? "" : "disabled"}" ${isMyTurn ? `onclick="drawCard(${idx})"` : "disabled"}><span class="card-back-inner">?</span></button>`
-            ).join("");
-          } else {
-            targetArea.classList.add("hidden");
-          }
-        }
-
-        const myHand = hands[userId] || [];
-        myCount.textContent = `${myHand.length} 枚`;
-        shuffleMyHandBtn.classList.toggle("hidden", st.status !== "playing" || myHand.length < 2);
-        if (selectedCardIdx !== null && selectedCardIdx >= myHand.length) selectedCardIdx = null;
-
-        if (!myHand.length) {
-          myCards.innerHTML = `<span class="status-note" style="margin:0;">${finished.includes(userId) ? "🎉 上がりです！" : "手札なし"}</span>`;
-        } else {
-          myCards.innerHTML = myHand.map((c, idx) =>
-            renderPlayingCardHtml(c, idx, selectedCardIdx === idx)
-          ).join("");
-        }
-      }
-
-      const logs = st.logs || [];
-      logBox.innerHTML = logs.length
-        ? logs.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join("")
-        : `<div class="status-note" style="margin:0;">まだログはありません。</div>`;
-    }
+  <script>
+    const qs = location.search || "";
+    document.getElementById("backHomeLink").href = "./index.html" + qs;
+    document.getElementById("linkOldMaid").href = "./oldmaid.html" + qs;
+    document.getElementById("linkUno").href = "./uno.html" + qs;
   </script>
 </body>
 </html>
