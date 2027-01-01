@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ReQuiEm Base - ババ抜き</title>
+  <style>
+    :root {
+      --bg: #0c0e0f;
+      --surface: #16191b;
+      --surface-light: #1f2326;
+      --border: #2f3538;
+      --text: #eceff1;
+      --text-muted: #8c969c;
+      --pubg-yellow: #f2a900;
+      --online: #4caf50;
+      --danger: #d9534f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.08) 0%, transparent 55%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      margin: 0;
+      padding: 16px 16px 60px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; gap: 8px;
+    }
+    .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }
+    .brand span { color: var(--pubg-yellow); }
+    .nav-btn {
+      background: var(--surface-light); color: var(--pubg-yellow); border: 1px solid var(--border);
+      padding: 6px 11px; font-size: 12px; font-weight: 800; border-radius: 3px; cursor: pointer;
+      text-decoration: none; white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 3px;
+      padding: 14px; margin-bottom: 14px; position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .card::before, .card::after {
+      content: ""; position: absolute; width: 9px; height: 9px;
+      border-color: var(--pubg-yellow); border-style: solid; pointer-events: none; opacity: 0.7;
+    }
+    .card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .card-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--pubg-yellow);
+      text-transform: uppercase; margin: 0 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;
+    }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 140px; background: #0d0f10; border: 1px solid var(--border);
+      color: var(--text); padding: 9px 12px; border-radius: 2px; font-size: 14px; font-weight: 600;
+    }
+    button {
+      padding: 9px 13px; border: none; border-radius: 2px; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: opacity 0.15s; touch-action: manipulation;
+    }
+    button:active { opacity: 0.8; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: var(--pubg-yellow); color: #0b0c0d; }
+    .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+    .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+
+    .player-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 8px; }
+    .player-box {
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
+      padding: 8px 10px; font-size: 12px;
+    }
+    .player-box.is-turn { border-color: var(--pubg-yellow); box-shadow: 0 0 12px rgba(242,169,0,0.35); }
+    .player-box.is-out { border-color: var(--online); opacity: 0.7; }
+    .player-box.is-loser { border-color: var(--danger); background: rgba(217,83,79,0.14); }
+    .player-name { font-weight: 800; color: #fff; font-size: 13px; margin-bottom: 3px; }
+    .player-meta { font-size: 11px; color: var(--text-muted); }
+
+    .turn-banner {
+      background: rgba(242,169,0,0.14); border: 2px solid var(--pubg-yellow);
+      color: #fff; padding: 11px 12px; border-radius: 3px; text-align: center;
+      font-size: 15px; font-weight: 900; margin-bottom: 12px;
+    }
+    .turn-banner.loser { border-color: var(--danger); background: rgba(217,83,79,0.2); }
+
+    .cards-area { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 6px 0; }
+
+    .playing-card {
+      width: 56px; height: 80px; border-radius: 6px;
+      background: #fff; color: #111; border: 2px solid #cfd8dc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; user-select: none; box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    }
+    .playing-card.red { color: #d32f2f; }
+    .playing-card.joker {
+      background: linear-gradient(135deg, #1f2326, #3e1f47);
+      color: var(--pubg-yellow); border-color: var(--pubg-yellow);
+    }
+    .playing-card .rank { font-size: 20px; line-height: 1; }
+    .playing-card .suit { font-size: 18px; line-height: 1.1; }
+    .playing-card.joker .rank { font-size: 11px; letter-spacing: 0.5px; margin-top: 2px; }
+
+    .card-back {
+      width: 52px; height: 76px; border-radius: 6px;
+      background: repeating-linear-gradient(45deg, #1f2326, #1f2326 6px, #2c3135 6px, #2c3135 12px);
+      border: 2px solid var(--pubg-yellow); color: var(--pubg-yellow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card-back:hover, .card-back:active {
+      transform: translateY(-6px);
+      box-shadow: 0 8px 16px rgba(242,169,0,0.35);
+    }
+    .card-back.disabled { opacity: 0.45; cursor: not-allowed; border-color: var(--border); transform: none; }
+
+    .log-box {
+      background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
+      padding: 8px 10px; max-height: 150px; overflow-y: auto; font-size: 12px; color: #cfd8dc;
+      line-height: 1.55;
+    }
+    .log-line { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 2px 0; }
+    .status-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="brand">ReQuiEm <span>ババ抜き</span></h1>
+      <a class="nav-btn" href="./index.html">← Baseに戻る</a>
+    </header>
+
+    <!-- 名前登録（index.html から自動引き継ぎ） -->
+    <div id="nameCard" class="card hidden">
+      <div class="card-title">Player ID</div>
+      <div class="row">
+        <input type="text" id="nameInput" placeholder="プレイヤー名を入力" maxlength="16">
+        <button class="btn-primary" onclick="registerName()">決定</button>
+      </div>
+    </div>
+
+    <!-- ロビー・参加者 -->
+    <div class="card">
+      <div class="card-title">
+        <span>01 / Table Players（参加者）</span>
+        <span id="stateBadge" style="color:var(--text-muted);">待機中</span>
+      </div>
+      <div id="playerGrid" class="player-grid"></div>
+      <div class="row" style="margin-top:10px;">
+        <button id="joinBtn" class="btn-primary" style="flex:1;" onclick="joinGame()">参加する</button>
+        <button id="leaveBtn" class="btn-sub hidden" style="flex:1;" onclick="leaveGame()">離席する</button>
+        <button id="startBtn" class="btn-primary hidden" style="flex:1;" onclick="startGame()">ゲーム開始</button>
+        <button id="resetBtn" class="btn-danger" onclick="resetGame()">リセット</button>
+      </div>
+      <div class="status-note">※ 2人以上集まると「ゲーム開始」を押せます。最初のペアは自動で捨てられます。</div>
+    </div>
+
+    <!-- ゲーム盤面 -->
+    <div id="gameBoard" class="hidden">
+      <div id="turnBanner" class="turn-banner"></div>
+
+      <!-- 引き相手エリア -->
+      <div id="targetArea" class="card">
+        <div class="card-title">
+          <span id="targetTitle">相手の手札</span>
+          <span id="targetCount" style="color:#fff;"></span>
+        </div>
+        <div id="targetCards" class="cards-area"></div>
+      </div>
+
+      <!-- 自分の手札 -->
+      <div class="card">
+        <div class="card-title">
+          <span>自分の手札</span>
+          <span id="myCount" style="color:#fff;"></span>
+        </div>
+        <div id="myCards" class="cards-area"></div>
+      </div>
+    </div>
+
+    <!-- 実況ログ -->
+    <div class="card">
+      <div class="card-title">02 / Game Log（実況ログ）</div>
+      <div id="logBox" class="log-box"><div class="status-note" style="margin:0;">まだログはありません。</div></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCYyYdI5uzv5Y0f8bnvH6CGU9dXBkS5aJY",
+      authDomain: "requiem-base.firebaseapp.com",
+      databaseURL: "https://requiem-base-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "requiem-base",
+      storageBucket: "requiem-base.firebasestorage.app",
+      messagingSenderId: "545871009365",
+      appId: "1:545871009365:web:78602a30ac5d516956a6dc"
+    };
+    const app = initializeApp(firebaseConfig);
+    const rtdb = getDatabase(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const roomId = params.get("room") || "default";
+    const gameRef = ref(rtdb, `games/oldmaid/${roomId}`);
+
+    let userId = localStorage.getItem("rqb_userId");
+    if (!userId) {
+      userId = Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("rqb_userId", userId);
+    }
+    let myName = localStorage.getItem("rqb_myName") || "";
+    let gameState = null;
+
+    if (!myName) nameCard.classList.remove("hidden");
+
+    window.registerName = () => {
+      const n = nameInput.value.trim();
+      if (!n) return;
+      myName = n;
+      localStorage.setItem("rqb_myName", n);
+      nameCard.classList.add("hidden");
+      render();
+    };
+
+    const SUITS = [
+      { s: "♠", red: false },
+      { s: "♥", red: true },
+      { s: "♦", red: true },
+      { s: "♣", red: false }
+    ];
+    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+    function createDeck() {
+      const deck = [];
+      for (const suit of SUITS) {
+        for (const rank of RANKS) {
+          deck.push({ r: rank, s: suit.s, red: suit.red, j: false });
+        }
+      }
+      deck.push({ r: "JOKER", s: "★", red: false, j: true });
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function removePairs(hand) {
+      const byRank = {};
+      const jokers = [];
+      for (const c of hand) {
+        if (c.j) { jokers.push(c); continue; }
+        if (!byRank[c.r]) byRank[c.r] = [];
+        byRank[c.r].push(c);
+      }
+      const next = [...jokers];
+      let dropped = 0;
+      for (const rank of Object.keys(byRank)) {
+        const arr = byRank[rank];
+        dropped += Math.floor(arr.length / 2);
+        if (arr.length % 2 === 1) next.push(arr[arr.length - 1]);
+      }
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return { hand: next, dropped };
+    }
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    onValue(gameRef, (snap) => {
+      gameState = snap.val() || { status: "lobby", players: {}, order: [], logs: [] };
+      render();
+    });
+
+    window.joinGame = async () => {
+      if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
+      const st = gameState || { status: "lobby", players: {} };
+      if (st.status === "playing") { alert("ゲーム進行中のため参加できません。"); return; }
+      await set(ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`), {
+        userId, name: myName, joinedAt: Date.now()
+      });
+    };
+
+    window.leaveGame = async () => {
+      const st = gameState || {};
+      if (st.status === "playing") { alert("進行中は離席できません。"); return; }
+      await remove(ref(rtdb, `games/oldmaid/${roomId}/players/${userId}`));
+    };
+
+    window.startGame = async () => {
+      const playersMap = (gameState && gameState.players) || {};
+      const uids = Object.keys(playersMap);
+      if (uids.length < 2) { alert("2人以上参加してから開始してください。"); return; }
+
+      const order = shuffleArr(uids);
+      const deck = createDeck();
+      const hands = {};
+      order.forEach(uid => { hands[uid] = []; });
+      deck.forEach((card, idx) => { hands[order[idx % order.length]].push(card); });
+
+      const logs = ["ゲームスタート！最初のペアを自動で捨てました。"];
+      const finished = [];
+      order.forEach(uid => {
+        const res = removePairs(hands[uid]);
+        hands[uid] = res.hand;
+        if (res.dropped > 0) logs.unshift(`${playersMap[uid].name} がペアを ${res.dropped} 組捨てた`);
+        if (hands[uid].length === 0) finished.push(uid);
+      });
+
+      const active = order.filter(uid => !finished.includes(uid));
+      const status = active.length <= 1 ? "finished" : "playing";
+      const loserUid = active.length === 1 ? active[0] : null;
+      const turnUid = active.length > 1 ? active[0] : null;
+
+      await set(gameRef, {
+        status,
+        players: playersMap,
+        order,
+        hands,
+        finished,
+        turnUid,
+        loserUid,
+        logs: logs.slice(0, 20)
+      });
+    };
+
+    window.resetGame = async () => {
+      if (!confirm("ババ抜きをリセットしてロビーに戻しますか？")) return;
+      await set(gameRef, { status: "lobby", players: (gameState && gameState.players) || {}, order: [], logs: [] });
+    };
+
+    function getDrawTargetUid(st, currentUid) {
+      const active = (st.order || []).filter(uid => !(st.finished || []).includes(uid));
+      if (active.length < 2) return null;
+      const idx = active.indexOf(currentUid);
+      if (idx < 0) return null;
+      return active[(idx - 1 + active.length) % active.length];
+    }
+
+    window.drawCard = async (cardIndex) => {
+      const st = gameState;
+      if (!st || st.status !== "playing" || st.turnUid !== userId) return;
+      const targetUid = getDrawTargetUid(st, userId);
+      if (!targetUid) return;
+
+      const hands = JSON.parse(JSON.stringify(st.hands || {}));
+      const playersMap = st.players || {};
+      const targetHand = hands[targetUid] || [];
+      if (cardIndex < 0 || cardIndex >= targetHand.length) return;
+
+      const [picked] = targetHand.splice(cardIndex, 1);
+      hands[targetUid] = targetHand;
+
+      const myHand = hands[userId] || [];
+      myHand.push(picked);
+      const res = removePairs(myHand);
+      hands[userId] = res.hand;
+
+      const finished = [...(st.finished || [])];
+      const logs = [...(st.logs || [])];
+      const tName = playersMap[targetUid]?.name || "相手";
+      const mName = playersMap[userId]?.name || "自分";
+
+      let msg = `${mName} が ${tName} から1枚引いた`;
+      if (res.dropped > 0) msg += ` → ペアが揃って捨てた！`;
+      logs.unshift(msg);
+
+      if (hands[targetUid].length === 0 && !finished.includes(targetUid)) {
+        finished.push(targetUid);
+        logs.unshift(`🎉 ${tName} が上がり！`);
+      }
+      if (hands[userId].length === 0 && !finished.includes(userId)) {
+        finished.push(userId);
+        logs.unshift(`🎉 ${mName} が上がり！`);
+      }
+
+      const active = (st.order || []).filter(uid => !finished.includes(uid));
+      let status = "playing";
+      let loserUid = null;
+      let nextTurnUid = null;
+
+      if (active.length <= 1) {
+        status = "finished";
+        loserUid = active[0] || null;
+        if (loserUid) logs.unshift(`💀 ${playersMap[loserUid]?.name || "誰か"} がババ抜き負け！`);
+      } else {
+        const curIdxInOrder = st.order.indexOf(userId);
+        for (let step = 1; step <= st.order.length; step++) {
+          const cand = st.order[(curIdxInOrder + step) % st.order.length];
+          if (active.includes(cand)) { nextTurnUid = cand; break; }
+        }
+      }
+
+      await set(gameRef, {
+        ...st,
+        status,
+        hands,
+        finished,
+        turnUid: nextTurnUid,
+        loserUid,
+        logs: logs.slice(0, 20)
+      });
+    };
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
+    }
+
+    function render() {
+      const st = gameState || { status: "lobby", players: {}, order: [], logs: [] };
+      const playersMap = st.players || {};
+      const uids = (st.order && st.order.length) ? st.order : Object.keys(playersMap);
+      const isJoined = !!playersMap[userId];
+      const hands = st.hands || {};
+      const finished = st.finished || [];
+
+      stateBadge.textContent = st.status === "lobby" ? "待機中" : (st.status === "playing" ? "プレイ中" : "終了");
+      joinBtn.classList.toggle("hidden", isJoined || st.status === "playing");
+      leaveBtn.classList.toggle("hidden", !isJoined || st.status === "playing");
+      startBtn.classList.toggle("hidden", st.status === "playing" || uids.length < 2);
+
+      if (!uids.length) {
+        playerGrid.innerHTML = `<span class="status-note" style="margin:0;">まだ参加者がいません。</span>`;
+      } else {
+        playerGrid.innerHTML = uids.map(uid => {
+          const p = playersMap[uid];
+          if (!p) return "";
+          const count = (hands[uid] || []).length;
+          const isTurn = st.status === "playing" && st.turnUid === uid;
+          const isOut = finished.includes(uid);
+          const isLoser = st.status === "finished" && st.loserUid === uid;
+          const cls = isLoser ? "is-loser" : (isTurn ? "is-turn" : (isOut ? "is-out" : ""));
+          const statusTxt = isLoser ? "💀 ジョーカー残り" : (isOut ? "🎉 上がり" : (st.status === "lobby" ? "待機中" : `残り ${count} 枚`));
+          return `<div class="player-box ${cls}">
+            <div class="player-name">${escapeHtml(p.name)}${uid === userId ? " (自分)" : ""}</div>
+            <div class="player-meta">${statusTxt}</div>
+          </div>`;
+        }).join("");
+      }
+
+      if (st.status === "lobby") {
+        gameBoard.classList.add("hidden");
+      } else {
+        gameBoard.classList.remove("hidden");
+        if (st.status === "finished") {
+          const lName = playersMap[st.loserUid]?.name || "なし";
+          turnBanner.className = "turn-banner loser";
+          turnBanner.textContent = `終了！ババ抜き負け：${lName}`;
+          targetArea.classList.add("hidden");
+        } else {
+          const isMyTurn = st.turnUid === userId;
+          const tName = playersMap[st.turnUid]?.name || "誰か";
+          turnBanner.className = "turn-banner";
+          turnBanner.textContent = isMyTurn ? "あなたのターン！下のカードから1枚引いてください" : `${tName} のターンです...`;
+
+          const targetUid = getDrawTargetUid(st, st.turnUid);
+          if (targetUid && playersMap[targetUid]) {
+            targetArea.classList.remove("hidden");
+            const tCount = (hands[targetUid] || []).length;
+            targetTitle.textContent = `${playersMap[targetUid].name} の手札`;
+            targetCount.textContent = `${tCount} 枚`;
+            targetCards.innerHTML = Array.from({ length: tCount }).map((_, idx) =>
+              `<button type="button" class="card-back ${isMyTurn ? "" : "disabled"}" ${isMyTurn ? `onclick="drawCard(${idx})"` : "disabled"}>?</button>`
+            ).join("");
+          } else {
+            targetArea.classList.add("hidden");
+          }
+        }
+
+        const myHand = hands[userId] || [];
+        myCount.textContent = `${myHand.length} 枚`;
+        if (!myHand.length) {
+          myCards.innerHTML = `<span class="status-note" style="margin:0;">${finished.includes(userId) ? "🎉 上がりです！" : "手札なし"}</span>`;
+        } else {
+          myCards.innerHTML = myHand.map(c => `
+            <div class="playing-card ${c.j ? "joker" : (c.red ? "red" : "")}">
+              <div class="suit">${escapeHtml(c.s)}</div>
+              <div class="rank">${escapeHtml(c.r)}</div>
+            </div>
+          `).join("");
+        }
+      }
+
+      const logs = st.logs || [];
+      logBox.innerHTML = logs.length
+        ? logs.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join("")
+        : `<div class="status-note" style="margin:0;">まだログはありません。</div>`;
+    }
+  </script>
+</body>
+</html>
