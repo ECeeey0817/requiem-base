@@ -38,7 +38,6 @@
     header {
       display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; gap: 8px;
-      flex-wrap: wrap;
     }
     .brand { font-size: 20px; font-weight: 900; letter-spacing: 1px; color: #fff; margin: 0; }
     .brand span { color: var(--pubg-yellow); }
@@ -47,7 +46,6 @@
       padding: 6px 11px; font-size: 11px; font-weight: 800; border-radius: 3px; cursor: pointer;
       text-decoration: none; white-space: nowrap;
     }
-    .nav-btn.off { color: var(--text-muted); border-color: #2f3538; }
 
     #danmakuLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1200; }
     .danmaku-item {
@@ -115,25 +113,16 @@
     .btn-sub { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
     .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
 
-    .prompt-box {
-      background: #0d0f10; border: 2px solid var(--pubg-yellow); border-radius: 6px;
-      padding: 18px 14px; text-align: center; margin-bottom: 12px;
-    }
+    .prompt-box { background: #0d0f10; border: 2px solid var(--pubg-yellow); border-radius: 6px; padding: 18px 14px; text-align: center; margin-bottom: 12px; }
     .prompt-label { font-size: 11px; letter-spacing: 2px; color: var(--pubg-yellow); font-weight: 800; }
     .prompt-text { font-size: 22px; font-weight: 900; color: #fff; margin-top: 6px; line-height: 1.4; }
 
-    .result-banner {
-      padding: 12px; border-radius: 4px; text-align: center; font-size: 16px; font-weight: 900;
-      margin-bottom: 12px; border: 2px solid var(--border); background: #0d0f10;
-    }
+    .result-banner { padding: 12px; border-radius: 4px; text-align: center; font-size: 16px; font-weight: 900; margin-bottom: 12px; border: 2px solid var(--border); background: #0d0f10; }
     .result-banner.match { border-color: var(--online); background: rgba(76,175,80,0.2); color: #a5d6a7; }
     .result-banner.miss { border-color: var(--danger); background: rgba(217,83,79,0.16); color: #ffab91; }
 
     .ans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-    .ans-card {
-      background: #0d0f10; border: 1px solid var(--border); border-radius: 4px;
-      padding: 12px 10px; text-align: center;
-    }
+    .ans-card { background: #0d0f10; border: 1px solid var(--border); border-radius: 4px; padding: 12px 10px; text-align: center; }
     .ans-card.done { border-color: var(--online); }
     .ans-card.revealed { border-color: var(--pubg-yellow); }
     .ans-name { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; }
@@ -149,11 +138,7 @@
   <div class="container">
     <header>
       <h1 class="brand">ReQuiEm <span>以心伝心</span></h1>
-      <div class="row" style="gap:6px;">
-        <button class="nav-btn" id="ttsToggleBtn" onclick="toggleTts()">読上: ON</button>
-        <button class="nav-btn" id="danmakuToggleBtn" onclick="toggleDanmaku()">コメ: ON</button>
-        <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
-      </div>
+      <a class="nav-btn" id="backGamesLink" href="./games.html">← ゲーム一覧</a>
     </header>
 
     <div id="nameCard" class="card hidden">
@@ -244,24 +229,16 @@
     const gameRef = ref(rtdb, `games/sync/${roomId}`);
 
     const DEFAULT_PROMPTS = [
-      "PUBGで最初に拾いたい武器は？",
-      "PUBGの好きなマップといえば？",
-      "コンビニの最強ホットスナックは？",
-      "回転寿司で最初に頼むネタは？",
-      "おにぎりの具といえば？",
-      "カレーのトッピングといえば？",
-      "朝ごはんといえば？",
-      "夏に食べたいものは？",
-      "ラーメンの味といえば？",
-      "最強の飲み物といえば？",
-      "無人島に1つ持っていくなら？",
-      "休日に行きたい場所は？"
+      "PUBGで最初に拾いたい武器は？", "PUBGの好きなマップといえば？",
+      "コンビニの最強ホットスナックは？", "回転寿司で最初に頼むネタは？",
+      "おにぎりの具といえば？", "カレーのトッピングといえば？",
+      "朝ごはんといえば？", "夏に食べたいものは？",
+      "ラーメンの味といえば？", "最強の飲み物といえば？",
+      "無人島に1つ持っていくなら？", "休日に行きたい場所は？"
     ];
     const DEFAULT_GAYA_PRESETS = [
-      { text: "ナイス！", color: "#4caf50" },
-      { text: "草", color: "#66bb6a" },
-      { text: "一致しろ！", color: "#f2a900" },
-      { text: "待ってw", color: "#ef5350" },
+      { text: "ナイス！", color: "#4caf50" }, { text: "草", color: "#66bb6a" },
+      { text: "一致しろ！", color: "#f2a900" }, { text: "待ってw", color: "#ef5350" },
       { text: "GG!!", color: "#f2a900" }
     ];
 
@@ -269,7 +246,6 @@
     if (!userId) { userId = Math.random().toString(36).slice(2, 10); localStorage.setItem("rqb_userId", userId); }
     let myName = localStorage.getItem("rqb_myName") || "";
     let gameState = null;
-    let danmakuEnabled = true;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
 
     // ===== 現在地（presence）送信 =====
@@ -289,50 +265,21 @@
     }
     startPresence();
 
-    // ===== フリーコメント読み上げ（Web Speech API） =====
-    let ttsEnabled = localStorage.getItem("rqb_ttsEnabled") !== "0";
-
-    function updateTtsUI() {
-      const btn = document.getElementById("ttsToggleBtn");
-      if (!btn) return;
-      btn.textContent = `読上: ${ttsEnabled ? "ON" : "OFF"}`;
-      btn.classList.toggle("off", !ttsEnabled);
-    }
-
-    window.toggleTts = () => {
-      ttsEnabled = !ttsEnabled;
-      localStorage.setItem("rqb_ttsEnabled", ttsEnabled ? "1" : "0");
-      updateTtsUI();
-      if (!ttsEnabled && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      } else if (ttsEnabled) {
-        speakText("読み上げオン");
-      }
-    };
-
+    // ===== フリーコメント読み上げ（常時ON） =====
     function speakText(rawText) {
-      if (!ttsEnabled || !("speechSynthesis" in window)) return;
-      const cleaned = String(rawText || "")
-        .replace(/^💬\s*/, "")
-        .replace(/[\u{1F300}-\u{1FAFF}]/gu, "")
-        .trim();
+      if (!("speechSynthesis" in window)) return;
+      const cleaned = String(rawText || "").replace(/^💬\s*/, "").replace(/[\u{1F300}-\u{1FAFF}]/gu, "").trim();
       if (!cleaned) return;
       const uttr = new SpeechSynthesisUtterance(cleaned);
-      uttr.lang = "ja-JP";
-      uttr.rate = 1.15;
-      uttr.pitch = 1.0;
+      uttr.lang = "ja-JP"; uttr.rate = 1.15; uttr.pitch = 1.0;
       window.speechSynthesis.speak(uttr);
     }
-
-    updateTtsUI();
 
     if (!myName) nameCard.classList.remove("hidden");
     window.registerName = () => {
       const n = nameInput.value.trim(); if (!n) return;
       myName = n; localStorage.setItem("rqb_myName", n);
-      nameCard.classList.add("hidden");
-      startPresence();
-      render();
+      nameCard.classList.add("hidden"); startPresence(); render();
     };
 
     function renderGayaPresets() {
@@ -350,12 +297,6 @@
       const c = gayaDock.classList.toggle("collapsed");
       gayaDockToggleBtn.textContent = c ? "開く" : "畳む";
     };
-    window.toggleDanmaku = () => {
-      danmakuEnabled = !danmakuEnabled;
-      danmakuToggleBtn.textContent = `コメ: ${danmakuEnabled ? "ON" : "OFF"}`;
-      danmakuToggleBtn.classList.toggle("off", !danmakuEnabled);
-      if (!danmakuEnabled) danmakuLayer.innerHTML = "";
-    };
     window.sendDanmaku = (text, color = "#ffffff", kind = "gaya") => {
       if (!text) return;
       const r = push(danmakuRef);
@@ -372,11 +313,9 @@
       if (!v || !v.text || (v.ts && v.ts < pageJoinedAt - 1500)) return;
       const isCustom = v.kind === "custom";
       if (isCustom) speakText(v.text);
-      if (!danmakuEnabled) return;
       const el = document.createElement("div");
       el.className = isCustom ? "danmaku-item custom" : "danmaku-item";
-      el.textContent = v.text;
-      el.style.color = v.color || "#ffffff";
+      el.textContent = v.text; el.style.color = v.color || "#ffffff";
       el.style.top = (isCustom ? 16 + Math.random() * 44 : 8 + Math.random() * 70) + "vh";
       const dur = isCustom ? 6.8 : 4.8;
       el.style.animationDuration = dur + "s";
@@ -392,15 +331,13 @@
     window.startRound = async () => {
       const custom = customPromptInput.value.trim();
       const prompt = custom || DEFAULT_PROMPTS[Math.floor(Math.random() * DEFAULT_PROMPTS.length)];
-      customPromptInput.value = "";
-      myAnswerInput.value = "";
+      customPromptInput.value = ""; myAnswerInput.value = "";
       await set(gameRef, { status: "answering", prompt, answers: {}, createdAt: Date.now() });
     };
     window.submitAnswer = async () => {
       if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
       if (!gameState || gameState.status !== "answering") return;
-      const word = myAnswerInput.value.trim();
-      if (!word) return;
+      const word = myAnswerInput.value.trim(); if (!word) return;
       await set(ref(rtdb, `games/sync/${roomId}/answers/${userId}`), { name: myName, word, at: Date.now() });
     };
     window.revealAnswers = async () => {
@@ -409,27 +346,18 @@
       if (ans.length < 2) { alert("2人以上回答してからオープンしてください。"); return; }
       await set(ref(rtdb, `games/sync/${roomId}/status`), "revealed");
       const words = ans.map(a => a.word.trim().toLowerCase());
-      const allSame = words.every(w => w === words[0]);
-      if (allSame) sendDanmaku(`🎉 全員一致！「${ans[0].word}」`, "#4caf50", "custom");
+      if (words.every(w => w === words[0])) sendDanmaku(`🎉 全員一致！「${ans[0].word}」`, "#4caf50", "custom");
     };
-    window.resetRound = async () => {
-      await set(gameRef, { status: "idle", prompt: "", answers: {} });
-    };
+    window.resetRound = async () => { await set(gameRef, { status: "idle", prompt: "", answers: {} }); };
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
-    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
 
     function render() {
       const st = gameState || { status: "idle", prompt: "", answers: {} };
       const entries = Object.entries(st.answers || {});
       stateBadge.textContent = st.status === "idle" ? "待機中" : (st.status === "answering" ? "回答受付中" : "オープン済み");
-
-      if (st.status === "idle") {
-        roundArea.classList.add("hidden");
-        return;
-      }
+      if (st.status === "idle") { roundArea.classList.add("hidden"); return; }
       roundArea.classList.remove("hidden");
       promptText.textContent = st.prompt;
       inputArea.classList.toggle("hidden", st.status !== "answering");
@@ -441,17 +369,11 @@
         resultBanner.classList.remove("hidden");
         resultBanner.className = `result-banner ${allSame ? "match" : "miss"}`;
         resultBanner.textContent = allSame ? `🎉 全員一致成功！「${entries[0][1].word}」` : `惜しい！回答が割れました`;
-      } else {
-        resultBanner.classList.add("hidden");
-      }
+      } else resultBanner.classList.add("hidden");
 
       ansGrid.innerHTML = entries.length ? entries.map(([uid, v]) => {
-        const isMe = uid === userId;
-        const show = st.status === "revealed" || isMe;
-        return `<div class="ans-card ${st.status === "revealed" ? "revealed" : "done"}">
-          <div class="ans-name">${escapeHtml(v.name)}${isMe ? " (自分)" : ""}</div>
-          <div class="ans-word">${show ? escapeHtml(v.word) : "回答済 ✓"}</div>
-        </div>`;
+        const isMe = uid === userId, show = st.status === "revealed" || isMe;
+        return `<div class="ans-card ${st.status === "revealed" ? "revealed" : "done"}"><div class="ans-name">${escapeHtml(v.name)}${isMe ? " (自分)" : ""}</div><div class="ans-word">${show ? escapeHtml(v.word) : "回答済 ✓"}</div></div>`;
       }).join("") : `<span class="status-note" style="margin:0;">まだ誰も回答していません。</span>`;
     }
   </script>
