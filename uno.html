@@ -344,6 +344,10 @@
     let gameState = null;
     let pendingWildIdx = null;
     let danmakuPresets = [...DEFAULT_GAYA_PRESETS];
+    let leavingIntentional = false;
+
+    const myPlayerRef = ref(rtdb, `games/uno/${roomId}/players/${userId}`);
+    const myHandRef = ref(rtdb, `games/uno/${roomId}/hands/${userId}`);
 
     // ===== 現在地（presence）送信 =====
     const PLACE_NAME = "UNO";
@@ -357,9 +361,51 @@
             userId, name: myName, role: localStorage.getItem("rqb_myRole") || "",
             place: PLACE_NAME, joinedAt: Date.now()
           });
+          syncGameDisconnectGuard();
         }
       });
     }
+
+    function syncGameDisconnectGuard() {
+      const joined = !leavingIntentional && !!gameState?.players?.[userId];
+      if (joined) {
+        onDisconnect(myPlayerRef).remove().catch(() => {});
+        if (gameState?.status === "playing") {
+          onDisconnect(myHandRef).remove().catch(() => {});
+        } else {
+          onDisconnect(myHandRef).cancel().catch(() => {});
+        }
+      } else {
+        onDisconnect(myPlayerRef).cancel().catch(() => {});
+        onDisconnect(myHandRef).cancel().catch(() => {});
+      }
+    }
+
+    async function dropSelfFromPlayingState(reasonName) {
+      if (!gameState || gameState.status !== "playing" || !gameState.players?.[userId]) return;
+      const st = JSON.parse(JSON.stringify(gameState));
+      const pName = st.players[userId]?.name || reasonName || "メンバー";
+      delete st.players[userId];
+      if (st.hands) delete st.hands[userId];
+      const order = (st.order || Object.keys(st.players || {})).filter(id => id !== userId && st.players[id]);
+      st.order = order;
+      st.logs = st.logs || [];
+      st.logs.unshift(`🚪 ${pName} が離脱しました`);
+      st.logs = st.logs.slice(0, 20);
+
+      if (order.length < 2) {
+        st.status = "lobby";
+        st.turnUid = null;
+        st.pendingDraw = 0;
+        st.logs.unshift("人数不足のためロビーに戻りました");
+      } else if (st.turnUid === userId) {
+        const n = order.length;
+        const dir = st.dir || 1;
+        st.turnUid = order[(0 + n) % n];
+      }
+      await set(gameRef, st);
+    }
+
     startPresence();
 
     // ===== フリーコメント読み上げ（常時ON） =====
@@ -458,17 +504,26 @@
 
     onValue(gameRef, (snap) => {
       gameState = snap.val() || { status: "lobby", players: {}, order: [], logs: [] };
+      syncGameDisconnectGuard();
       render();
     });
 
     window.joinGame = async () => {
       if (!myName) { nameCard.classList.remove("hidden"); alert("先に名前を入力してください。"); return; }
       if (gameState && gameState.status === "playing") { alert("進行中は参加できません。"); return; }
-      await set(ref(rtdb, `games/uno/${roomId}/players/${userId}`), { userId, name: myName, joinedAt: Date.now() });
+      leavingIntentional = false;
+      await set(myPlayerRef, { userId, name: myName, joinedAt: Date.now() });
+      syncGameDisconnectGuard();
     };
     window.leaveGame = async () => {
-      if (gameState && gameState.status === "playing") { alert("進行中は離席できません。"); return; }
-      await remove(ref(rtdb, `games/uno/${roomId}/players/${userId}`));
+      leavingIntentional = true;
+      await onDisconnect(myPlayerRef).cancel().catch(() => {});
+      await onDisconnect(myHandRef).cancel().catch(() => {});
+      if (gameState && gameState.status === "playing") {
+        await dropSelfFromPlayingState(myName);
+      } else {
+        await remove(myPlayerRef);
+      }
     };
     window.resetGame = async () => {
       if (!confirm("UNOをリセットしてロビーに戻しますか？")) return;
@@ -565,6 +620,15 @@
       await set(gameRef, st);
     };
     window.callUno = () => { sendDanmaku(`🔥 ${myName || "誰か"}：UNO！！`, "#e53935", "custom"); };
+
+    window.addEventListener("pagehide", () => {
+      if (leavingIntentional || !gameState?.players?.[userId]) return;
+      if (gameState.status === "playing") {
+        dropSelfFromPlayingState(myName).catch(() => {});
+      } else {
+        remove(myPlayerRef).catch(() => {});
+      }
+    });
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m])); }
     function escapeAttr(s) { return String(s).replace(/'/g, "\\'"); }
