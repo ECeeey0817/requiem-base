@@ -1149,7 +1149,7 @@
         <div class="log-ver">v2.2.1</div>
         <ul>
           <li>SE・読み上げ・コメント弾幕を常時ON固定にし、スマホ画面でメニューがはみ出さないよう上部ボタンを整理</li>
-          <li>他メンバーからのフリーコメントを自動読み上げする際のブロック解除処理（初回タップアンロック）を追加</li>
+          <li>他メンバーからのフリーコメントを自動読み上げする際の日本語Voice明示＆常時アンロック維持処理を追加</li>
           <li>ロビー一覧に各メンバーの現在地（<code>[Base]</code> / <code>[ババ抜き]</code> / <code>[UNO]</code> / <code>[以心伝心]</code> / <code>[数字かぶりNG]</code>）を表示</li>
           <li>「≡ メニュー」のミニゲーム導線を <code>games.html</code>（ハブ）へ正式接続</li>
         </ul>
@@ -1449,19 +1449,43 @@
     window.openModal = (id) => document.getElementById(id).classList.remove("hidden");
     window.closeModal = (id) => document.getElementById(id).classList.add("hidden");
 
-    // ===== フリーコメント読み上げ（常時ON・Web Speech API ＋ アンロック処理） =====
+    // ===== フリーコメント読み上げ（日本語Voice明示・常時アンロック維持） =====
     let ttsUnlocked = false;
-    function unlockTtsOnce() {
-      if (ttsUnlocked || !("speechSynthesis" in window)) return;
-      ttsUnlocked = true;
+    let cachedJaVoice = null;
+
+    function loadJaVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      cachedJaVoice =
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja")) ||
+        voices.find(v => v.name && /kyoko|otoya|siri|japanese|ja/i.test(v.name)) ||
+        null;
+      return cachedJaVoice;
+    }
+
+    if ("speechSynthesis" in window) {
+      loadJaVoice();
+      window.speechSynthesis.onvoiceschanged = loadJaVoice;
+    }
+
+    function unlockTts() {
+      if (!("speechSynthesis" in window) || ttsUnlocked) return;
       try {
-        const silent = new SpeechSynthesisUtterance("");
-        silent.volume = 0;
-        window.speechSynthesis.speak(silent);
+        loadJaVoice();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const u = new SpeechSynthesisUtterance(" ");
+        u.lang = "ja-JP";
+        u.volume = 0.01;
+        u.rate = 2.0;
+        if (cachedJaVoice) u.voice = cachedJaVoice;
+        u.onend = () => { ttsUnlocked = true; };
+        window.speechSynthesis.speak(u);
       } catch (e) {}
     }
+
+    // 確実にアンロックされるまでタップ等で再試行する
     ["pointerdown", "touchstart", "keydown"].forEach(ev => {
-      document.addEventListener(ev, unlockTtsOnce, { passive: true, capture: true, once: true });
+      document.addEventListener(ev, unlockTts, { passive: true, capture: true });
     });
 
     function speakText(rawText) {
@@ -1472,11 +1496,14 @@
         .trim();
       if (!cleaned) return;
       try {
+        if (!cachedJaVoice) loadJaVoice();
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         const uttr = new SpeechSynthesisUtterance(cleaned);
         uttr.lang = "ja-JP";
         uttr.rate = 1.15;
         uttr.pitch = 1.0;
+        uttr.volume = 1.0;
+        if (cachedJaVoice) uttr.voice = cachedJaVoice;
         window.speechSynthesis.speak(uttr);
       } catch (e) {}
     }
