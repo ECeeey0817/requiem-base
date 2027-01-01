@@ -15,7 +15,6 @@
       --pubg-yellow: #f2a900;
       --online: #4caf50;
       --danger: #d9534f;
-      --felt: #132a20;
     }
 
     * { box-sizing: border-box; }
@@ -53,11 +52,6 @@
       padding: 14px; margin-bottom: 14px; position: relative;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
-    .card.table-felt {
-      background:
-        radial-gradient(circle at 50% 45%, #1b4332 0%, #0d2118 85%);
-      border-color: rgba(242, 169, 0, 0.45);
-    }
     .card::before, .card::after {
       content: ""; position: absolute; width: 9px; height: 9px;
       border-color: var(--pubg-yellow); border-style: solid; pointer-events: none; opacity: 0.7;
@@ -68,7 +62,7 @@
       font-size: 12px; font-weight: 800; letter-spacing: 1.5px; color: var(--pubg-yellow);
       text-transform: uppercase; margin: 0 0 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;
     }
 
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -104,102 +98,42 @@
     }
     .turn-banner.loser { border-color: var(--danger); background: rgba(217,83,79,0.2); }
 
-    /* ===== トランプ配置（少し重ねる） ===== */
-    .cards-area {
-      display: flex; flex-wrap: wrap; justify-content: center;
-      padding: 12px 10px 8px 28px;
-      row-gap: 10px;
-    }
+    .cards-area { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 6px 0; }
 
-    /* ===== リアル・トランプ（表） ===== */
     .playing-card {
-      width: 68px; height: 98px; border-radius: 7px;
-      margin-left: -18px;
-      background: linear-gradient(155deg, #ffffff 0%, #f7f4ec 100%);
-      color: #16181a;
-      border: 1px solid #d6d2c7;
-      position: relative;
-      display: flex; align-items: center; justify-content: center;
-      font-family: "Georgia", "Times New Roman", serif;
-      user-select: none;
-      box-shadow: -2px 4px 10px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.8);
-      transition: transform 0.15s ease, z-index 0s;
-    }
-    .playing-card:hover {
-      transform: translateY(-10px) scale(1.04);
-      z-index: 20;
-    }
-    .playing-card.red { color: #c62828; }
-
-    .card-corner {
-      position: absolute;
-      display: flex; flex-direction: column; align-items: center;
-      line-height: 0.95; font-weight: 700;
-    }
-    .card-corner.tl { top: 5px; left: 5px; }
-    .card-corner.br { bottom: 5px; right: 5px; transform: rotate(180deg); }
-    .card-corner .c-rank { font-size: 13px; letter-spacing: -0.5px; }
-    .card-corner .c-suit { font-size: 11px; margin-top: 1px; }
-
-    .card-center {
-      font-size: 32px; line-height: 1;
+      width: 56px; height: 80px; border-radius: 6px;
+      background: #fff; color: #111; border: 2px solid #cfd8dc;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 900; user-select: none; box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
     }
-    .playing-card.is-face .card-center {
-      width: 38px; height: 56px;
-      border: 1px solid currentColor;
-      border-radius: 3px;
-      background: rgba(0,0,0,0.03);
-      font-size: 20px;
-    }
-    .playing-card.is-face .face-label {
-      font-size: 10px; font-family: sans-serif; font-weight: 900; letter-spacing: 1px; margin-top: 2px;
-    }
-
-    /* ジョーカー専用デザイン */
+    .playing-card.red { color: #d32f2f; }
     .playing-card.joker {
-      background: linear-gradient(155deg, #1b1e21 0%, #2d1438 100%);
-      color: var(--pubg-yellow);
-      border: 1.5px solid var(--pubg-yellow);
-      box-shadow: -2px 4px 12px rgba(0,0,0,0.6), 0 0 10px rgba(242,169,0,0.22);
+      background: linear-gradient(135deg, #1f2326, #3e1f47);
+      color: var(--pubg-yellow); border-color: var(--pubg-yellow);
     }
-    .playing-card.joker .card-center { font-size: 26px; }
-    .playing-card.joker .joker-txt {
-      font-size: 8px; letter-spacing: 1.5px; font-weight: 900; font-family: sans-serif; margin-top: 3px;
+    .playing-card.selected {
+      transform: translateY(-10px) scale(1.06);
+      border-color: var(--pubg-yellow);
+      box-shadow: 0 8px 20px rgba(242, 169, 0, 0.55);
     }
+    .playing-card .rank { font-size: 20px; line-height: 1; }
+    .playing-card .suit { font-size: 18px; line-height: 1.1; }
+    .playing-card.joker .rank { font-size: 11px; letter-spacing: 0.5px; margin-top: 2px; }
 
-    /* ===== リアル・トランプ（裏） ===== */
     .card-back {
-      width: 62px; height: 92px; border-radius: 7px;
-      margin-left: -18px;
-      padding: 4px;
-      background: #fdfbf7;
-      border: 1px solid #d6d2c7;
-      box-shadow: -2px 4px 10px rgba(0,0,0,0.5);
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-      position: relative;
-      display: flex; align-items: stretch; justify-content: stretch;
-    }
-    .card-back-inner {
-      flex: 1; border-radius: 4px;
-      border: 1.5px solid var(--pubg-yellow);
-      background-color: #16191b;
-      background-image:
-        repeating-linear-gradient(45deg, rgba(242,169,0,0.18) 0, rgba(242,169,0,0.18) 2px, transparent 2px, transparent 8px),
-        repeating-linear-gradient(-45deg, rgba(242,169,0,0.18) 0, rgba(242,169,0,0.18) 2px, transparent 2px, transparent 8px);
+      width: 52px; height: 76px; border-radius: 6px;
+      background: repeating-linear-gradient(45deg, #1f2326, #1f2326 6px, #2c3135 6px, #2c3135 12px);
+      border: 2px solid var(--pubg-yellow); color: var(--pubg-yellow);
       display: flex; align-items: center; justify-content: center;
-      color: var(--pubg-yellow); font-size: 10px; font-weight: 900; letter-spacing: 1px;
+      font-size: 18px; font-weight: 900; cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     .card-back:hover, .card-back:active {
-      transform: translateY(-10px) scale(1.05);
-      z-index: 20;
-      box-shadow: 0 10px 18px rgba(242,169,0,0.38);
+      transform: translateY(-6px);
+      box-shadow: 0 8px 16px rgba(242,169,0,0.35);
     }
-    .card-back.disabled {
-      opacity: 0.55; cursor: not-allowed; transform: none;
-    }
-    .card-back.disabled:hover { transform: none; box-shadow: -2px 4px 10px rgba(0,0,0,0.5); }
+    .card-back.disabled { opacity: 0.45; cursor: not-allowed; border-color: var(--border); transform: none; }
 
     .log-box {
       background: #0d0f10; border: 1px solid var(--border); border-radius: 3px;
@@ -248,7 +182,7 @@
       <div id="turnBanner" class="turn-banner"></div>
 
       <!-- 引き相手エリア -->
-      <div id="targetArea" class="card table-felt">
+      <div id="targetArea" class="card">
         <div class="card-title">
           <span id="targetTitle">相手の手札</span>
           <span id="targetCount" style="color:#fff;"></span>
@@ -257,12 +191,16 @@
       </div>
 
       <!-- 自分の手札 -->
-      <div class="card table-felt">
+      <div class="card">
         <div class="card-title">
           <span>自分の手札</span>
-          <span id="myCount" style="color:#fff;"></span>
+          <div class="row" style="gap:6px;">
+            <span id="myCount" style="color:#fff;"></span>
+            <button id="shuffleMyHandBtn" class="nav-btn" style="padding:3px 8px; font-size:11px;" onclick="shuffleMyHand()">🔀 シャッフル</button>
+          </div>
         </div>
         <div id="myCards" class="cards-area"></div>
+        <div class="status-note" style="text-align:center;">※ 自分のカードを2枚タップすると順番を入れ替えられます</div>
       </div>
     </div>
 
@@ -300,6 +238,7 @@
     }
     let myName = localStorage.getItem("rqb_myName") || "";
     let gameState = null;
+    let selectedCardIdx = null;
 
     if (!myName) nameCard.classList.remove("hidden");
 
@@ -319,7 +258,6 @@
       { s: "♣", red: false }
     ];
     const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-    const FACE_LABELS = { J: "JACK", Q: "QUEEN", K: "KING" };
 
     function createDeck() {
       const deck = [];
@@ -392,6 +330,7 @@
       const uids = Object.keys(playersMap);
       if (uids.length < 2) { alert("2人以上参加してから開始してください。"); return; }
 
+      selectedCardIdx = null;
       const order = shuffleArr(uids);
       const deck = createDeck();
       const hands = {};
@@ -426,7 +365,39 @@
 
     window.resetGame = async () => {
       if (!confirm("ババ抜きをリセットしてロビーに戻しますか？")) return;
+      selectedCardIdx = null;
       await set(gameRef, { status: "lobby", players: (gameState && gameState.players) || {}, order: [], logs: [] });
+    };
+
+    // ===== 自分の手札の並び替え（タップ入れ替え＆ランダムシャッフル） =====
+    window.onMyCardTap = async (idx) => {
+      const st = gameState;
+      if (!st || st.status !== "playing") return;
+      const myHand = [...((st.hands && st.hands[userId]) || [])];
+      if (myHand.length < 2 || idx < 0 || idx >= myHand.length) return;
+
+      if (selectedCardIdx === null) {
+        selectedCardIdx = idx;
+        render();
+        return;
+      }
+      if (selectedCardIdx === idx) {
+        selectedCardIdx = null;
+        render();
+        return;
+      }
+      [myHand[selectedCardIdx], myHand[idx]] = [myHand[idx], myHand[selectedCardIdx]];
+      selectedCardIdx = null;
+      await set(ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`), myHand);
+    };
+
+    window.shuffleMyHand = async () => {
+      const st = gameState;
+      if (!st || st.status !== "playing") return;
+      const myHand = (st.hands && st.hands[userId]) || [];
+      if (myHand.length < 2) return;
+      selectedCardIdx = null;
+      await set(ref(rtdb, `games/oldmaid/${roomId}/hands/${userId}`), shuffleArr(myHand));
     };
 
     function getDrawTargetUid(st, currentUid) {
@@ -443,6 +414,7 @@
       const targetUid = getDrawTargetUid(st, userId);
       if (!targetUid) return;
 
+      selectedCardIdx = null;
       const hands = JSON.parse(JSON.stringify(st.hands || {}));
       const playersMap = st.players || {};
       const targetHand = hands[targetUid] || [];
@@ -506,32 +478,6 @@
       return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[m]));
     }
 
-    function renderPlayingCard(c) {
-      if (c.j) {
-        return `<div class="playing-card joker">
-          <div class="card-corner tl"><span class="c-rank">★</span></div>
-          <div class="card-center">🃏<span class="joker-txt">JOKER</span></div>
-          <div class="card-corner br"><span class="c-rank">★</span></div>
-        </div>`;
-      }
-      const isFace = !!FACE_LABELS[c.r];
-      const cls = `${c.red ? "red" : ""} ${isFace ? "is-face" : ""}`.trim();
-      const centerHtml = isFace
-        ? `<div class="card-center"><span>${escapeHtml(c.s)}</span><span class="face-label">${FACE_LABELS[c.r]}</span></div>`
-        : `<div class="card-center">${escapeHtml(c.s)}</div>`;
-      return `<div class="playing-card ${cls}">
-        <div class="card-corner tl">
-          <span class="c-rank">${escapeHtml(c.r)}</span>
-          <span class="c-suit">${escapeHtml(c.s)}</span>
-        </div>
-        ${centerHtml}
-        <div class="card-corner br">
-          <span class="c-rank">${escapeHtml(c.r)}</span>
-          <span class="c-suit">${escapeHtml(c.s)}</span>
-        </div>
-      </div>`;
-    }
-
     function render() {
       const st = gameState || { status: "lobby", players: {}, order: [], logs: [] };
       const playersMap = st.players || {};
@@ -549,4 +495,72 @@
         playerGrid.innerHTML = `<span class="status-note" style="margin:0;">まだ参加者がいません。</span>`;
       } else {
         playerGrid.innerHTML = uids.map(uid => {
-          const p = players
+          const p = playersMap[uid];
+          if (!p) return "";
+          const count = (hands[uid] || []).length;
+          const isTurn = st.status === "playing" && st.turnUid === uid;
+          const isOut = finished.includes(uid);
+          const isLoser = st.status === "finished" && st.loserUid === uid;
+          const cls = isLoser ? "is-loser" : (isTurn ? "is-turn" : (isOut ? "is-out" : ""));
+          const statusTxt = isLoser ? "💀 ジョーカー残り" : (isOut ? "🎉 上がり" : (st.status === "lobby" ? "待機中" : `残り ${count} 枚`));
+          return `<div class="player-box ${cls}">
+            <div class="player-name">${escapeHtml(p.name)}${uid === userId ? " (自分)" : ""}</div>
+            <div class="player-meta">${statusTxt}</div>
+          </div>`;
+        }).join("");
+      }
+
+      if (st.status === "lobby") {
+        gameBoard.classList.add("hidden");
+      } else {
+        gameBoard.classList.remove("hidden");
+        if (st.status === "finished") {
+          const lName = playersMap[st.loserUid]?.name || "なし";
+          turnBanner.className = "turn-banner loser";
+          turnBanner.textContent = `終了！ババ抜き負け：${lName}`;
+          targetArea.classList.add("hidden");
+        } else {
+          const isMyTurn = st.turnUid === userId;
+          const tName = playersMap[st.turnUid]?.name || "誰か";
+          turnBanner.className = "turn-banner";
+          turnBanner.textContent = isMyTurn ? "あなたのターン！下のカードから1枚引いてください" : `${tName} のターンです...`;
+
+          const targetUid = getDrawTargetUid(st, st.turnUid);
+          if (targetUid && playersMap[targetUid]) {
+            targetArea.classList.remove("hidden");
+            const tCount = (hands[targetUid] || []).length;
+            targetTitle.textContent = `${playersMap[targetUid].name} の手札`;
+            targetCount.textContent = `${tCount} 枚`;
+            targetCards.innerHTML = Array.from({ length: tCount }).map((_, idx) =>
+              `<button type="button" class="card-back ${isMyTurn ? "" : "disabled"}" ${isMyTurn ? `onclick="drawCard(${idx})"` : "disabled"}>?</button>`
+            ).join("");
+          } else {
+            targetArea.classList.add("hidden");
+          }
+        }
+
+        const myHand = hands[userId] || [];
+        myCount.textContent = `${myHand.length} 枚`;
+        shuffleMyHandBtn.classList.toggle("hidden", st.status !== "playing" || myHand.length < 2);
+        if (selectedCardIdx !== null && selectedCardIdx >= myHand.length) selectedCardIdx = null;
+
+        if (!myHand.length) {
+          myCards.innerHTML = `<span class="status-note" style="margin:0;">${finished.includes(userId) ? "🎉 上がりです！" : "手札なし"}</span>`;
+        } else {
+          myCards.innerHTML = myHand.map((c, idx) => `
+            <div class="playing-card ${c.j ? "joker" : (c.red ? "red" : "")} ${selectedCardIdx === idx ? "selected" : ""}" onclick="onMyCardTap(${idx})">
+              <div class="suit">${escapeHtml(c.s)}</div>
+              <div class="rank">${escapeHtml(c.r)}</div>
+            </div>
+          `).join("");
+        }
+      }
+
+      const logs = st.logs || [];
+      logBox.innerHTML = logs.length
+        ? logs.map(l => `<div class="log-line">${escapeHtml(l)}</div>`).join("")
+        : `<div class="status-note" style="margin:0;">まだログはありません。</div>`;
+    }
+  </script>
+</body>
+</html>
